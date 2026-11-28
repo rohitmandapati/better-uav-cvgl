@@ -109,7 +109,7 @@ def main():
         ax.axhline(bad.mean(), color=INK2, lw=1.2, ls=':', label=f'random gate ({bad.mean():.3f})')
         ax.set_xlim(0, 1); ax.set_ylim(0, None)
         ax.set_xlabel('Coverage (fraction of predictions accepted)')
-        ax.set_ylabel(f'Risk (fraction accepted with error > {thr:g} m)')
+        ax.set_ylabel(f'Risk (error > {thr:g} m)')
         style(ax)
         ax.legend(fontsize=7.5, frameon=False, loc='upper left', bbox_to_anchor=(0, -0.16))
         fig.tight_layout(); save(fig, args.out, f'fig_risk_coverage_{thr:g}m')
