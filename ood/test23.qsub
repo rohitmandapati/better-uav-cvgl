@@ -1,0 +1,46 @@
+#!/bin/bash -l
+#$ -N test23_nav
+#$ -P ec500wc
+#$ -l h_rt=02:00:00
+#$ -pe omp 4
+#$ -l gpus=1
+#$ -l gpu_c=8.0
+#$ -j y
+#$ -m ea
+#$ -cwd
+#$ -o outputs/logs/test23_$JOB_ID.log
+# Tests 2-3: oracle vs closed-loop reference-block selection (ood/NAVIGATION.md).
+# Submit from the better-uav-cvgl repo root:   qsub ood/test23.qsub
+# Reuse earlier held-out thresholds instead of recalibrating:
+#   qsub -v CAL=outputs/navigation/test23_<earlier job id>/calibration.json ood/test23.qsub
+# Output: outputs/navigation/test23_<job id>/ (steps.csv, config.json, calibration.json, analysis/)
+#         outputs/navigation/test23_<job id>_ablation/ (oracle, 128/256 px x RGB/BGR)
+nvidia-smi
+module load miniconda
+conda activate ./.venv-bearing
+export TORCH_HOME=$PWD/downloads/torch-cache
+set -eo pipefail
+RUN=test23_${JOB_ID}
+OUT=outputs/navigation/$RUN
+
+# 1. geometry / feedback / propagation / observation-consistency checks; stops the job if any fails
+python ood/eval_navigation.py --self-check
+# 2. max-cosine thresholds from the held-out validation split (no navigation data involved):
+#    copied from $CAL if given, else computed; kept in the run dir so the analysis labels them held-out
+mkdir -p $OUT
+if [ -n "$CAL" ]; then
+    cp "$CAL" $OUT/calibration.json
+else
+    python ood/eval_navigation.py --calibrate --out $OUT
+fi
+THRS=$(python -c "import json; t = json.load(open('$OUT/calibration.json'))['thresholds']; print(' '.join(f'{t[k]:.4f}' for k in ('tpr80', 'tpr90', 'tpr95', 'tpr99')))")
+echo "gating thresholds (held-out TPR 80/90/95/99%): $THRS"
+# 3. Tests 2-3 on all eight routes: oracle, closed-loop, closed-loop-odom, closed-loop-heading,
+#    gated and gated-heading at each threshold; strides 1 (primary), 2, 4
+python ood/eval_navigation.py --mode all --stride 1 2 4 --threshold $THRS --run-id $RUN
+# 4. CPU analysis
+python ood/analyze_navigation.py --csv $OUT/steps.csv
+# 5. implementation ablation: oracle blocks, output unit 128/256 px x channel order RGB/BGR
+python ood/eval_navigation.py --mode oracle --unit-px 128 256 --channels RGB BGR --run-id ${RUN}_ablation
+python ood/analyze_navigation.py --csv ${OUT}_ablation/steps.csv
+echo "done: $OUT ${OUT}_ablation"
