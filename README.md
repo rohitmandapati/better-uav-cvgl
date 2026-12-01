@@ -40,9 +40,8 @@ Download the official [Bearing-UAV-90K dataset](https://huggingface.co/datasets/
 Extract them into `~/data/bearinguav/`, then symlink them into the submodule:
 
 ```bash
-cd external/bearinguav
-ln -s "$HOME/data/bearinguav/Bearing_UAV_90K" Bearing_UAV_90K
-ln -s "$HOME/data/bearinguav/Bearing_UAV" Bearing_UAV
+ln -s "$HOME/data/bearinguav/Bearing_UAV_90K" external/bearinguav/Bearing_UAV_90K
+ln -s "$HOME/data/bearinguav/Bearing_UAV" external/bearinguav/Bearing_UAV
 ```
 
 The dataset and weights are excluded from Git.
@@ -74,10 +73,4 @@ python -m cvphr.test.cvphr_test \
 
 This evaluates the pretrained cross-view model on the 9,000-sample test split.
 
-Results are generated under `Bearing_UAV/cross_view/test_results_*/`, including per-sample predictions, localization and heading errors, and visualizations.
-
-## References
-
-- [Bearing-UAV (CVPR 2026)](https://arxiv.org/abs/2603.22153)
-- [Original implementation](https://github.com/liukejia121/bearinguav)
-- [Bearing-UAV-90K dataset](https://huggingface.co/datasets/HaoyZhou/bearinguav)
+Results are generated under `~/models/Bearing_UAV/cross_view/test_results_*/` (simlinked at external/bearinguav/Bearing_UAV/cross_view/), including per-sample predictions, localization and heading errors, and visualizations.

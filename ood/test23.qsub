@@ -35,12 +35,18 @@ else
 fi
 THRS=$(python -c "import json; t = json.load(open('$OUT/calibration.json'))['thresholds']; print(' '.join(f'{t[k]:.4f}' for k in ('tpr80', 'tpr90', 'tpr95', 'tpr99')))")
 echo "gating thresholds (held-out TPR 80/90/95/99%): $THRS"
-# 3. Tests 2-3 on all eight routes: oracle, closed-loop, closed-loop-odom, closed-loop-heading,
-#    gated and gated-heading at each threshold; strides 1 (primary), 2, 4
+# 3. Tests 2-3 on all eight routes (exact 25 m route steps, the --motion metric default): oracle,
+#    closed-loop, closed-loop-odom, closed-loop-heading, dead-reckoning baseline, gated and gated-heading
+#    at each threshold; strides 1 (primary), 2, 4
 python ood/eval_navigation.py --mode all --stride 1 2 4 --threshold $THRS --run-id $RUN
 # 4. CPU analysis
 python ood/analyze_navigation.py --csv $OUT/steps.csv
 # 5. implementation ablation: oracle blocks, output unit 128/256 px x channel order RGB/BGR
 python ood/eval_navigation.py --mode oracle --unit-px 128 256 --channels RGB BGR --run-id ${RUN}_ablation
 python ood/analyze_navigation.py --csv ${OUT}_ablation/steps.csv
+# 6. optional diagnostic (uncomment): routes with nav.py's original lon/lat steps (20-25 m); the only
+#    setting in which the dead-reckoning baseline has error (step-length bias)
+# mkdir -p ${OUT}_upstream_motion && cp $OUT/calibration.json ${OUT}_upstream_motion/
+# python ood/eval_navigation.py --motion upstream --mode all --stride 1 2 4 --threshold $THRS --run-id ${RUN}_upstream_motion
+# python ood/analyze_navigation.py --csv ${OUT}_upstream_motion/steps.csv
 echo "done: $OUT ${OUT}_ablation"

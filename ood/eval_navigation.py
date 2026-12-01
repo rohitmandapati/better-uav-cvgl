@@ -6,6 +6,9 @@ Fixed route: each route's sparse waypoints are expanded into observations by run
 navigation motion logic (naver/runners/nav.py fly(): 25 m steps toward the next waypoint, arrival
 within 20 m, take-off heading 90 deg) with a perfect localizer. Positions, headings and image crops
 are generated once per route and shared by every mode; predictions never move the UAV.
+--motion metric (default): each step is exactly --uav-step meters along the commanded heading in the
+local Cartesian map frame (square 0.25 m pixels). --motion upstream (diagnostic): nav.py's lon/lat
+step, whose longitude part is not scaled by cos(lat), so a step is 20-25 m depending on direction.
 
 Reused unchanged from upstream (external/bearinguav): UAVNavigation (checkpoint loading,
 get_nearest_block = block selection, calculate_ref_direct_angle, calculate_distance, lnglat2xy,
@@ -35,6 +38,8 @@ Modes = what picks the block at step t > 0 (every mode starts from the true star
   gated-heading@T   dead-reckoned prior from the previous posterior pose (as closed-loop-heading);
                     posterior = predicted position + heading if max cosine >= T, else the prior pose.
                     Start pose = known start position + upstream take-off heading (90 deg)
+  dead-reckoning    gated-heading with every prediction rejected: motion propagation only (baseline;
+                    the network still runs on the selected block and its output is logged as raw_*)
 
 Run from better-uav-cvgl/:
   python ood/eval_navigation.py --self-check                                    # checks only
@@ -51,17 +56,20 @@ from eval_shift import label                       # test 1 Cases 1-4: label(x, 
 
 TILE, BLOCK, UNIT = 256, 512, 128                 # px; 1 model unit = 128 px (32 m at 0.25 m/px)
 ROUTES = [f'{c}_{t}' for c in ('34bc', '36bc', '37bc', '38bc') for t in (50, 51)]
-BASE_MODES = ['oracle', 'closed-loop', 'closed-loop-odom', 'closed-loop-heading']
+BASE_MODES = ['oracle', 'closed-loop', 'closed-loop-odom', 'closed-loop-heading', 'dead-reckoning']
 GATED = ['gated', 'gated-heading']
-HEADING = ['closed-loop-heading', 'gated-heading']  # dead-reckoned from (predicted) heading + commanded turns
+HEADING = ['closed-loop-heading', 'gated-heading', 'dead-reckoning']   # prior dead-reckoned from heading + turns
 TAKEOFF_HEADING = 90.0                            # upstream fly() take-off heading (deg CCW from east = north)
 
 
 def parse_args():
     ap = argparse.ArgumentParser(description='Tests 2-3: oracle vs closed-loop block selection')
     ap.add_argument('--mode', nargs='+', default=['both'], choices=BASE_MODES + GATED + ['both', 'all'],
-                    help='both = oracle + closed-loop; all = the four base modes '
+                    help='both = oracle + closed-loop; all = the five base modes '
                          '(+ gated and gated-heading at each --threshold)')
+    ap.add_argument('--motion', default='metric', choices=['metric', 'upstream'],
+                    help='fixed-route steps: metric = exactly --uav-step m in the local map frame (default); '
+                         'upstream = nav.py lon/lat step, 20-25 m (diagnostic)')
     ap.add_argument('--threshold', type=float, nargs='+', default=[],
                     help='gated modes: max-cosine acceptance threshold(s); no default on purpose')
     ap.add_argument('--unit-px', type=int, nargs='+', default=[UNIT], choices=[128, 256],
@@ -171,9 +179,9 @@ class Route:
 
 
 # ---------------------------------------------------------------- fixed ground-truth route
-def build_route(U, R, uav_step):
+def build_route(U, R, uav_step, motion='metric'):
     """nav.py fly() with a perfect localizer (pred = real = nominal). Returns one dict per observation
-    and the reason the upstream loop stopped."""
+    and the reason the upstream loop stopped. motion: see the module docstring."""
     nav, wp = R.nav, R.waypoints
     cur, head, wi, frames, dist, prev = tuple(wp[0]), TAKEOFF_HEADING, 0, [], 0.0, None
     term = 'completed'
@@ -190,9 +198,14 @@ def build_route(U, R, uav_step):
         tgt = wp[wi + 1]
         ref_llcs, _ = nav.calculate_ref_direct_angle(cur, tgt)   # nav.py step 3: heading toward waypoint
         h = U.utils.vector2angle(*U.utils.convert_llcs_to_ccs_vector(ref_llcs, cur[1]))
-        step = U.utils.calculate_lon_lat_step_underllcs(cur, ref_llcs, uav_step)   # step 4: move
+        if motion == 'metric':                                     # step 4: move exactly uav_step m along h
+            s = uav_step / R.gsd
+            nxt = R.px2ll((px + s * math.cos(math.radians(h)), py - s * math.sin(math.radians(h))))
+        else:                                                      # upstream lon/lat step (20-25 m)
+            step = U.utils.calculate_lon_lat_step_underllcs(cur, ref_llcs, uav_step)
+            nxt = (cur[0] + step[0], cur[1] + step[1])
         _, reached = nav.calculate_distance(cur, tgt)              # step 5: arrival (before moving)
-        prev, cur, head = (px, py), (cur[0] + step[0], cur[1] + step[1]), (h + 360 if h < 0 else h)
+        prev, cur, head = (px, py), nxt, (h + 360 if h < 0 else h)
         if reached:
             wi += 1
     return frames, term
@@ -283,7 +296,9 @@ def run_mode(U, R, model, mode, thr, F, obs, base, unit=UNIT, channels='RGB', ua
     (policy[@threshold][ablation suffix]); unit/channels = output conversion and input order."""
     rows, prev_pred, prev_est, term = [], None, None, 'completed'
     pol = mode.split('[')[0].split('@')[0]
-    gated, dr = pol in GATED, pol in HEADING
+    gated, dr = pol in GATED or pol == 'dead-reckoning', pol in HEADING
+    if pol == 'dead-reckoning':                                   # = gated-heading rejecting every prediction
+        thr = math.inf
     prev_ph = prev_eh = None                                      # previous predicted / posterior heading
     for t, f in enumerate(F):
         prior, prior_h, src = None, np.nan, None
@@ -413,6 +428,8 @@ def main():
         observations='satellite crops (upstream crop_target_patch, 256 px = 64 m, rotated by heading)',
         maps=args.maps or str(U.base.rsi_dir_city8_25pp_4096bc), routes=routes, modes=modes, seed=args.seed,
         strides=args.stride, thresholds=args.threshold, uav_step_m=args.uav_step, th_arrive_m=args.th_arrive,
+        route_motion=args.motion + (': exactly uav_step_m per step in the local map frame' if args.motion == 'metric'
+                                    else ': nav.py lon/lat step, longitude not scaled by cos(lat) (20-25 m)'),
         limit_routes=args.limit_routes, limit_steps=args.limit_steps,
         geometry=dict(m_per_px=0.25, tile_px=TILE, block_px=BLOCK, unit_px=UNIT, unit_m=32.0, block_edge_units=2,
                       training_region_units=1, global_frame='map meters: x east, y north, origin = SW image corner',
@@ -423,7 +440,9 @@ def main():
                      'upstream GT loop stop: out-of-map or max-steps (recorded as gt_termination)'],
         deviations_from_nav_py=['1 unit = 128 px (nav.py pred_point_from_norm uses 256 px); default, see implementations',
                                 'RGB input (nav.py feeds BGR); default, see implementations',
-                                'predictions do not move the UAV', 'no image files written per step'],
+                                'predictions do not move the UAV', 'no image files written per step'] +
+                               (['exact uav_step m route steps (nav.py lon/lat step gives 20-25 m); see route_motion']
+                                if args.motion == 'metric' else []),
         implementations=[dict(unit_px=u, channels=c, mode_label_suffix=impl_tag(u, c)) for u, c in impls],
         heading_modes=dict(step_m=args.uav_step, takeoff_heading_deg=TAKEOFF_HEADING,
                            prior='previous pose moved step_m per upstream motion step along heading + commanded '
@@ -442,7 +461,7 @@ def main():
         R = Route(U, args, route, out_dir)
         model = Model(R.nav)
         try:
-            frames, gt_term = build_route(U, R, args.uav_step)
+            frames, gt_term = build_route(U, R, args.uav_step, args.motion)
             cache = {}
             for stride in args.stride:
                 F = evaluated(frames, stride)
@@ -559,10 +578,13 @@ def self_check(U, args):
     check('every selectable block lies inside the image',
           all(blk['block_id'][i] >= 0 and blk['block_id'][i] * TILE + BLOCK <= (R.W, R.H)[i] for blk in blocks for i in (0, 1)))
     # route + oracle geometry
-    frames, gt_term = build_route(U, R, args.uav_step)
+    metric = args.motion == 'metric'
+    frames, gt_term = build_route(U, R, args.uav_step, args.motion)
     steps = np.diff([f['dist'] for f in frames])
-    check('fixed route built by the upstream loop', len(frames) > 2,
-          f'{len(frames)} obs, stop={gt_term}, step {steps.min():.1f}-{steps.max():.1f} m')
+    check(f'fixed route built by the upstream loop ({args.motion} motion' +
+          (f': every step exactly {args.uav_step:g} m)' if metric else ')'),
+          len(frames) > 2 and (not metric or np.abs(steps - args.uav_step).max() < 1e-3),
+          f'{len(frames)} obs, stop={gt_term}, step {steps.min():.3f}-{steps.max():.3f} m')
     cases = [label((f['px'] - (b[0] + 1) * TILE) / UNIT, (f['py'] - (b[1] + 1) * TILE) / UNIT, f['heading'])[0]
              for f in frames for b in [nav.get_nearest_block(R.px2ll((f['px'], f['py'])))[1]]]
     check('oracle selection gives Case 1 at every observation', set(cases) == {1}, f'cases {sorted(set(cases))}')
@@ -577,8 +599,8 @@ def self_check(U, args):
     check('closed-loop-odom selection = previous prediction + true step',
           math.dist(so, (pa[0] + f1['px'] - f0['px'], pa[1] + f1['py'] - f0['py'])) < 1e-9)
     check('gated selection follows the last accepted estimate', selection('gated', 1, f1, f0, pa, pb) == pb)
-    # dead reckoning: true heading + commanded turns must move along the true steps; only the step
-    # length differs (upstream's true step is 20-25 m, the propagation uses the nominal uav_step)
+    # dead reckoning: true heading + commanded turns must move along the true steps; with upstream motion
+    # the step length differs (true step 20-25 m, propagation uses the nominal uav_step), with metric none
     excess, herr, res = 0.0, 0.0, []
     for s in (1, 2, 4):
         Fe = evaluated(frames, s)
@@ -589,9 +611,11 @@ def self_check(U, args):
                         for i in range(a['frame'] + 1, b['frame'] + 1))      # sum of (nominal - true) step lengths
             excess, herr = max(excess, r - short), max(herr, heading_err(qh, b['heading']))
             res += [r] if s == 1 else []
-    check('dead reckoning with the true heading + commanded turns follows the route (strides 1, 2, 4)',
-          excess < 0.01 and herr < 1e-6, f'direction excess {excess:.4f} m, heading {herr:.1e} deg; stride-1 '
-          f'residual (nominal {args.uav_step:g} m vs true step) {np.mean(res):.2f} m mean, {np.max(res):.2f} m max')
+    check('dead reckoning with the true heading + commanded turns follows the route (strides 1, 2, 4)'
+          + (', exactly (metric motion)' if metric else ''),
+          excess < 0.01 and herr < 1e-6 and (not metric or max(res) < 1e-3),
+          f'direction excess {excess:.4f} m, heading {herr:.1e} deg; stride-1 '
+          f'residual (nominal {args.uav_step:g} m vs true step) {np.mean(res):.2e} m mean, {np.max(res):.2e} m max')
     # end to end on a short prefix
     F = evaluated(frames, 1)[:min(len(frames), args.limit_steps or 12)]
     obs = [observation(U, R, f) for f in F]
@@ -634,13 +658,17 @@ def self_check(U, args):
           for t in range(1, len(F))]
     check('closed-loop-heading step t>0 selected from the t-1 prediction + uav_step along (predicted heading + turn)',
           all(math.dist((ch[t]['selection_x_m'], ch[t]['selection_y_m']), dr[t - 1]) < 1e-6 for t in range(1, len(F))))
-    ga, gr = runs['gated-heading@-2'], runs['gated-heading@2']
+    ga, gr, dk = runs['gated-heading@-2'], runs['gated-heading@2'], runs['dead-reckoning']
+    same = lambda a, b: (a['block_x'], a['block_y'], a['estimate_x_m'], a['estimate_y_m'], a['estimate_heading_deg']) \
+        == (b['block_x'], b['block_y'], b['estimate_x_m'], b['estimate_y_m'], b['estimate_heading_deg'])
     check('gated-heading accepting everything = closed-loop-heading',
-          all(a['accepted'] and (a['block_x'], a['block_y'], a['estimate_x_m'], a['estimate_y_m'])
-              == (b['block_x'], b['block_y'], b['estimate_x_m'], b['estimate_y_m']) for a, b in zip(ga, ch)))
-    check('gated-heading rejecting everything dead-reckons from the start pose (heading = take-off + turns = truth)',
-          all(not r['accepted'] for r in gr) and max(r['estimate_heading_error_deg'] for r in gr) < 1e-6,
-          f'position drift after {len(F)} obs: {gr[-1]["position_error_m"]:.2f} m (step-length bias only)')
+          all(a['accepted'] and same(a, b) for a, b in zip(ga, ch)))
+    check('dead-reckoning = gated-heading rejecting everything', all(not a['accepted'] and same(a, b) for a, b in zip(dk, gr)))
+    drift = max(r['position_error_m'] for r in dk)
+    check('dead-reckoning from the start pose: heading = take-off + turns = truth'
+          + (', position = truth (metric motion, no noise)' if metric else ''),
+          max(r['estimate_heading_error_deg'] for r in dk) < 1e-6 and (not metric or drift < 1e-3),
+          f'max position drift over {len(F)} obs: {drift:.2e} m' + ('' if metric else ' (step-length bias only)'))
     o, a2, b2 = runs['oracle'], abl[(256, 'RGB')], abl[(256, 'BGR')]
     check('ablation: 256 px doubles the offset of the same raw output; BGR changes the output, not the observation',
           all(abs(a['pred_x_norm'] - b['pred_x_norm']) + abs(a['pred_y_norm'] - b['pred_y_norm']) < 1e-5

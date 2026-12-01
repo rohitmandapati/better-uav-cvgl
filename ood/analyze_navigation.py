@@ -30,7 +30,8 @@ from severe_error import risk_coverage, n_at_risk, PLOT_SCORES
 
 BASE = ['oracle', 'closed-loop', 'closed-loop-odom', 'closed-loop-heading']
 LOOPS = ['closed-loop', 'closed-loop-odom', 'closed-loop-heading']   # modes whose blocks come from estimates
-HEADING = ['closed-loop-heading', 'gated-heading']           # dead-reckoned prior pose
+HEADING = ['closed-loop-heading', 'gated-heading', 'dead-reckoning']   # dead-reckoned prior pose
+DR = 'dead-reckoning'                                        # baseline, reported in its own section only
 MODE_COLOR = {'oracle': SERIES[0], 'closed-loop': SERIES[1], 'closed-loop-odom': SERIES[2],
               'closed-loop-heading': SERIES[3]}              # fixed order; passes the adjacent-pair palette check
 MODE_LABEL = {'oracle': 'Oracle block (true position)', 'closed-loop': 'Closed loop (previous prediction)',
@@ -512,6 +513,7 @@ def main():
     lines = [f'source: {csv}   rows: {len(P)}   run: {cfg.get("run_id", "?")}',
              f'model: {cfg.get("model_type", "?")}   checkpoint: {cfg.get("checkpoint", "?")}',
              f'observations: {cfg.get("observations", "?")}',
+             f'route motion: {cfg.get("route_motion", "upstream (run predates --motion)" if cfg else "?")}',
              f'modes: {modes_all}   strides: {sorted(P.stride.unique())}   main tables/figures: stride {stride}',
              f'failure step = invalid block (Cases 3-4) or error > {a.persist_error:g} m; persistent = >= {a.persist} '
              f'consecutive failure steps; severe thresholds {a.severe} m'] + \
@@ -599,6 +601,30 @@ def main():
         rep.append('paired differences need an oracle run in the same CSV')
     section(f'Report-ready quantities (stride {stride}; pooled = all observations, route-mean = each route weighted '
             f'equally)', '\n'.join(rep))
+    if DR in modes_all:                                      # motion propagation only vs visual localization
+        rep.clear()
+        x = AS[(AS['mode'] == DR) & (AS.aggregation == 'micro')].iloc[0]
+        rep.append(f'-- {DR} ({x.n_obs} observations on {x.n_routes} routes) --')
+        line('Mean dead-reckoning position error', f'{q(DR, "mean_err_m")} m pooled, {q(DR, "mean_err_m", "macro")} m route-mean')
+        line('Final position error', f'{q(DR, "final_err_m", "macro")} m route-mean')
+        for t in a.severe:
+            line(f'Severe-error rate (>{t:g} m)', q(DR, f'frac_err_gt{t:g}m'))
+        line('Invalid-block rate', q(DR, 'frac_invalid'))
+        line('Number of routes with persistent localization failure', f'{x.n_routes_persistent_failure} of {x.n_routes}')
+        rep.append('')
+        D = P[(P.stride == stride) & (P['mode'] == DR)][key + ['position_error_m']]
+        for m in [m for m in base + gated if m != DR]:
+            M = P[(P.stride == stride) & (P['mode'] == m)].merge(D, on=key, suffixes=('', '_dr'))
+            d = M.position_error_m - M.position_error_m_dr
+            per = d.groupby(M.route_id).mean()
+            lo, hi = route_bootstrap_ci(per)
+            rep.append(f'-- {m} minus {DR}, paired at matched (route, step): {len(d)} pairs on {len(per)} routes --')
+            line('Mean paired position-error difference', f'{d.mean():.3f} m pooled, {per.mean():.3f} m route-mean '
+                 f'(95% route-bootstrap interval {lo:.3f} to {hi:.3f} m)')
+            line('Routes where it beats dead reckoning (route mean < 0)', f'{int((per < 0).sum())} of {len(per)}')
+            rep.append('')
+        section(f'Dead-reckoning-only baseline (stride {stride}; gated-heading with every prediction rejected). '
+                f'Negative difference = visual localization more accurate than motion propagation alone', '\n'.join(rep))
 
     agg_cols = ['n_routes', 'n_obs', 'coverage', 'mean_err_m', 'median_err_m', 'rmse_m', 'p90_err_m', 'p95_err_m',
                 'max_err_m', 'final_err_m', 'mean_head_err_deg', 'median_head_err_deg'] + \
