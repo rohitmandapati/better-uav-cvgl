@@ -1,0 +1,170 @@
+{
+  "run_id": "test4_9065703",
+  "command": "ood/eval_goal_navigation.py --mode all --threshold 0.5826 0.5562 0.5353 0.5008 --run-id test4_9065703",
+  "test": "Test 4: closed-loop destination navigation",
+  "model_dir": "external/bearinguav/Bearing_UAV/satellite_view",
+  "checkpoint": "external/bearinguav/Bearing_UAV/satellite_view/best_model.pth",
+  "model_type": "Bearing-UAV PARCASGM_v5a, satellite-view checkpoint (upstream navigation model)",
+  "model_training_dataset": "./Bearing_UAV_90K/c4m_254k_96bc_b15_s100",
+  "observations": "satellite crops (upstream crop_target_patch, 256 px = 64 m, rotated by the true heading, centred on the true position)",
+  "conventions": "1 model unit = 128 px = 32 m; RGB input (training-consistent, as Tests 2-3 default)",
+  "maps": "/projectnb/ec500wc/students/rohitm06/better-uav-cvgl/external/bearinguav/Bearing_UAV_90K/city_rsi",
+  "cities": [
+    "34bc",
+    "36bc",
+    "37bc",
+    "38bc"
+  ],
+  "map_size_m": {
+    "34bc": [
+      1024.0,
+      1024.0
+    ],
+    "36bc": [
+      1024.0,
+      1024.0
+    ],
+    "37bc": [
+      1024.0,
+      1024.0
+    ],
+    "38bc": [
+      1024.0,
+      1024.0
+    ]
+  },
+  "tasks": {
+    "file": "generated",
+    "md5": "259e24a5da841621704a34f64c29d4be",
+    "n_tasks": 80,
+    "n_evaluated": 80,
+    "tasks_per_city": 20,
+    "min_dist_m": 300.0,
+    "max_dist_m": 600.0,
+    "margin_m": 128.0,
+    "generation": "start uniform in [margin, size - margin]^2, destination at a uniform distance in [min, max] and uniform direction (redrawn until inside the box), start heading uniform in [0, 360); one RNG stream per (seed, city)"
+  },
+  "modes": [
+    "true-pose",
+    "oracle",
+    "closed-loop",
+    "closed-loop-odom",
+    "closed-loop-heading",
+    "dead-reckoning",
+    "gated-heading@0.5826",
+    "gated-heading@0.5562",
+    "gated-heading@0.5353",
+    "gated-heading@0.5008"
+  ],
+  "information": {
+    "true-pose": {
+      "role": "navigation reference (perfect localization)",
+      "block": "true position",
+      "pose": "true position and heading (network output logged only)",
+      "simulator_inputs": "true position and heading at every step"
+    },
+    "oracle": {
+      "role": "oracle-assisted localization (Test 2 analogue)",
+      "block": "true position",
+      "pose": "raw prediction (position + heading)",
+      "simulator_inputs": "true position, for block selection only"
+    },
+    "closed-loop": {
+      "role": "realistic: estimator inputs only (Test 3 baseline)",
+      "block": "previous raw prediction",
+      "pose": "raw prediction",
+      "simulator_inputs": "none"
+    },
+    "closed-loop-odom": {
+      "role": "exact-motion reference (perfect odometry; upstream nav.py-compatible)",
+      "block": "previous prediction + true displacement since the previous observation",
+      "pose": "raw prediction",
+      "simulator_inputs": "true displacement between observations"
+    },
+    "closed-loop-heading": {
+      "role": "realistic: estimator inputs only",
+      "block": "previous prediction + own commanded step (previous predicted heading + commanded turn)",
+      "pose": "raw prediction",
+      "simulator_inputs": "none"
+    },
+    "gated-heading": {
+      "role": "realistic: estimator inputs only",
+      "block": "prior = previous posterior + own commanded step",
+      "pose": "prediction if max cosine >= T, else the prior pose",
+      "simulator_inputs": "none"
+    },
+    "dead-reckoning": {
+      "role": "motion-only baseline; exact-motion reference under --motion exact",
+      "block": "prior = previous posterior + own commanded step",
+      "pose": "prior pose (network output logged only)",
+      "simulator_inputs": "none"
+    }
+  },
+  "spacing_m": [
+    25.0,
+    50.0
+  ],
+  "motion": [
+    "exact",
+    "noisy"
+  ],
+  "seed": 42,
+  "thresholds": [
+    0.5826,
+    0.5562,
+    0.5353,
+    0.5008
+  ],
+  "arrive_radius_m": 20.0,
+  "budget_factor": 2.0,
+  "limit_tasks": 0,
+  "limit_steps": 0,
+  "controller": "bearing from the posterior position to the destination; commanded turn = bearing - posterior heading; commanded step = min(spacing, estimated distance to the destination); arrival declared when the estimated distance <= arrive_radius_m (no simulator information)",
+  "simulator": {
+    "turns": "executed relative to the true heading (no absolute heading reference), so the posterior heading error steers the UAV off the commanded bearing",
+    "exact": "commanded turn and step executed exactly",
+    "noisy": {
+      "heading_noise_deg_per_25m": 2.0,
+      "step_noise_per_25m": 0.05,
+      "model": "executed turn += N(0, sd_h sqrt(L/25)); executed step = L (1 + N(0, sd_s sqrt(25/L))); same draws for every mode of a (task, spacing)"
+    },
+    "stop": "out-of-map when the true 256 px crop would leave the map (as upstream)"
+  },
+  "termination": [
+    "arrived: declared and true distance <= arrive_radius_m",
+    "false-arrival: declared and true distance > arrive_radius_m",
+    "max-steps: observation budget exhausted",
+    "out-of-map",
+    "non-finite estimate",
+    "limit-steps: smoke-test limit reached before the budget"
+  ],
+  "geometry": {
+    "m_per_px": 0.25,
+    "tile_px": 256,
+    "block_px": 512,
+    "unit_px": 128,
+    "unit_m": 32.0,
+    "global_frame": "map meters: x east, y north, origin = SW image corner",
+    "heading": "deg CCW from east"
+  },
+  "deviations_from_nav_py": [
+    "1 unit = 128 px and RGB input (as Tests 2-3 default)",
+    "arrival from the estimate only (nav.py also accepts the true position)",
+    "single destination instead of waypoint lists; last step shortened to the estimated remaining distance",
+    "turns executed relative to the true heading (nav.py moves along the commanded absolute bearing exactly)",
+    "exact metric steps in the map frame (as Tests 2-3 --motion metric)",
+    "observation budget instead of MAX_DISTANCE / uav_step",
+    "no per-step image files"
+  ],
+  "commits": {
+    "parent": "c4228633b127139a4509053af8efd81d911fc523-dirty",
+    "bearinguav": "7b9cf2490c766f4128691cf726b151c5698a57a6-dirty"
+  },
+  "torch": "2.7.1+cu128",
+  "cuda": true,
+  "started": "2026-12-02 10:42:40",
+  "finished": "2026-12-02 10:53:17",
+  "seconds": 637.1,
+  "n_rows": 47632,
+  "n_episodes": 3200
+}
