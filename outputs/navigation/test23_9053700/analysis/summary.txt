@@ -1,0 +1,1163 @@
+source: outputs/navigation/test23_9053700/steps.csv   rows: 7696   run: test23_9053700
+model: Bearing-UAV PARCASGM_v5a, satellite-view checkpoint (upstream navigation model)   checkpoint: external/bearinguav/Bearing_UAV/satellite_view/best_model.pth
+observations: satellite crops (upstream crop_target_patch, 256 px = 64 m, rotated by heading)
+route motion: metric: exactly uav_step_m per step in the local map frame
+modes: ['oracle', 'closed-loop', 'closed-loop-odom', 'closed-loop-heading', 'dead-reckoning', 'gated@0.5826', 'gated@0.5562', 'gated@0.5353', 'gated@0.5008', 'gated-heading@0.5826', 'gated-heading@0.5562', 'gated-heading@0.5353', 'gated-heading@0.5008']   strides: [1, 2, 4]   main tables/figures: stride 1
+failure step = invalid block (Cases 3-4) or error > 64 m; persistent = >= 5 consecutive failure steps; severe thresholds [32.0, 64.0] m
+gating threshold gated@0.5008: held-out TPR99 threshold (validation (85/5/10, torch seed 42) of the training set)
+gating threshold gated@0.5353: held-out TPR95 threshold (validation (85/5/10, torch seed 42) of the training set)
+gating threshold gated@0.5562: held-out TPR90 threshold (validation (85/5/10, torch seed 42) of the training set)
+gating threshold gated@0.5826: held-out TPR80 threshold (validation (85/5/10, torch seed 42) of the training set)
+gating threshold gated-heading@0.5008: held-out TPR99 threshold (validation (85/5/10, torch seed 42) of the training set)
+gating threshold gated-heading@0.5353: held-out TPR95 threshold (validation (85/5/10, torch seed 42) of the training set)
+gating threshold gated-heading@0.5562: held-out TPR90 threshold (validation (85/5/10, torch seed 42) of the training set)
+gating threshold gated-heading@0.5826: held-out TPR80 threshold (validation (85/5/10, torch seed 42) of the training set)
+
+== Consistency checks ==
+[OK] identical observation, true position and heading across modes at each (route, stride, step)  (592 matched steps)
+[OK] identical step-0 block and prediction across modes  (max prediction spread 0.00e+00 m)
+[OK] oracle selection position = true position at every step
+[OK] rows per (route, stride, mode) match route_runs.csv
+[OK] all fractions within [0, 1]
+
+== Evaluated trajectory coverage (n_obs of n_planned observations; termination reason) ==
+                                      n_obs  n_planned  coverage termination gt_termination
+stride mode                 route_id                                                       
+1      closed-loop          34bc_50      36         36       1.0   completed      completed
+                            34bc_51      48         48       1.0   completed      completed
+                            36bc_50      36         36       1.0   completed      completed
+                            36bc_51      42         42       1.0   completed      completed
+                            37bc_50      36         36       1.0   completed      completed
+                            37bc_51      52         52       1.0   completed      completed
+                            38bc_50      36         36       1.0   completed      completed
+                            38bc_51      52         52       1.0   completed      completed
+       closed-loop-heading  34bc_50      36         36       1.0   completed      completed
+                            34bc_51      48         48       1.0   completed      completed
+                            36bc_50      36         36       1.0   completed      completed
+                            36bc_51      42         42       1.0   completed      completed
+                            37bc_50      36         36       1.0   completed      completed
+                            37bc_51      52         52       1.0   completed      completed
+                            38bc_50      36         36       1.0   completed      completed
+                            38bc_51      52         52       1.0   completed      completed
+       closed-loop-odom     34bc_50      36         36       1.0   completed      completed
+                            34bc_51      48         48       1.0   completed      completed
+                            36bc_50      36         36       1.0   completed      completed
+                            36bc_51      42         42       1.0   completed      completed
+                            37bc_50      36         36       1.0   completed      completed
+                            37bc_51      52         52       1.0   completed      completed
+                            38bc_50      36         36       1.0   completed      completed
+                            38bc_51      52         52       1.0   completed      completed
+       dead-reckoning       34bc_50      36         36       1.0   completed      completed
+                            34bc_51      48         48       1.0   completed      completed
+                            36bc_50      36         36       1.0   completed      completed
+                            36bc_51      42         42       1.0   completed      completed
+                            37bc_50      36         36       1.0   completed      completed
+                            37bc_51      52         52       1.0   completed      completed
+                            38bc_50      36         36       1.0   completed      completed
+                            38bc_51      52         52       1.0   completed      completed
+       gated-heading@0.5008 34bc_50      36         36       1.0   completed      completed
+                            34bc_51      48         48       1.0   completed      completed
+                            36bc_50      36         36       1.0   completed      completed
+                            36bc_51      42         42       1.0   completed      completed
+                            37bc_50      36         36       1.0   completed      completed
+                            37bc_51      52         52       1.0   completed      completed
+                            38bc_50      36         36       1.0   completed      completed
+                            38bc_51      52         52       1.0   completed      completed
+       gated-heading@0.5353 34bc_50      36         36       1.0   completed      completed
+                            34bc_51      48         48       1.0   completed      completed
+                            36bc_50      36         36       1.0   completed      completed
+                            36bc_51      42         42       1.0   completed      completed
+                            37bc_50      36         36       1.0   completed      completed
+                            37bc_51      52         52       1.0   completed      completed
+                            38bc_50      36         36       1.0   completed      completed
+                            38bc_51      52         52       1.0   completed      completed
+       gated-heading@0.5562 34bc_50      36         36       1.0   completed      completed
+                            34bc_51      48         48       1.0   completed      completed
+                            36bc_50      36         36       1.0   completed      completed
+                            36bc_51      42         42       1.0   completed      completed
+                            37bc_50      36         36       1.0   completed      completed
+                            37bc_51      52         52       1.0   completed      completed
+                            38bc_50      36         36       1.0   completed      completed
+                            38bc_51      52         52       1.0   completed      completed
+       gated-heading@0.5826 34bc_50      36         36       1.0   completed      completed
+                            34bc_51      48         48       1.0   completed      completed
+                            36bc_50      36         36       1.0   completed      completed
+                            36bc_51      42         42       1.0   completed      completed
+                            37bc_50      36         36       1.0   completed      completed
+                            37bc_51      52         52       1.0   completed      completed
+                            38bc_50      36         36       1.0   completed      completed
+                            38bc_51      52         52       1.0   completed      completed
+       gated@0.5008         34bc_50      36         36       1.0   completed      completed
+                            34bc_51      48         48       1.0   completed      completed
+                            36bc_50      36         36       1.0   completed      completed
+                            36bc_51      42         42       1.0   completed      completed
+                            37bc_50      36         36       1.0   completed      completed
+                            37bc_51      52         52       1.0   completed      completed
+                            38bc_50      36         36       1.0   completed      completed
+                            38bc_51      52         52       1.0   completed      completed
+       gated@0.5353         34bc_50      36         36       1.0   completed      completed
+                            34bc_51      48         48       1.0   completed      completed
+                            36bc_50      36         36       1.0   completed      completed
+                            36bc_51      42         42       1.0   completed      completed
+                            37bc_50      36         36       1.0   completed      completed
+                            37bc_51      52         52       1.0   completed      completed
+                            38bc_50      36         36       1.0   completed      completed
+                            38bc_51      52         52       1.0   completed      completed
+       gated@0.5562         34bc_50      36         36       1.0   completed      completed
+                            34bc_51      48         48       1.0   completed      completed
+                            36bc_50      36         36       1.0   completed      completed
+                            36bc_51      42         42       1.0   completed      completed
+                            37bc_50      36         36       1.0   completed      completed
+                            37bc_51      52         52       1.0   completed      completed
+                            38bc_50      36         36       1.0   completed      completed
+                            38bc_51      52         52       1.0   completed      completed
+       gated@0.5826         34bc_50      36         36       1.0   completed      completed
+                            34bc_51      48         48       1.0   completed      completed
+                            36bc_50      36         36       1.0   completed      completed
+                            36bc_51      42         42       1.0   completed      completed
+                            37bc_50      36         36       1.0   completed      completed
+                            37bc_51      52         52       1.0   completed      completed
+                            38bc_50      36         36       1.0   completed      completed
+                            38bc_51      52         52       1.0   completed      completed
+       oracle               34bc_50      36         36       1.0   completed      completed
+                            34bc_51      48         48       1.0   completed      completed
+                            36bc_50      36         36       1.0   completed      completed
+                            36bc_51      42         42       1.0   completed      completed
+                            37bc_50      36         36       1.0   completed      completed
+                            37bc_51      52         52       1.0   completed      completed
+                            38bc_50      36         36       1.0   completed      completed
+                            38bc_51      52         52       1.0   completed      completed
+2      closed-loop          34bc_50      18         18       1.0   completed      completed
+                            34bc_51      24         24       1.0   completed      completed
+                            36bc_50      18         18       1.0   completed      completed
+                            36bc_51      21         21       1.0   completed      completed
+                            37bc_50      18         18       1.0   completed      completed
+                            37bc_51      26         26       1.0   completed      completed
+                            38bc_50      18         18       1.0   completed      completed
+                            38bc_51      26         26       1.0   completed      completed
+       closed-loop-heading  34bc_50      18         18       1.0   completed      completed
+                            34bc_51      24         24       1.0   completed      completed
+                            36bc_50      18         18       1.0   completed      completed
+                            36bc_51      21         21       1.0   completed      completed
+                            37bc_50      18         18       1.0   completed      completed
+                            37bc_51      26         26       1.0   completed      completed
+                            38bc_50      18         18       1.0   completed      completed
+                            38bc_51      26         26       1.0   completed      completed
+       closed-loop-odom     34bc_50      18         18       1.0   completed      completed
+                            34bc_51      24         24       1.0   completed      completed
+                            36bc_50      18         18       1.0   completed      completed
+                            36bc_51      21         21       1.0   completed      completed
+                            37bc_50      18         18       1.0   completed      completed
+                            37bc_51      26         26       1.0   completed      completed
+                            38bc_50      18         18       1.0   completed      completed
+                            38bc_51      26         26       1.0   completed      completed
+       dead-reckoning       34bc_50      18         18       1.0   completed      completed
+                            34bc_51      24         24       1.0   completed      completed
+                            36bc_50      18         18       1.0   completed      completed
+                            36bc_51      21         21       1.0   completed      completed
+                            37bc_50      18         18       1.0   completed      completed
+                            37bc_51      26         26       1.0   completed      completed
+                            38bc_50      18         18       1.0   completed      completed
+                            38bc_51      26         26       1.0   completed      completed
+       gated-heading@0.5008 34bc_50      18         18       1.0   completed      completed
+                            34bc_51      24         24       1.0   completed      completed
+                            36bc_50      18         18       1.0   completed      completed
+                            36bc_51      21         21       1.0   completed      completed
+                            37bc_50      18         18       1.0   completed      completed
+                            37bc_51      26         26       1.0   completed      completed
+                            38bc_50      18         18       1.0   completed      completed
+                            38bc_51      26         26       1.0   completed      completed
+       gated-heading@0.5353 34bc_50      18         18       1.0   completed      completed
+                            34bc_51      24         24       1.0   completed      completed
+                            36bc_50      18         18       1.0   completed      completed
+                            36bc_51      21         21       1.0   completed      completed
+                            37bc_50      18         18       1.0   completed      completed
+                            37bc_51      26         26       1.0   completed      completed
+                            38bc_50      18         18       1.0   completed      completed
+                            38bc_51      26         26       1.0   completed      completed
+       gated-heading@0.5562 34bc_50      18         18       1.0   completed      completed
+                            34bc_51      24         24       1.0   completed      completed
+                            36bc_50      18         18       1.0   completed      completed
+                            36bc_51      21         21       1.0   completed      completed
+                            37bc_50      18         18       1.0   completed      completed
+                            37bc_51      26         26       1.0   completed      completed
+                            38bc_50      18         18       1.0   completed      completed
+                            38bc_51      26         26       1.0   completed      completed
+       gated-heading@0.5826 34bc_50      18         18       1.0   completed      completed
+                            34bc_51      24         24       1.0   completed      completed
+                            36bc_50      18         18       1.0   completed      completed
+                            36bc_51      21         21       1.0   completed      completed
+                            37bc_50      18         18       1.0   completed      completed
+                            37bc_51      26         26       1.0   completed      completed
+                            38bc_50      18         18       1.0   completed      completed
+                            38bc_51      26         26       1.0   completed      completed
+       gated@0.5008         34bc_50      18         18       1.0   completed      completed
+                            34bc_51      24         24       1.0   completed      completed
+                            36bc_50      18         18       1.0   completed      completed
+                            36bc_51      21         21       1.0   completed      completed
+                            37bc_50      18         18       1.0   completed      completed
+                            37bc_51      26         26       1.0   completed      completed
+                            38bc_50      18         18       1.0   completed      completed
+                            38bc_51      26         26       1.0   completed      completed
+       gated@0.5353         34bc_50      18         18       1.0   completed      completed
+                            34bc_51      24         24       1.0   completed      completed
+                            36bc_50      18         18       1.0   completed      completed
+                            36bc_51      21         21       1.0   completed      completed
+                            37bc_50      18         18       1.0   completed      completed
+                            37bc_51      26         26       1.0   completed      completed
+                            38bc_50      18         18       1.0   completed      completed
+                            38bc_51      26         26       1.0   completed      completed
+       gated@0.5562         34bc_50      18         18       1.0   completed      completed
+                            34bc_51      24         24       1.0   completed      completed
+                            36bc_50      18         18       1.0   completed      completed
+                            36bc_51      21         21       1.0   completed      completed
+                            37bc_50      18         18       1.0   completed      completed
+                            37bc_51      26         26       1.0   completed      completed
+                            38bc_50      18         18       1.0   completed      completed
+                            38bc_51      26         26       1.0   completed      completed
+       gated@0.5826         34bc_50      18         18       1.0   completed      completed
+                            34bc_51      24         24       1.0   completed      completed
+                            36bc_50      18         18       1.0   completed      completed
+                            36bc_51      21         21       1.0   completed      completed
+                            37bc_50      18         18       1.0   completed      completed
+                            37bc_51      26         26       1.0   completed      completed
+                            38bc_50      18         18       1.0   completed      completed
+                            38bc_51      26         26       1.0   completed      completed
+       oracle               34bc_50      18         18       1.0   completed      completed
+                            34bc_51      24         24       1.0   completed      completed
+                            36bc_50      18         18       1.0   completed      completed
+                            36bc_51      21         21       1.0   completed      completed
+                            37bc_50      18         18       1.0   completed      completed
+                            37bc_51      26         26       1.0   completed      completed
+                            38bc_50      18         18       1.0   completed      completed
+                            38bc_51      26         26       1.0   completed      completed
+4      closed-loop          34bc_50       9          9       1.0   completed      completed
+                            34bc_51      12         12       1.0   completed      completed
+                            36bc_50       9          9       1.0   completed      completed
+                            36bc_51      11         11       1.0   completed      completed
+                            37bc_50       9          9       1.0   completed      completed
+                            37bc_51      13         13       1.0   completed      completed
+                            38bc_50       9          9       1.0   completed      completed
+                            38bc_51      13         13       1.0   completed      completed
+       closed-loop-heading  34bc_50       9          9       1.0   completed      completed
+                            34bc_51      12         12       1.0   completed      completed
+                            36bc_50       9          9       1.0   completed      completed
+                            36bc_51      11         11       1.0   completed      completed
+                            37bc_50       9          9       1.0   completed      completed
+                            37bc_51      13         13       1.0   completed      completed
+                            38bc_50       9          9       1.0   completed      completed
+                            38bc_51      13         13       1.0   completed      completed
+       closed-loop-odom     34bc_50       9          9       1.0   completed      completed
+                            34bc_51      12         12       1.0   completed      completed
+                            36bc_50       9          9       1.0   completed      completed
+                            36bc_51      11         11       1.0   completed      completed
+                            37bc_50       9          9       1.0   completed      completed
+                            37bc_51      13         13       1.0   completed      completed
+                            38bc_50       9          9       1.0   completed      completed
+                            38bc_51      13         13       1.0   completed      completed
+       dead-reckoning       34bc_50       9          9       1.0   completed      completed
+                            34bc_51      12         12       1.0   completed      completed
+                            36bc_50       9          9       1.0   completed      completed
+                            36bc_51      11         11       1.0   completed      completed
+                            37bc_50       9          9       1.0   completed      completed
+                            37bc_51      13         13       1.0   completed      completed
+                            38bc_50       9          9       1.0   completed      completed
+                            38bc_51      13         13       1.0   completed      completed
+       gated-heading@0.5008 34bc_50       9          9       1.0   completed      completed
+                            34bc_51      12         12       1.0   completed      completed
+                            36bc_50       9          9       1.0   completed      completed
+                            36bc_51      11         11       1.0   completed      completed
+                            37bc_50       9          9       1.0   completed      completed
+                            37bc_51      13         13       1.0   completed      completed
+                            38bc_50       9          9       1.0   completed      completed
+                            38bc_51      13         13       1.0   completed      completed
+       gated-heading@0.5353 34bc_50       9          9       1.0   completed      completed
+                            34bc_51      12         12       1.0   completed      completed
+                            36bc_50       9          9       1.0   completed      completed
+                            36bc_51      11         11       1.0   completed      completed
+                            37bc_50       9          9       1.0   completed      completed
+                            37bc_51      13         13       1.0   completed      completed
+                            38bc_50       9          9       1.0   completed      completed
+                            38bc_51      13         13       1.0   completed      completed
+       gated-heading@0.5562 34bc_50       9          9       1.0   completed      completed
+                            34bc_51      12         12       1.0   completed      completed
+                            36bc_50       9          9       1.0   completed      completed
+                            36bc_51      11         11       1.0   completed      completed
+                            37bc_50       9          9       1.0   completed      completed
+                            37bc_51      13         13       1.0   completed      completed
+                            38bc_50       9          9       1.0   completed      completed
+                            38bc_51      13         13       1.0   completed      completed
+       gated-heading@0.5826 34bc_50       9          9       1.0   completed      completed
+                            34bc_51      12         12       1.0   completed      completed
+                            36bc_50       9          9       1.0   completed      completed
+                            36bc_51      11         11       1.0   completed      completed
+                            37bc_50       9          9       1.0   completed      completed
+                            37bc_51      13         13       1.0   completed      completed
+                            38bc_50       9          9       1.0   completed      completed
+                            38bc_51      13         13       1.0   completed      completed
+       gated@0.5008         34bc_50       9          9       1.0   completed      completed
+                            34bc_51      12         12       1.0   completed      completed
+                            36bc_50       9          9       1.0   completed      completed
+                            36bc_51      11         11       1.0   completed      completed
+                            37bc_50       9          9       1.0   completed      completed
+                            37bc_51      13         13       1.0   completed      completed
+                            38bc_50       9          9       1.0   completed      completed
+                            38bc_51      13         13       1.0   completed      completed
+       gated@0.5353         34bc_50       9          9       1.0   completed      completed
+                            34bc_51      12         12       1.0   completed      completed
+                            36bc_50       9          9       1.0   completed      completed
+                            36bc_51      11         11       1.0   completed      completed
+                            37bc_50       9          9       1.0   completed      completed
+                            37bc_51      13         13       1.0   completed      completed
+                            38bc_50       9          9       1.0   completed      completed
+                            38bc_51      13         13       1.0   completed      completed
+       gated@0.5562         34bc_50       9          9       1.0   completed      completed
+                            34bc_51      12         12       1.0   completed      completed
+                            36bc_50       9          9       1.0   completed      completed
+                            36bc_51      11         11       1.0   completed      completed
+                            37bc_50       9          9       1.0   completed      completed
+                            37bc_51      13         13       1.0   completed      completed
+                            38bc_50       9          9       1.0   completed      completed
+                            38bc_51      13         13       1.0   completed      completed
+       gated@0.5826         34bc_50       9          9       1.0   completed      completed
+                            34bc_51      12         12       1.0   completed      completed
+                            36bc_50       9          9       1.0   completed      completed
+                            36bc_51      11         11       1.0   completed      completed
+                            37bc_50       9          9       1.0   completed      completed
+                            37bc_51      13         13       1.0   completed      completed
+                            38bc_50       9          9       1.0   completed      completed
+                            38bc_51      13         13       1.0   completed      completed
+       oracle               34bc_50       9          9       1.0   completed      completed
+                            34bc_51      12         12       1.0   completed      completed
+                            36bc_50       9          9       1.0   completed      completed
+                            36bc_51      11         11       1.0   completed      completed
+                            37bc_50       9          9       1.0   completed      completed
+                            37bc_51      13         13       1.0   completed      completed
+                            38bc_50       9          9       1.0   completed      completed
+                            38bc_51      13         13       1.0   completed      completed
+
+== Report-ready quantities (stride 1; pooled = all observations, route-mean = each route weighted equally) ==
+-- oracle (338 observations on 8 routes) --
+Mean oracle position error:                               5.347 m pooled, 5.303 m route-mean
+oracle severe-error rate (>32 m):                         0.000
+oracle severe-error rate (>64 m):                         0.000
+oracle invalid-block rate:                                0.000
+Number of routes with invalid-block episodes:             0 of 8
+Number of routes with persistent localization failure:    0 of 8
+Failure-free routes / localization success:               8 / 8 of 8 (full sequence evaluated on 8 of 8)
+
+-- closed-loop (338 observations on 8 routes) --
+Mean closed-loop position error:                          340.253 m pooled, 321.904 m route-mean
+closed-loop severe-error rate (>32 m):                    0.911
+closed-loop severe-error rate (>64 m):                    0.891
+closed-loop invalid-block rate:                           0.893
+Number of routes with invalid-block episodes:             8 of 8
+Number of routes with persistent localization failure:    8 of 8
+Failure-free routes / localization success:               0 / 0 of 8 (full sequence evaluated on 8 of 8)
+
+-- closed-loop-odom (338 observations on 8 routes) --
+Mean closed-loop-odom position error:                     15.684 m pooled, 14.441 m route-mean
+closed-loop-odom severe-error rate (>32 m):               0.074
+closed-loop-odom severe-error rate (>64 m):               0.047
+closed-loop-odom invalid-block rate:                      0.050
+Number of routes with invalid-block episodes:             2 of 8
+Number of routes with persistent localization failure:    1 of 8
+Failure-free routes / localization success:               6 / 7 of 8 (full sequence evaluated on 8 of 8)
+
+-- closed-loop-heading (338 observations on 8 routes) --
+Mean closed-loop-heading position error:                  6.817 m pooled, 6.792 m route-mean
+Mean prior (dead-reckoned) position error:                7.035 m pooled
+Mean posterior heading error:                             3.855 deg pooled
+closed-loop-heading severe-error rate (>32 m):            0.018
+closed-loop-heading severe-error rate (>64 m):            0.003
+closed-loop-heading invalid-block rate:                   0.000
+Number of routes with invalid-block episodes:             0 of 8
+Number of routes with persistent localization failure:    0 of 8
+Failure-free routes / localization success:               7 / 8 of 8 (full sequence evaluated on 8 of 8)
+
+-- gated@0.5008 (338 observations on 8 routes) --
+Mean gated@0.5008 position error:                         333.294 m pooled, 314.794 m route-mean
+gated@0.5008 severe-error rate (>32 m):                   0.911
+gated@0.5008 severe-error rate (>64 m):                   0.888
+gated@0.5008 invalid-block rate:                          0.893
+Number of routes with invalid-block episodes:             8 of 8
+Number of routes with persistent localization failure:    8 of 8
+Failure-free routes / localization success:               0 / 0 of 8 (full sequence evaluated on 8 of 8)
+
+-- gated@0.5353 (338 observations on 8 routes) --
+Mean gated@0.5353 position error:                         331.459 m pooled, 313.333 m route-mean
+gated@0.5353 severe-error rate (>32 m):                   0.911
+gated@0.5353 severe-error rate (>64 m):                   0.888
+gated@0.5353 invalid-block rate:                          0.893
+Number of routes with invalid-block episodes:             8 of 8
+Number of routes with persistent localization failure:    8 of 8
+Failure-free routes / localization success:               0 / 0 of 8 (full sequence evaluated on 8 of 8)
+
+-- gated@0.5562 (338 observations on 8 routes) --
+Mean gated@0.5562 position error:                         320.142 m pooled, 302.703 m route-mean
+gated@0.5562 severe-error rate (>32 m):                   0.911
+gated@0.5562 severe-error rate (>64 m):                   0.882
+gated@0.5562 invalid-block rate:                          0.893
+Number of routes with invalid-block episodes:             8 of 8
+Number of routes with persistent localization failure:    8 of 8
+Failure-free routes / localization success:               0 / 0 of 8 (full sequence evaluated on 8 of 8)
+
+-- gated@0.5826 (338 observations on 8 routes) --
+Mean gated@0.5826 position error:                         319.107 m pooled, 301.569 m route-mean
+gated@0.5826 severe-error rate (>32 m):                   0.911
+gated@0.5826 severe-error rate (>64 m):                   0.882
+gated@0.5826 invalid-block rate:                          0.893
+Number of routes with invalid-block episodes:             8 of 8
+Number of routes with persistent localization failure:    8 of 8
+Failure-free routes / localization success:               0 / 0 of 8 (full sequence evaluated on 8 of 8)
+
+-- gated-heading@0.5008 (338 observations on 8 routes) --
+Mean gated-heading@0.5008 position error:                 6.776 m pooled, 6.745 m route-mean
+Mean prior (dead-reckoned) position error:                7.004 m pooled
+Mean posterior heading error:                             3.876 deg pooled
+gated-heading@0.5008 severe-error rate (>32 m):           0.018
+gated-heading@0.5008 severe-error rate (>64 m):           0.003
+gated-heading@0.5008 invalid-block rate:                  0.000
+Number of routes with invalid-block episodes:             0 of 8
+Number of routes with persistent localization failure:    0 of 8
+Failure-free routes / localization success:               7 / 8 of 8 (full sequence evaluated on 8 of 8)
+
+-- gated-heading@0.5353 (338 observations on 8 routes) --
+Mean gated-heading@0.5353 position error:                 6.922 m pooled, 6.916 m route-mean
+Mean prior (dead-reckoned) position error:                7.121 m pooled
+Mean posterior heading error:                             3.907 deg pooled
+gated-heading@0.5353 severe-error rate (>32 m):           0.018
+gated-heading@0.5353 severe-error rate (>64 m):           0.000
+gated-heading@0.5353 invalid-block rate:                  0.000
+Number of routes with invalid-block episodes:             0 of 8
+Number of routes with persistent localization failure:    0 of 8
+Failure-free routes / localization success:               8 / 8 of 8 (full sequence evaluated on 8 of 8)
+
+-- gated-heading@0.5562 (338 observations on 8 routes) --
+Mean gated-heading@0.5562 position error:                 6.720 m pooled, 6.735 m route-mean
+Mean prior (dead-reckoned) position error:                6.934 m pooled
+Mean posterior heading error:                             3.996 deg pooled
+gated-heading@0.5562 severe-error rate (>32 m):           0.018
+gated-heading@0.5562 severe-error rate (>64 m):           0.000
+gated-heading@0.5562 invalid-block rate:                  0.000
+Number of routes with invalid-block episodes:             0 of 8
+Number of routes with persistent localization failure:    0 of 8
+Failure-free routes / localization success:               8 / 8 of 8 (full sequence evaluated on 8 of 8)
+
+-- gated-heading@0.5826 (338 observations on 8 routes) --
+Mean gated-heading@0.5826 position error:                 6.547 m pooled, 6.496 m route-mean
+Mean prior (dead-reckoned) position error:                6.841 m pooled
+Mean posterior heading error:                             4.047 deg pooled
+gated-heading@0.5826 severe-error rate (>32 m):           0.009
+gated-heading@0.5826 severe-error rate (>64 m):           0.000
+gated-heading@0.5826 invalid-block rate:                  0.000
+Number of routes with invalid-block episodes:             0 of 8
+Number of routes with persistent localization failure:    0 of 8
+Failure-free routes / localization success:               8 / 8 of 8 (full sequence evaluated on 8 of 8)
+
+-- closed-loop minus oracle, paired at matched (route, step): 338 pairs on 8 routes --
+Mean paired position-error difference:                    334.906 m pooled, 316.601 m route-mean (95% route-bootstrap interval 239.634 to 396.512 m)
+Median paired position-error difference:                  317.106 m pooled
+
+-- closed-loop-odom minus oracle, paired at matched (route, step): 338 pairs on 8 routes --
+Mean paired position-error difference:                    10.337 m pooled, 9.138 m route-mean (95% route-bootstrap interval 0.470 to 25.539 m)
+Median paired position-error difference:                  0.000 m pooled
+
+-- closed-loop-heading minus oracle, paired at matched (route, step): 338 pairs on 8 routes --
+Mean paired position-error difference:                    1.470 m pooled, 1.489 m route-mean (95% route-bootstrap interval 0.426 to 2.742 m)
+Median paired position-error difference:                  0.000 m pooled
+
+-- gated@0.5008 minus oracle, paired at matched (route, step): 338 pairs on 8 routes --
+Mean paired position-error difference:                    327.947 m pooled, 309.491 m route-mean (95% route-bootstrap interval 233.303 to 390.349 m)
+Median paired position-error difference:                  310.385 m pooled
+
+-- gated@0.5353 minus oracle, paired at matched (route, step): 338 pairs on 8 routes --
+Mean paired position-error difference:                    326.112 m pooled, 308.030 m route-mean (95% route-bootstrap interval 233.275 to 387.310 m)
+Median paired position-error difference:                  303.241 m pooled
+
+-- gated@0.5562 minus oracle, paired at matched (route, step): 338 pairs on 8 routes --
+Mean paired position-error difference:                    314.795 m pooled, 297.400 m route-mean (95% route-bootstrap interval 225.600 to 374.084 m)
+Median paired position-error difference:                  295.743 m pooled
+
+-- gated@0.5826 minus oracle, paired at matched (route, step): 338 pairs on 8 routes --
+Mean paired position-error difference:                    313.760 m pooled, 296.266 m route-mean (95% route-bootstrap interval 224.123 to 373.104 m)
+Median paired position-error difference:                  291.829 m pooled
+
+-- gated-heading@0.5008 minus oracle, paired at matched (route, step): 338 pairs on 8 routes --
+Mean paired position-error difference:                    1.429 m pooled, 1.442 m route-mean (95% route-bootstrap interval 0.393 to 2.720 m)
+Median paired position-error difference:                  0.000 m pooled
+
+-- gated-heading@0.5353 minus oracle, paired at matched (route, step): 338 pairs on 8 routes --
+Mean paired position-error difference:                    1.575 m pooled, 1.613 m route-mean (95% route-bootstrap interval 0.531 to 2.914 m)
+Median paired position-error difference:                  0.000 m pooled
+
+-- gated-heading@0.5562 minus oracle, paired at matched (route, step): 338 pairs on 8 routes --
+Mean paired position-error difference:                    1.373 m pooled, 1.432 m route-mean (95% route-bootstrap interval 0.301 to 2.882 m)
+Median paired position-error difference:                  0.000 m pooled
+
+-- gated-heading@0.5826 minus oracle, paired at matched (route, step): 338 pairs on 8 routes --
+Mean paired position-error difference:                    1.200 m pooled, 1.193 m route-mean (95% route-bootstrap interval 0.621 to 1.776 m)
+Median paired position-error difference:                  0.000 m pooled
+
+
+== Dead-reckoning-only baseline (stride 1; gated-heading with every prediction rejected). Negative difference = visual localization more accurate than motion propagation alone ==
+-- dead-reckoning (338 observations on 8 routes) --
+Mean dead-reckoning position error:                       0.000 m pooled, 0.000 m route-mean
+Final position error:                                     0.000 m route-mean
+Severe-error rate (>32 m):                                0.000
+Severe-error rate (>64 m):                                0.000
+Invalid-block rate:                                       0.000
+Number of routes with persistent localization failure:    0 of 8
+
+-- oracle minus dead-reckoning, paired at matched (route, step): 338 pairs on 8 routes --
+Mean paired position-error difference:                    5.347 m pooled, 5.303 m route-mean (95% route-bootstrap interval 4.881 to 5.728 m)
+Routes where it beats dead reckoning (route mean < 0):    0 of 8
+
+-- closed-loop minus dead-reckoning, paired at matched (route, step): 338 pairs on 8 routes --
+Mean paired position-error difference:                    340.253 m pooled, 321.904 m route-mean (95% route-bootstrap interval 244.644 to 401.747 m)
+Routes where it beats dead reckoning (route mean < 0):    0 of 8
+
+-- closed-loop-odom minus dead-reckoning, paired at matched (route, step): 338 pairs on 8 routes --
+Mean paired position-error difference:                    15.684 m pooled, 14.441 m route-mean (95% route-bootstrap interval 5.626 to 30.962 m)
+Routes where it beats dead reckoning (route mean < 0):    0 of 8
+
+-- closed-loop-heading minus dead-reckoning, paired at matched (route, step): 338 pairs on 8 routes --
+Mean paired position-error difference:                    6.817 m pooled, 6.792 m route-mean (95% route-bootstrap interval 5.681 to 8.008 m)
+Routes where it beats dead reckoning (route mean < 0):    0 of 8
+
+-- gated@0.5008 minus dead-reckoning, paired at matched (route, step): 338 pairs on 8 routes --
+Mean paired position-error difference:                    333.294 m pooled, 314.794 m route-mean (95% route-bootstrap interval 238.253 to 395.664 m)
+Routes where it beats dead reckoning (route mean < 0):    0 of 8
+
+-- gated@0.5353 minus dead-reckoning, paired at matched (route, step): 338 pairs on 8 routes --
+Mean paired position-error difference:                    331.459 m pooled, 313.333 m route-mean (95% route-bootstrap interval 238.369 to 392.691 m)
+Routes where it beats dead reckoning (route mean < 0):    0 of 8
+
+-- gated@0.5562 minus dead-reckoning, paired at matched (route, step): 338 pairs on 8 routes --
+Mean paired position-error difference:                    320.142 m pooled, 302.703 m route-mean (95% route-bootstrap interval 230.851 to 379.440 m)
+Routes where it beats dead reckoning (route mean < 0):    0 of 8
+
+-- gated@0.5826 minus dead-reckoning, paired at matched (route, step): 338 pairs on 8 routes --
+Mean paired position-error difference:                    319.107 m pooled, 301.569 m route-mean (95% route-bootstrap interval 229.050 to 378.460 m)
+Routes where it beats dead reckoning (route mean < 0):    0 of 8
+
+-- gated-heading@0.5008 minus dead-reckoning, paired at matched (route, step): 338 pairs on 8 routes --
+Mean paired position-error difference:                    6.776 m pooled, 6.745 m route-mean (95% route-bootstrap interval 5.637 to 7.981 m)
+Routes where it beats dead reckoning (route mean < 0):    0 of 8
+
+-- gated-heading@0.5353 minus dead-reckoning, paired at matched (route, step): 338 pairs on 8 routes --
+Mean paired position-error difference:                    6.922 m pooled, 6.916 m route-mean (95% route-bootstrap interval 5.846 to 8.161 m)
+Routes where it beats dead reckoning (route mean < 0):    0 of 8
+
+-- gated-heading@0.5562 minus dead-reckoning, paired at matched (route, step): 338 pairs on 8 routes --
+Mean paired position-error difference:                    6.720 m pooled, 6.735 m route-mean (95% route-bootstrap interval 5.723 to 8.042 m)
+Routes where it beats dead reckoning (route mean < 0):    0 of 8
+
+-- gated-heading@0.5826 minus dead-reckoning, paired at matched (route, step): 338 pairs on 8 routes --
+Mean paired position-error difference:                    6.547 m pooled, 6.496 m route-mean (95% route-bootstrap interval 5.838 to 7.166 m)
+Routes where it beats dead reckoning (route mean < 0):    0 of 8
+
+
+== Aggregate metrics (micro = observations pooled, macro = mean over routes) ==
+                                         n_routes  n_obs  coverage  mean_err_m  median_err_m   rmse_m  p90_err_m  p95_err_m  max_err_m  final_err_m  mean_head_err_deg  median_head_err_deg  frac_err_gt32m  frac_err_gt64m  frac_invalid  frac_case1  frac_case2  frac_case3  frac_case4  mean_diff_vs_oracle_m
+stride mode                 aggregation                                                                                                                                                                                                                                                                         
+1      closed-loop          micro               8    338       1.0     340.253       320.928  410.580    680.839    778.081    915.783          NaN              5.452                4.155           0.911           0.891         0.893       0.059       0.047       0.062       0.831                334.906
+                            macro               8    338       1.0     321.904       322.222  369.132    556.959    578.896    600.327      582.275              5.434                4.204           0.908           0.886         0.891       0.062       0.047       0.069       0.822                316.601
+       closed-loop-heading  micro               8    338       1.0       6.817         5.191    9.898     11.864     17.851     65.158          NaN              3.855                2.719           0.018           0.003         0.000       0.879       0.121       0.000       0.000                  1.470
+                            macro               8    338       1.0       6.792         5.142    9.178     13.803     18.375     29.275        6.422              3.839                2.598           0.018           0.003         0.000       0.878       0.122       0.000       0.000                  1.489
+       closed-loop-odom     micro               8    338       1.0      15.684         5.525   44.223     17.421     56.135    282.432          NaN              4.051                2.916           0.074           0.047         0.050       0.831       0.118       0.012       0.038                 10.337
+                            macro               8    338       1.0      14.441         6.476   21.581     38.216     45.796     57.633       40.824              4.010                2.787           0.065           0.042         0.044       0.841       0.115       0.010       0.034                  9.138
+       dead-reckoning       micro               8    338       1.0       0.000         0.000    0.000      0.000      0.000      0.000          NaN              3.888                2.754           0.000           0.000         0.000       1.000       0.000       0.000       0.000                 -5.347
+                            macro               8    338       1.0       0.000         0.000    0.000      0.000      0.000      0.000        0.000              3.887                2.745           0.000           0.000         0.000       1.000       0.000       0.000       0.000                 -5.303
+       gated-heading@0.5008 micro               8    338       1.0       6.776         5.191    9.787     11.864     17.338     65.158          NaN              3.855                2.719           0.018           0.003         0.000       0.879       0.121       0.000       0.000                  1.429
+                            macro               8    338       1.0       6.745         5.165    9.005     13.850     18.402     27.176        6.422              3.839                2.598           0.018           0.003         0.000       0.878       0.122       0.000       0.000                  1.442
+       gated-heading@0.5353 micro               8    338       1.0       6.922         5.314    9.647     13.331     17.338     48.260          NaN              3.873                2.754           0.018           0.000         0.000       0.876       0.124       0.000       0.000                  1.575
+                            macro               8    338       1.0       6.916         5.309    9.031     14.011     18.707     25.775        8.185              3.860                2.613           0.018           0.000         0.000       0.876       0.124       0.000       0.000                  1.613
+       gated-heading@0.5562 micro               8    338       1.0       6.720         5.361    9.064     12.574     16.071     47.277          NaN              3.872                2.754           0.018           0.000         0.000       0.888       0.112       0.000       0.000                  1.373
+                            macro               8    338       1.0       6.735         5.401    8.549     13.129     18.140     22.483        8.932              3.858                2.613           0.018           0.000         0.000       0.888       0.112       0.000       0.000                  1.432
+       gated-heading@0.5826 micro               8    338       1.0       6.547         5.510    8.226     12.577     16.659     32.956          NaN              3.892                2.799           0.009           0.000         0.000       0.885       0.115       0.000       0.000                  1.200
+                            macro               8    338       1.0       6.496         5.516    7.942     12.697     15.682     19.819        7.634              3.866                2.686           0.008           0.000         0.000       0.887       0.113       0.000       0.000                  1.193
+       gated@0.5008         micro               8    338       1.0     333.294       318.006  403.932    667.687    767.821    909.794          NaN              5.452                4.155           0.911           0.888         0.893       0.059       0.047       0.062       0.831                327.947
+                            macro               8    338       1.0     314.794       317.004  361.738    544.834    567.748    590.587      571.217              5.434                4.204           0.908           0.883         0.891       0.062       0.047       0.069       0.822                309.491
+       gated@0.5353         micro               8    338       1.0     331.459       307.720  402.712    673.366    763.240    904.985          NaN              5.452                4.155           0.911           0.888         0.893       0.059       0.047       0.062       0.831                326.112
+                            macro               8    338       1.0     313.333       319.379  361.254    545.757    568.954    592.150      572.836              5.434                4.204           0.908           0.883         0.891       0.062       0.047       0.069       0.822                308.030
+       gated@0.5562         micro               8    338       1.0     320.142       301.133  390.349    654.736    744.507    880.548          NaN              5.452                4.155           0.911           0.882         0.893       0.059       0.047       0.062       0.831                314.795
+                            macro               8    338       1.0     302.703       303.045  350.665    534.544    558.204    581.845      562.880              5.434                4.204           0.908           0.877         0.891       0.062       0.047       0.069       0.822                297.400
+       gated@0.5826         micro               8    338       1.0     319.107       298.389  389.559    654.736    744.507    880.548          NaN              5.452                4.155           0.911           0.882         0.893       0.059       0.047       0.062       0.831                313.760
+                            macro               8    338       1.0     301.569       301.142  349.602    533.683    557.374    581.295      562.525              5.434                4.204           0.908           0.877         0.891       0.062       0.047       0.069       0.822                296.266
+       oracle               micro               8    338       1.0       5.347         4.880    6.304      9.082     11.024     25.708          NaN              3.888                2.754           0.000           0.000         0.000       1.000       0.000       0.000       0.000                    NaN
+                            macro               8    338       1.0       5.303         4.911    6.174      9.140     10.771     15.135        6.422              3.887                2.745           0.000           0.000         0.000       1.000       0.000       0.000       0.000                    NaN
+2      closed-loop          micro               8    169       1.0     333.608       319.242  404.896    671.326    768.844    889.948          NaN              5.196                4.140           0.899           0.876         0.893       0.071       0.036       0.071       0.822                328.121
+                            macro               8    169       1.0     315.522       316.554  363.786    547.969    571.923    587.260      586.238              5.229                4.119           0.897           0.870         0.891       0.076       0.033       0.076       0.815                310.084
+       closed-loop-heading  micro               8    169       1.0       6.049         5.182    7.714     10.785     12.583     41.971          NaN              3.504                2.640           0.006           0.000         0.000       0.870       0.130       0.000       0.000                  0.562
+                            macro               8    169       1.0       6.049         4.977    7.440     10.569     13.464     17.926        6.407              3.531                2.572           0.007           0.000         0.000       0.868       0.132       0.000       0.000                  0.611
+       closed-loop-odom     micro               8    169       1.0       5.649         4.927    6.636     10.321     12.645     23.673          NaN              3.532                2.584           0.000           0.000         0.000       0.911       0.089       0.000       0.000                  0.161
+                            macro               8    169       1.0       5.582         4.813    6.489      9.419     11.016     14.792        6.407              3.560                2.517           0.000           0.000         0.000       0.916       0.084       0.000       0.000                  0.144
+       dead-reckoning       micro               8    169       1.0       0.000         0.000    0.000      0.000      0.000      0.000          NaN              3.513                2.545           0.000           0.000         0.000       1.000       0.000       0.000       0.000                 -5.488
+                            macro               8    169       1.0       0.000         0.000    0.000      0.000      0.000      0.000        0.000              3.545                2.482           0.000           0.000         0.000       1.000       0.000       0.000       0.000                 -5.438
+       gated-heading@0.5008 micro               8    169       1.0       6.097         5.199    7.769     10.942     12.634     41.971          NaN              3.504                2.640           0.006           0.000         0.000       0.870       0.130       0.000       0.000                  0.609
+                            macro               8    169       1.0       6.108         4.995    7.523     10.785     13.835     17.942        7.687              3.531                2.572           0.007           0.000         0.000       0.868       0.132       0.000       0.000                  0.671
+       gated-heading@0.5353 micro               8    169       1.0       6.085         5.182    7.770     10.785     12.634     41.971          NaN              3.494                2.584           0.006           0.000         0.000       0.876       0.124       0.000       0.000                  0.598
+                            macro               8    169       1.0       6.098         4.900    7.498     10.726     13.925     17.942        8.136              3.517                2.490           0.007           0.000         0.000       0.876       0.124       0.000       0.000                  0.661
+       gated-heading@0.5562 micro               8    169       1.0       6.136         5.260    7.760     10.942     12.634     41.971          NaN              3.513                2.552           0.006           0.000         0.000       0.870       0.130       0.000       0.000                  0.648
+                            macro               8    169       1.0       6.182         5.171    7.550     10.921     14.043     17.234        8.136              3.542                2.460           0.007           0.000         0.000       0.871       0.129       0.000       0.000                  0.744
+       gated-heading@0.5826 micro               8    169       1.0       5.748         5.241    6.675     10.526     12.266     18.829          NaN              3.503                2.545           0.000           0.000         0.000       0.888       0.112       0.000       0.000                  0.261
+                            macro               8    169       1.0       5.728         5.073    6.623      9.752     11.168     14.131        6.613              3.529                2.429           0.000           0.000         0.000       0.892       0.108       0.000       0.000                  0.291
+       gated@0.5008         micro               8    169       1.0     326.927       311.022  399.440    665.114    765.208    891.404          NaN              5.196                4.140           0.899           0.870         0.893       0.071       0.036       0.071       0.822                321.439
+                            macro               8    169       1.0     308.478       310.360  356.784    538.483    561.348    578.434      578.434              5.229                4.119           0.897           0.865         0.891       0.076       0.033       0.076       0.815                303.040
+       gated@0.5353         micro               8    169       1.0     318.065       301.554  389.341    652.506    747.593    886.955          NaN              5.196                4.140           0.899           0.870         0.893       0.071       0.036       0.071       0.822                312.578
+                            macro               8    169       1.0     300.842       300.813  349.869    531.771    553.682    572.891      572.891              5.229                4.119           0.897           0.865         0.891       0.076       0.033       0.076       0.815                295.405
+       gated@0.5562         micro               8    169       1.0     312.558       289.405  383.287    641.040    728.593    862.384          NaN              5.196                4.140           0.899           0.864         0.893       0.071       0.036       0.071       0.822                307.070
+                            macro               8    169       1.0     295.519       294.797  344.426    525.446    548.043    567.885      567.885              5.229                4.119           0.897           0.858         0.891       0.076       0.033       0.076       0.815                290.081
+       gated@0.5826         micro               8    169       1.0     312.770       289.405  383.307    641.040    728.593    862.384          NaN              5.196                4.140           0.899           0.864         0.893       0.071       0.036       0.071       0.822                307.282
+                            macro               8    169       1.0     295.810       295.165  344.728    525.886    548.701    568.741      568.741              5.229                4.119           0.897           0.858         0.891       0.076       0.033       0.076       0.815                290.373
+       oracle               micro               8    169       1.0       5.488         4.927    6.471      9.023     10.992     25.708          NaN              3.513                2.545           0.000           0.000         0.000       1.000       0.000       0.000       0.000                    NaN
+                            macro               8    169       1.0       5.438         4.952    6.323      9.090     10.766     14.287        6.407              3.545                2.482           0.000           0.000         0.000       1.000       0.000       0.000       0.000                    NaN
+4      closed-loop          micro               8     85       1.0     328.923       311.730  401.036    674.303    751.163    880.287          NaN              5.052                4.212           0.906           0.871         0.906       0.094       0.000       0.141       0.765                323.627
+                            macro               8     85       1.0     311.174       321.564  361.153    539.743    560.787    582.555      582.555              5.101                4.210           0.903           0.862         0.903       0.097       0.000       0.152       0.751                305.870
+       closed-loop-heading  micro               8     85       1.0       5.460         4.787    6.338      9.504     11.006     16.748          NaN              3.304                2.091           0.000           0.000         0.000       0.941       0.059       0.000       0.000                  0.164
+                            macro               8     85       1.0       5.433         4.836    6.275      9.207     10.465     11.908        4.806              3.298                2.317           0.000           0.000         0.000       0.943       0.057       0.000       0.000                  0.130
+       closed-loop-odom     micro               8     85       1.0       5.425         4.787    6.200      9.303     10.936     14.332          NaN              3.280                2.065           0.000           0.000         0.000       0.953       0.047       0.000       0.000                  0.130
+                            macro               8     85       1.0       5.404         5.442    6.127      8.890      9.797     10.690        4.806              3.274                2.292           0.000           0.000         0.000       0.954       0.046       0.000       0.000                  0.100
+       dead-reckoning       micro               8     85       1.0       0.000         0.000    0.000      0.000      0.000      0.000          NaN              3.357                2.202           0.000           0.000         0.000       1.000       0.000       0.000       0.000                 -5.295
+                            macro               8     85       1.0       0.000         0.000    0.000      0.000      0.000      0.000        0.000              3.355                2.579           0.000           0.000         0.000       1.000       0.000       0.000       0.000                 -5.304
+       gated-heading@0.5008 micro               8     85       1.0       5.433         4.787    6.328      9.504     11.006     16.748          NaN              3.304                2.091           0.000           0.000         0.000       0.941       0.059       0.000       0.000                  0.138
+                            macro               8     85       1.0       5.410         4.820    6.265      9.207     10.465     11.908        4.806              3.298                2.317           0.000           0.000         0.000       0.943       0.057       0.000       0.000                  0.106
+       gated-heading@0.5353 micro               8     85       1.0       5.490         4.567    6.435     10.070     11.146     16.748          NaN              3.304                2.091           0.000           0.000         0.000       0.941       0.059       0.000       0.000                  0.194
+                            macro               8     85       1.0       5.486         4.770    6.388      9.589     10.729     12.054        4.806              3.298                2.317           0.000           0.000         0.000       0.943       0.057       0.000       0.000                  0.182
+       gated-heading@0.5562 micro               8     85       1.0       5.318         4.514    6.289      9.504     11.146     16.748          NaN              3.308                2.091           0.000           0.000         0.000       0.929       0.071       0.000       0.000                  0.023
+                            macro               8     85       1.0       5.348         4.755    6.242      9.194     10.427     11.872        4.806              3.303                2.317           0.000           0.000         0.000       0.929       0.071       0.000       0.000                  0.044
+       gated-heading@0.5826 micro               8     85       1.0       5.810         4.927    6.933     11.336     12.811     16.748          NaN              3.292                2.065           0.000           0.000         0.000       0.918       0.082       0.000       0.000                  0.514
+                            macro               8     85       1.0       5.784         5.232    6.815     10.183     11.165     12.380        4.806              3.289                2.317           0.000           0.000         0.000       0.918       0.082       0.000       0.000                  0.480
+       gated@0.5008         micro               8     85       1.0     323.758       301.554  396.333    670.033    749.087    862.277          NaN              5.052                4.212           0.906           0.871         0.906       0.094       0.000       0.141       0.765                318.462
+                            macro               8     85       1.0     305.613       314.978  354.981    533.617    553.292    573.723      573.723              5.101                4.210           0.903           0.862         0.903       0.097       0.000       0.152       0.751                300.309
+       gated@0.5353         micro               8     85       1.0     320.367       301.554  392.500    673.928    731.160    845.134          NaN              5.052                4.212           0.906           0.871         0.906       0.094       0.000       0.141       0.765                315.072
+                            macro               8     85       1.0     302.623       312.300  352.582    530.634    550.744    571.778      571.778              5.101                4.210           0.903           0.862         0.903       0.097       0.000       0.152       0.751                297.319
+       gated@0.5562         micro               8     85       1.0     323.277       296.066  394.803    673.928    735.304    850.374          NaN              5.052                4.212           0.906           0.871         0.906       0.094       0.000       0.141       0.765                317.981
+                            macro               8     85       1.0     305.793       316.783  355.407    533.527    554.113    575.646      575.646              5.101                4.210           0.903           0.862         0.903       0.097       0.000       0.152       0.751                300.489
+       gated@0.5826         micro               8     85       1.0     325.237       296.066  395.488    665.679    735.304    850.374          NaN              5.052                4.212           0.906           0.882         0.906       0.094       0.000       0.141       0.765                319.942
+                            macro               8     85       1.0     308.440       320.018  358.117    537.122    557.915    579.656      579.656              5.101                4.210           0.903           0.876         0.903       0.097       0.000       0.152       0.751                303.137
+       oracle               micro               8     85       1.0       5.295         4.514    6.163      9.121     10.936     16.899          NaN              3.357                2.202           0.000           0.000         0.000       1.000       0.000       0.000       0.000                    NaN
+                            macro               8     85       1.0       5.304         4.773    6.164      9.151     10.326     11.460        4.806              3.355                2.579           0.000           0.000         0.000       1.000       0.000       0.000       0.000                    NaN
+
+== Per-route errors and block cases (stride 1) ==
+                               n_obs  mean_err_m  median_err_m   rmse_m  p90_err_m  p95_err_m  max_err_m  final_err_m  mean_head_err_deg  median_head_err_deg  frac_err_gt32m  frac_err_gt64m  frac_case1  frac_case2  frac_case3  frac_case4  frac_inside_block
+mode                 route_id                                                                                                                                                                                                                                   
+closed-loop          34bc_50      36     224.030       218.973  259.557    394.131    402.406    410.471      379.346              4.566                3.571           0.889           0.861       0.083       0.028       0.111       0.778              0.111
+                     34bc_51      48     375.614       377.863  421.343    633.313    656.337    682.871      682.871              6.427                3.999           0.938           0.938       0.042       0.042       0.042       0.875              0.083
+                     36bc_50      36     222.296       200.723  257.218    387.602    402.732    419.904      382.105              3.852                3.036           0.889           0.861       0.083       0.028       0.111       0.778              0.111
+                     36bc_51      42     301.030       285.949  363.229    587.091    627.033    645.896      645.896              5.602                4.220           0.857           0.810       0.048       0.143       0.024       0.786              0.190
+                     37bc_50      36     229.703       224.793  262.389    388.462    400.016    418.855      379.698              5.960                4.667           0.917           0.889       0.083       0.028       0.111       0.778              0.111
+                     37bc_51      52     501.629       532.228  566.448    831.849    860.670    915.783      915.783              5.173                4.058           0.942           0.942       0.038       0.038       0.019       0.904              0.077
+                     38bc_50      36     223.591       218.961  259.073    395.093    400.425    412.551      376.218              6.616                6.055           0.889           0.861       0.083       0.028       0.111       0.778              0.111
+                     38bc_51      52     497.338       518.285  563.798    838.130    881.545    896.284      896.284              5.276                4.022           0.942           0.923       0.038       0.038       0.019       0.904              0.077
+closed-loop-heading  34bc_50      36       5.752         4.424    7.876      9.978     12.309     31.644        2.418              3.734                2.647           0.000           0.000       0.889       0.111       0.000       0.000              1.000
+                     34bc_51      48       9.533         5.727   15.385     21.601     30.621     65.158        7.220              4.322                2.072           0.062           0.021       0.771       0.229       0.000       0.000              1.000
+                     36bc_50      36       4.477         4.222    5.002      7.423      8.106      9.036        6.220              3.264                2.153           0.000           0.000       0.889       0.111       0.000       0.000              1.000
+                     36bc_51      42       7.295         5.761    9.048     16.127     17.225     27.820        5.815              3.067                2.488           0.000           0.000       0.833       0.167       0.000       0.000              1.000
+                     37bc_50      36       9.286         4.536   15.112     24.250     42.048     47.277        4.298              4.395                2.850           0.083           0.000       0.833       0.167       0.000       0.000              1.000
+                     37bc_51      52       5.429         5.232    6.161      8.638      9.254     18.210        6.820              3.997                2.870           0.000           0.000       0.942       0.058       0.000       0.000              1.000
+                     38bc_50      36       6.114         5.755    6.922     10.636     11.592     13.436       13.436              3.992                2.800           0.000           0.000       0.944       0.056       0.000       0.000              1.000
+                     38bc_51      52       6.448         5.483    7.915     11.767     15.847     21.621        5.150              3.943                2.902           0.000           0.000       0.923       0.077       0.000       0.000              1.000
+closed-loop-odom     34bc_50      36       6.053         4.635    8.218     11.329     14.386     31.644        2.418              3.769                2.647           0.000           0.000       0.861       0.139       0.000       0.000              1.000
+                     34bc_51      48      71.492        15.877  115.251    229.131    254.425    282.432      282.432              5.531                2.940           0.458           0.333       0.458       0.208       0.062       0.271              0.667
+                     36bc_50      36       4.319         4.125    4.851      7.291      8.106      9.036        6.220              3.272                2.153           0.000           0.000       0.917       0.083       0.000       0.000              1.000
+                     36bc_51      42       7.292         5.845    9.026     16.127     17.225     27.820        5.815              3.084                2.488           0.000           0.000       0.833       0.167       0.000       0.000              1.000
+                     37bc_50      36       4.949         3.999    6.026      8.371     11.716     16.899        4.298              4.336                3.332           0.000           0.000       0.972       0.028       0.000       0.000              1.000
+                     37bc_51      52       8.405         5.418   13.965     10.283     32.297     58.171        6.820              4.071                2.940           0.058           0.000       0.865       0.115       0.019       0.000              0.981
+                     38bc_50      36       6.395         6.241    7.201     10.944     12.367     13.436       13.436              3.997                2.800           0.000           0.000       0.917       0.083       0.000       0.000              1.000
+                     38bc_51      52       6.625         5.672    8.107     12.251     15.847     21.621        5.150              4.025                2.999           0.000           0.000       0.904       0.096       0.000       0.000              1.000
+dead-reckoning       34bc_50      36       0.000         0.000    0.000      0.000      0.000      0.000        0.000              4.045                3.109           0.000           0.000       1.000       0.000       0.000       0.000              1.000
+                     34bc_51      48       0.000         0.000    0.000      0.000      0.000      0.000        0.000              4.435                2.466           0.000           0.000       1.000       0.000       0.000       0.000              1.000
+                     36bc_50      36       0.000         0.000    0.000      0.000      0.000      0.000        0.000              3.379                2.153           0.000           0.000       1.000       0.000       0.000       0.000              1.000
+                     36bc_51      42       0.000         0.000    0.000      0.000      0.000      0.000        0.000              3.070                2.488           0.000           0.000       1.000       0.000       0.000       0.000              1.000
+                     37bc_50      36       0.000         0.000    0.000      0.000      0.000      0.000        0.000              4.428                3.332           0.000           0.000       1.000       0.000       0.000       0.000              1.000
+                     37bc_51      52       0.000         0.000    0.000      0.000      0.000      0.000        0.000              3.906                2.870           0.000           0.000       1.000       0.000       0.000       0.000              1.000
+                     38bc_50      36       0.000         0.000    0.000      0.000      0.000      0.000        0.000              4.048                2.800           0.000           0.000       1.000       0.000       0.000       0.000              1.000
+                     38bc_51      52       0.000         0.000    0.000      0.000      0.000      0.000        0.000              3.783                2.742           0.000           0.000       1.000       0.000       0.000       0.000              1.000
+gated-heading@0.5008 34bc_50      36       5.250         4.424    6.321      9.978     12.309     14.846        2.418              3.734                2.647           0.000           0.000       0.889       0.111       0.000       0.000              1.000
+                     34bc_51      48       9.493         5.727   15.379     21.601     30.621     65.158        7.220              4.322                2.072           0.062           0.021       0.771       0.229       0.000       0.000              1.000
+                     36bc_50      36       4.646         4.402    5.183      7.799      8.321      9.036        6.220              3.264                2.153           0.000           0.000       0.889       0.111       0.000       0.000              1.000
+                     36bc_51      42       7.295         5.761    9.048     16.127     17.225     27.820        5.815              3.067                2.488           0.000           0.000       0.833       0.167       0.000       0.000              1.000
+                     37bc_50      36       9.286         4.536   15.112     24.250     42.048     47.277        4.298              4.395                2.850           0.083           0.000       0.833       0.167       0.000       0.000              1.000
+                     37bc_51      52       5.429         5.232    6.161      8.638      9.254     18.210        6.820              3.997                2.870           0.000           0.000       0.942       0.058       0.000       0.000              1.000
+                     38bc_50      36       6.114         5.755    6.922     10.636     11.592     13.436       13.436              3.992                2.800           0.000           0.000       0.944       0.056       0.000       0.000              1.000
+                     38bc_51      52       6.448         5.483    7.915     11.767     15.847     21.621        5.150              3.943                2.902           0.000           0.000       0.923       0.077       0.000       0.000              1.000
+gated-heading@0.5353 34bc_50      36       5.419         4.656    6.451      9.978     12.309     14.846        7.195              3.734                2.647           0.000           0.000       0.889       0.111       0.000       0.000              1.000
+                     34bc_51      48       9.447         6.202   14.169     21.601     30.621     48.260        7.220              4.345                2.072           0.062           0.000       0.750       0.250       0.000       0.000              1.000
+                     36bc_50      36       5.294         4.541    6.142      9.088     10.757     14.729        6.220              3.405                2.274           0.000           0.000       0.889       0.111       0.000       0.000              1.000
+                     36bc_51      42       7.336         5.761    9.069     16.127     17.225     27.820        5.815              3.067                2.488           0.000           0.000       0.833       0.167       0.000       0.000              1.000
+                     37bc_50      36       9.814         4.847   15.410     24.250     42.048     47.277       13.627              4.395                2.850           0.083           0.000       0.833       0.167       0.000       0.000              1.000
+                     37bc_51      52       5.429         5.232    6.161      8.638      9.254     18.210        6.820              3.997                2.870           0.000           0.000       0.942       0.058       0.000       0.000              1.000
+                     38bc_50      36       6.114         5.755    6.922     10.636     11.592     13.436       13.436              3.992                2.800           0.000           0.000       0.944       0.056       0.000       0.000              1.000
+                     38bc_51      52       6.472         5.483    7.922     11.767     15.847     21.621        5.150              3.943                2.902           0.000           0.000       0.923       0.077       0.000       0.000              1.000
+gated-heading@0.5562 34bc_50      36       5.419         4.656    6.451      9.978     12.309     14.846        7.195              3.734                2.647           0.000           0.000       0.889       0.111       0.000       0.000              1.000
+                     34bc_51      48       8.936         6.321   12.259     21.601     30.124     32.956        7.220              4.341                2.072           0.062           0.000       0.750       0.250       0.000       0.000              1.000
+                     36bc_50      36       5.805         4.650    6.898      9.657     13.059     18.086       18.086              3.405                2.274           0.000           0.000       0.889       0.111       0.000       0.000              1.000
+                     36bc_51      42       5.588         5.531    6.202      8.973     10.834     13.579        5.815              3.064                2.488           0.000           0.000       0.952       0.048       0.000       0.000              1.000
+                     37bc_50      36      10.205         5.288   15.621     24.250     42.048     47.277       13.627              4.395                2.850           0.083           0.000       0.833       0.167       0.000       0.000              1.000
+                     37bc_51      52       5.665         5.288    6.456      8.857      9.999     18.210        6.820              3.992                2.870           0.000           0.000       0.923       0.077       0.000       0.000              1.000
+                     38bc_50      36       5.989         6.241    6.712      9.951     10.902     13.286        7.548              3.992                2.800           0.000           0.000       0.944       0.056       0.000       0.000              1.000
+                     38bc_51      52       6.272         5.232    7.790     11.767     15.847     21.621        5.150              3.943                2.902           0.000           0.000       0.923       0.077       0.000       0.000              1.000
+gated-heading@0.5826 34bc_50      36       5.699         5.006    6.763     11.329     12.601     14.846        7.616              3.734                2.647           0.000           0.000       0.889       0.111       0.000       0.000              1.000
+                     34bc_51      48       7.845         5.742   11.240     18.852     28.737     32.956        2.791              4.399                2.292           0.062           0.000       0.792       0.208       0.000       0.000              1.000
+                     36bc_50      36       4.792         4.541    5.427      7.427      8.321     11.710       11.710              3.264                2.153           0.000           0.000       0.889       0.111       0.000       0.000              1.000
+                     36bc_51      42       7.928         5.845    9.618     16.620     18.458     27.820        5.815              3.066                2.488           0.000           0.000       0.810       0.190       0.000       0.000              1.000
+                     37bc_50      36       6.788         5.288    8.355     15.143     16.168     18.881       13.627              4.481                3.332           0.000           0.000       0.944       0.056       0.000       0.000              1.000
+                     37bc_51      52       6.233         5.418    7.267     10.243     14.421     18.210        6.820              4.239                2.870           0.000           0.000       0.904       0.096       0.000       0.000              1.000
+                     38bc_50      36       6.400         6.803    7.094     10.195     10.902     12.507        7.548              3.806                2.800           0.000           0.000       0.944       0.056       0.000       0.000              1.000
+                     38bc_51      52       6.282         5.483    7.775     11.767     15.847     21.621        5.150              3.943                2.902           0.000           0.000       0.923       0.077       0.000       0.000              1.000
+gated@0.5008         34bc_50      36     211.621       203.674  246.499    379.941    388.056    401.223      363.127              4.566                3.571           0.889           0.861       0.083       0.028       0.111       0.778              0.111
+                     34bc_51      48     370.932       377.863  414.166    619.724    644.782    666.521      666.521              6.427                3.999           0.938           0.938       0.042       0.042       0.042       0.875              0.083
+                     36bc_50      36     219.551       196.475  254.755    388.398    395.188    407.553      369.006              3.852                3.036           0.889           0.861       0.083       0.028       0.111       0.778              0.111
+                     36bc_51      42     299.781       285.949  362.191    576.708    627.033    645.896      645.896              5.602                4.220           0.857           0.810       0.048       0.143       0.024       0.786              0.190
+                     37bc_50      36     224.582       219.796  258.114    389.067    394.743    407.572      367.816              5.960                4.667           0.917           0.889       0.083       0.028       0.111       0.778              0.111
+                     37bc_51      52     493.127       520.261  560.724    825.732    863.600    909.794      909.794              5.173                4.058           0.942           0.923       0.038       0.038       0.019       0.904              0.077
+                     38bc_50      36     207.962       200.041  242.452    373.239    380.677    393.695      355.131              6.616                6.055           0.889           0.861       0.083       0.028       0.111       0.778              0.111
+                     38bc_51      52     490.794       531.976  555.003    805.865    847.902    892.442      892.442              5.276                4.022           0.942           0.923       0.038       0.038       0.019       0.904              0.077
+gated@0.5353         34bc_50      36     211.621       203.674  246.499    379.941    388.056    401.223      363.127              4.566                3.571           0.889           0.861       0.083       0.028       0.111       0.778              0.111
+                     34bc_51      48     373.914       387.269  420.568    632.407    657.840    680.266      680.266              6.427                3.999           0.938           0.938       0.042       0.042       0.042       0.875              0.083
+                     36bc_50      36     222.069       220.143  257.049    389.760    397.082    410.188      371.516              3.852                3.036           0.889           0.861       0.083       0.028       0.111       0.778              0.111
+                     36bc_51      42     295.367       271.872  358.071    576.708    622.523    643.607      643.607              5.602                4.220           0.857           0.810       0.048       0.143       0.024       0.786              0.190
+                     37bc_50      36     224.862       219.796  258.613    391.241    397.807    410.797      371.612              5.960                4.667           0.917           0.889       0.083       0.028       0.111       0.778              0.111
+                     37bc_51      52     490.574       520.261  557.635    816.898    859.744    904.985      904.985              5.173                4.058           0.942           0.923       0.038       0.038       0.019       0.904              0.077
+                     38bc_50      36     207.962       200.041  242.452    373.239    380.677    393.695      355.131              6.616                6.055           0.889           0.861       0.083       0.028       0.111       0.778              0.111
+                     38bc_51      52     480.297       531.976  549.143    805.865    847.902    892.442      892.442              5.276                4.022           0.942           0.923       0.038       0.038       0.019       0.904              0.077
+gated@0.5562         34bc_50      36     211.621       203.674  246.499    379.941    388.056    401.223      363.127              4.566                3.571           0.889           0.861       0.083       0.028       0.111       0.778              0.111
+                     34bc_51      48     354.400       366.986  402.250    611.225    636.947    660.055      660.055              6.427                3.999           0.938           0.917       0.042       0.042       0.042       0.875              0.083
+                     36bc_50      36     205.809       194.313  241.607    376.608    384.400    399.328      362.196              3.852                3.036           0.889           0.861       0.083       0.028       0.111       0.778              0.111
+                     36bc_51      42     295.590       271.872  358.427    577.671    623.596    644.474      644.474              5.602                4.220           0.857           0.810       0.048       0.143       0.024       0.786              0.190
+                     37bc_50      36     208.522       199.787  243.499    376.624    384.955    398.122      360.192              5.960                4.667           0.917           0.861       0.083       0.028       0.111       0.778              0.111
+                     37bc_51      52     470.354       494.994  536.443    791.839    834.976    880.548      880.548              5.173                4.058           0.942           0.923       0.038       0.038       0.019       0.904              0.077
+                     38bc_50      36     207.962       200.041  242.452    373.239    380.677    393.695      355.131              6.616                6.055           0.889           0.861       0.083       0.028       0.111       0.778              0.111
+                     38bc_51      52     467.362       492.695  534.139    789.205    832.025    877.317      877.317              5.276                4.022           0.942           0.923       0.038       0.038       0.019       0.904              0.077
+gated@0.5826         34bc_50      36     211.621       203.674  246.499    379.941    388.056    401.223      363.127              4.566                3.571           0.889           0.861       0.083       0.028       0.111       0.778              0.111
+                     34bc_51      48     354.400       366.986  402.250    611.225    636.947    660.055      660.055              6.427                3.999           0.938           0.917       0.042       0.042       0.042       0.875              0.083
+                     36bc_50      36     205.585       194.313  241.603    376.608    384.400    399.328      362.196              3.852                3.036           0.889           0.861       0.083       0.028       0.111       0.778              0.111
+                     36bc_51      42     291.668       265.914  353.579    570.621    616.491    637.481      637.481              5.602                4.220           0.857           0.810       0.048       0.143       0.024       0.786              0.190
+                     37bc_50      36     208.522       199.787  243.499    376.624    384.955    398.122      360.192              5.960                4.667           0.917           0.861       0.083       0.028       0.111       0.778              0.111
+                     37bc_51      52     470.354       494.994  536.443    791.839    834.976    880.548      880.548              5.173                4.058           0.942           0.923       0.038       0.038       0.019       0.904              0.077
+                     38bc_50      36     203.043       190.775  238.805    373.403    381.139    396.284      359.280              6.616                6.055           0.889           0.861       0.083       0.028       0.111       0.778              0.111
+                     38bc_51      52     467.362       492.695  534.139    789.205    832.025    877.317      877.317              5.276                4.022           0.942           0.923       0.038       0.038       0.019       0.904              0.077
+oracle               34bc_50      36       4.726         4.341    5.543      8.278      9.456     14.332        2.418              4.045                3.109           0.000           0.000       1.000       0.000       0.000       0.000              1.000
+                     34bc_51      48       5.475         4.882    6.721     11.229     13.728     17.238        7.220              4.435                2.466           0.000           0.000       1.000       0.000       0.000       0.000              1.000
+                     36bc_50      36       4.394         4.222    4.953      7.188      8.299     10.175        6.220              3.379                2.153           0.000           0.000       1.000       0.000       0.000       0.000              1.000
+                     36bc_51      42       5.702         5.657    6.328      8.973     10.834     13.579        5.815              3.070                2.488           0.000           0.000       1.000       0.000       0.000       0.000              1.000
+                     37bc_50      36       4.806         3.999    5.701      8.371     10.435     16.899        4.298              4.428                3.332           0.000           0.000       1.000       0.000       0.000       0.000              1.000
+                     37bc_51      52       5.055         5.201    5.494      8.037      8.674      9.714        6.820              3.906                2.870           0.000           0.000       1.000       0.000       0.000       0.000              1.000
+                     38bc_50      36       6.063         5.755    6.844     10.636     11.397     13.436       13.436              4.048                2.800           0.000           0.000       1.000       0.000       0.000       0.000              1.000
+                     38bc_51      52       6.203         5.232    7.805     10.409     13.346     25.708        5.150              3.783                2.742           0.000           0.000       1.000       0.000       0.000       0.000              1.000
+
+== Failure dynamics per route (stride 1; first_* = NaN means it never happened) ==
+                               n_obs  frac_invalid  n_valid  n_invalid  n_valid_to_invalid  n_invalid_to_valid  first_invalid_step  first_invalid_distance_m  n_invalid_episodes  mean_invalid_episode_len  longest_invalid_run recovered_after_invalid  first_err_gt32m_step  longest_err_gt32m_run  first_err_gt64m_step  longest_err_gt64m_run  longest_failure_run  persistent_failure  failure_free  n_paired  mean_diff_vs_oracle_m  median_diff_vs_oracle_m
+mode                 route_id                                                                                                                                                                                                                                                                                                                                                                                                                                     
+closed-loop          34bc_50      36         0.889        4         32                   1                   0                 4.0                     100.0                   1                      32.0                   32                   False                   4.0                     32                   5.0                     31                   32                True         False        36                219.305                  214.205
+                     34bc_51      48         0.917        4         44                   1                   0                 4.0                     100.0                   1                      44.0                   44                   False                   3.0                     45                   3.0                     45                   45                True         False        48                370.139                  368.922
+                     36bc_50      36         0.889        4         32                   1                   0                 4.0                     100.0                   1                      32.0                   32                   False                   4.0                     32                   5.0                     31                   32                True         False        36                217.901                  198.046
+                     36bc_51      42         0.810        8         34                   1                   0                 8.0                     200.0                   1                      34.0                   34                   False                   4.0                     35                   8.0                     34                   34                True         False        42                295.329                  277.106
+                     37bc_50      36         0.889        4         32                   1                   0                 4.0                     100.0                   1                      32.0                   32                   False                   3.0                     33                   4.0                     32                   32                True         False        36                224.897                  214.981
+                     37bc_51      52         0.923        4         48                   1                   0                 4.0                     100.0                   1                      48.0                   48                   False                   3.0                     49                   3.0                     49                   49                True         False        52                496.574                  528.218
+                     38bc_50      36         0.889        4         32                   1                   0                 4.0                     100.0                   1                      32.0                   32                   False                   4.0                     32                   5.0                     31                   32                True         False        36                217.528                  214.020
+                     38bc_51      52         0.923        4         48                   1                   0                 4.0                     100.0                   1                      48.0                   48                   False                   3.0                     49                   4.0                     48                   48                True         False        52                491.135                  513.869
+closed-loop-heading  34bc_50      36         0.000       36          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                     NaN                   NaN                      0                   NaN                      0                    0               False          True        36                  1.027                    0.000
+                     34bc_51      48         0.000       48          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                     NaN                   6.0                      3                   8.0                      1                    1               False         False        48                  4.059                    0.000
+                     36bc_50      36         0.000       36          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                     NaN                   NaN                      0                   NaN                      0                    0               False          True        36                  0.083                    0.000
+                     36bc_51      42         0.000       42          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                     NaN                   NaN                      0                   NaN                      0                    0               False          True        42                  1.593                    0.000
+                     37bc_50      36         0.000       36          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                     NaN                   5.0                      3                   NaN                      0                    0               False          True        36                  4.480                    0.000
+                     37bc_51      52         0.000       52          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                     NaN                   NaN                      0                   NaN                      0                    0               False          True        52                  0.374                    0.000
+                     38bc_50      36         0.000       36          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                     NaN                   NaN                      0                   NaN                      0                    0               False          True        36                  0.051                    0.000
+                     38bc_51      52         0.000       52          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                     NaN                   NaN                      0                   NaN                      0                    0               False          True        52                  0.245                    0.000
+closed-loop-odom     34bc_50      36         0.000       36          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                     NaN                   NaN                      0                   NaN                      0                    0               False          True        36                  1.328                    0.000
+                     34bc_51      48         0.333       32         16                   2                   1                31.0                     775.0                   2                       8.0                   15                   False                   6.0                     19                   8.0                     15                   15                True         False        48                 66.017                    8.344
+                     36bc_50      36         0.000       36          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                     NaN                   NaN                      0                   NaN                      0                    0               False          True        36                 -0.076                    0.000
+                     36bc_51      42         0.000       42          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                     NaN                   NaN                      0                   NaN                      0                    0               False          True        42                  1.590                    0.000
+                     37bc_50      36         0.000       36          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                     NaN                   NaN                      0                   NaN                      0                    0               False          True        36                  0.142                    0.000
+                     37bc_51      52         0.019       51          1                   1                   1                37.0                     925.0                   1                       1.0                    1                    True                  35.0                      3                   NaN                      0                    1               False         False        52                  3.350                    0.000
+                     38bc_50      36         0.000       36          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                     NaN                   NaN                      0                   NaN                      0                    0               False          True        36                  0.331                    0.000
+                     38bc_51      52         0.000       52          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                     NaN                   NaN                      0                   NaN                      0                    0               False          True        52                  0.422                    0.000
+dead-reckoning       34bc_50      36         0.000       36          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                     NaN                   NaN                      0                   NaN                      0                    0               False          True        36                 -4.726                   -4.341
+                     34bc_51      48         0.000       48          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                     NaN                   NaN                      0                   NaN                      0                    0               False          True        48                 -5.475                   -4.882
+                     36bc_50      36         0.000       36          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                     NaN                   NaN                      0                   NaN                      0                    0               False          True        36                 -4.394                   -4.222
+                     36bc_51      42         0.000       42          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                     NaN                   NaN                      0                   NaN                      0                    0               False          True        42                 -5.702                   -5.657
+                     37bc_50      36         0.000       36          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                     NaN                   NaN                      0                   NaN                      0                    0               False          True        36                 -4.806                   -3.999
+                     37bc_51      52         0.000       52          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                     NaN                   NaN                      0                   NaN                      0                    0               False          True        52                 -5.055                   -5.201
+                     38bc_50      36         0.000       36          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                     NaN                   NaN                      0                   NaN                      0                    0               False          True        36                 -6.063                   -5.755
+                     38bc_51      52         0.000       52          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                     NaN                   NaN                      0                   NaN                      0                    0               False          True        52                 -6.203                   -5.232
+gated-heading@0.5008 34bc_50      36         0.000       36          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                     NaN                   NaN                      0                   NaN                      0                    0               False          True        36                  0.524                    0.000
+                     34bc_51      48         0.000       48          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                     NaN                   6.0                      3                   8.0                      1                    1               False         False        48                  4.019                    0.000
+                     36bc_50      36         0.000       36          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                     NaN                   NaN                      0                   NaN                      0                    0               False          True        36                  0.252                    0.000
+                     36bc_51      42         0.000       42          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                     NaN                   NaN                      0                   NaN                      0                    0               False          True        42                  1.593                    0.000
+                     37bc_50      36         0.000       36          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                     NaN                   5.0                      3                   NaN                      0                    0               False          True        36                  4.480                    0.000
+                     37bc_51      52         0.000       52          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                     NaN                   NaN                      0                   NaN                      0                    0               False          True        52                  0.374                    0.000
+                     38bc_50      36         0.000       36          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                     NaN                   NaN                      0                   NaN                      0                    0               False          True        36                  0.051                    0.000
+                     38bc_51      52         0.000       52          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                     NaN                   NaN                      0                   NaN                      0                    0               False          True        52                  0.245                    0.000
+gated-heading@0.5353 34bc_50      36         0.000       36          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                     NaN                   NaN                      0                   NaN                      0                    0               False          True        36                  0.693                    0.000
+                     34bc_51      48         0.000       48          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                     NaN                   6.0                      3                   NaN                      0                    0               False          True        48                  3.973                    0.000
+                     36bc_50      36         0.000       36          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                     NaN                   NaN                      0                   NaN                      0                    0               False          True        36                  0.900                    0.000
+                     36bc_51      42         0.000       42          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                     NaN                   NaN                      0                   NaN                      0                    0               False          True        42                  1.634                    0.000
+                     37bc_50      36         0.000       36          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                     NaN                   5.0                      3                   NaN                      0                    0               False          True        36                  5.007                    0.000
+                     37bc_51      52         0.000       52          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                     NaN                   NaN                      0                   NaN                      0                    0               False          True        52                  0.374                    0.000
+                     38bc_50      36         0.000       36          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                     NaN                   NaN                      0                   NaN                      0                    0               False          True        36                  0.051                    0.000
+                     38bc_51      52         0.000       52          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                     NaN                   NaN                      0                   NaN                      0                    0               False          True        52                  0.269                    0.000
+gated-heading@0.5562 34bc_50      36         0.000       36          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                     NaN                   NaN                      0                   NaN                      0                    0               False          True        36                  0.693                    0.000
+                     34bc_51      48         0.000       48          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                     NaN                   6.0                      3                   NaN                      0                    0               False          True        48                  3.462                    0.000
+                     36bc_50      36         0.000       36          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                     NaN                   NaN                      0                   NaN                      0                    0               False          True        36                  1.410                    0.000
+                     36bc_51      42         0.000       42          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                     NaN                   NaN                      0                   NaN                      0                    0               False          True        42                 -0.114                    0.000
+                     37bc_50      36         0.000       36          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                     NaN                   5.0                      3                   NaN                      0                    0               False          True        36                  5.399                    0.000
+                     37bc_51      52         0.000       52          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                     NaN                   NaN                      0                   NaN                      0                    0               False          True        52                  0.610                    0.000
+                     38bc_50      36         0.000       36          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                     NaN                   NaN                      0                   NaN                      0                    0               False          True        36                 -0.075                    0.000
+                     38bc_51      52         0.000       52          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                     NaN                   NaN                      0                   NaN                      0                    0               False          True        52                  0.070                    0.000
+gated-heading@0.5826 34bc_50      36         0.000       36          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                     NaN                   NaN                      0                   NaN                      0                    0               False          True        36                  0.974                    0.000
+                     34bc_51      48         0.000       48          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                     NaN                   6.0                      3                   NaN                      0                    0               False          True        48                  2.371                    0.000
+                     36bc_50      36         0.000       36          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                     NaN                   NaN                      0                   NaN                      0                    0               False          True        36                  0.398                    0.000
+                     36bc_51      42         0.000       42          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                     NaN                   NaN                      0                   NaN                      0                    0               False          True        42                  2.226                    0.000
+                     37bc_50      36         0.000       36          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                     NaN                   NaN                      0                   NaN                      0                    0               False          True        36                  1.982                    0.000
+                     37bc_51      52         0.000       52          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                     NaN                   NaN                      0                   NaN                      0                    0               False          True        52                  1.178                    0.000
+                     38bc_50      36         0.000       36          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                     NaN                   NaN                      0                   NaN                      0                    0               False          True        36                  0.337                    0.000
+                     38bc_51      52         0.000       52          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                     NaN                   NaN                      0                   NaN                      0                    0               False          True        52                  0.079                    0.000
+gated@0.5008         34bc_50      36         0.889        4         32                   1                   0                 4.0                     100.0                   1                      32.0                   32                   False                   4.0                     32                   5.0                     31                   32                True         False        36                206.896                  197.501
+                     34bc_51      48         0.917        4         44                   1                   0                 4.0                     100.0                   1                      44.0                   44                   False                   3.0                     45                   3.0                     45                   45                True         False        48                365.457                  368.922
+                     36bc_50      36         0.889        4         32                   1                   0                 4.0                     100.0                   1                      32.0                   32                   False                   4.0                     32                   5.0                     31                   32                True         False        36                215.157                  191.608
+                     36bc_51      42         0.810        8         34                   1                   0                 8.0                     200.0                   1                      34.0                   34                   False                   4.0                     35                   8.0                     34                   34                True         False        42                294.080                  277.106
+                     37bc_50      36         0.889        4         32                   1                   0                 4.0                     100.0                   1                      32.0                   32                   False                   3.0                     33                   4.0                     32                   32                True         False        36                219.776                  209.984
+                     37bc_51      52         0.923        4         48                   1                   0                 4.0                     100.0                   1                      48.0                   48                   False                   3.0                     49                   4.0                     48                   48                True         False        52                488.072                  516.252
+                     38bc_50      36         0.889        4         32                   1                   0                 4.0                     100.0                   1                      32.0                   32                   False                   4.0                     32                   5.0                     31                   32                True         False        36                201.899                  195.356
+                     38bc_51      52         0.923        4         48                   1                   0                 4.0                     100.0                   1                      48.0                   48                   False                   3.0                     49                   4.0                     48                   48                True         False        52                484.592                  527.559
+gated@0.5353         34bc_50      36         0.889        4         32                   1                   0                 4.0                     100.0                   1                      32.0                   32                   False                   4.0                     32                   5.0                     31                   32                True         False        36                206.896                  197.501
+                     34bc_51      48         0.917        4         44                   1                   0                 4.0                     100.0                   1                      44.0                   44                   False                   3.0                     45                   3.0                     45                   45                True         False        48                368.439                  378.328
+                     36bc_50      36         0.889        4         32                   1                   0                 4.0                     100.0                   1                      32.0                   32                   False                   4.0                     32                   5.0                     31                   32                True         False        36                217.675                  215.276
+                     36bc_51      42         0.810        8         34                   1                   0                 8.0                     200.0                   1                      34.0                   34                   False                   4.0                     35                   8.0                     34                   34                True         False        42                289.665                  263.029
+                     37bc_50      36         0.889        4         32                   1                   0                 4.0                     100.0                   1                      32.0                   32                   False                   3.0                     33                   4.0                     32                   32                True         False        36                220.056                  209.984
+                     37bc_51      52         0.923        4         48                   1                   0                 4.0                     100.0                   1                      48.0                   48                   False                   3.0                     49                   4.0                     48                   48                True         False        52                485.520                  516.252
+                     38bc_50      36         0.889        4         32                   1                   0                 4.0                     100.0                   1                      32.0                   32                   False                   4.0                     32                   5.0                     31                   32                True         False        36                201.899                  195.356
+                     38bc_51      52         0.923        4         48                   1                   0                 4.0                     100.0                   1                      48.0                   48                   False                   3.0                     49                   4.0                     48                   48                True         False        52                474.095                  527.559
+gated@0.5562         34bc_50      36         0.889        4         32                   1                   0                 4.0                     100.0                   1                      32.0                   32                   False                   4.0                     32                   5.0                     31                   32                True         False        36                206.896                  197.501
+                     34bc_51      48         0.917        4         44                   1                   0                 4.0                     100.0                   1                      44.0                   44                   False                   3.0                     45                   4.0                     44                   44                True         False        48                348.925                  358.046
+                     36bc_50      36         0.889        4         32                   1                   0                 4.0                     100.0                   1                      32.0                   32                   False                   4.0                     32                   5.0                     31                   32                True         False        36                201.415                  189.446
+                     36bc_51      42         0.810        8         34                   1                   0                 8.0                     200.0                   1                      34.0                   34                   False                   4.0                     35                   8.0                     34                   34                True         False        42                289.888                  263.029
+                     37bc_50      36         0.889        4         32                   1                   0                 4.0                     100.0                   1                      32.0                   32                   False                   3.0                     33                   5.0                     31                   32                True         False        36                203.716                  190.077
+                     37bc_51      52         0.923        4         48                   1                   0                 4.0                     100.0                   1                      48.0                   48                   False                   3.0                     49                   4.0                     48                   48                True         False        52                465.299                  490.984
+                     38bc_50      36         0.889        4         32                   1                   0                 4.0                     100.0                   1                      32.0                   32                   False                   4.0                     32                   5.0                     31                   32                True         False        36                201.899                  195.356
+                     38bc_51      52         0.923        4         48                   1                   0                 4.0                     100.0                   1                      48.0                   48                   False                   3.0                     49                   4.0                     48                   48                True         False        52                461.159                  488.279
+gated@0.5826         34bc_50      36         0.889        4         32                   1                   0                 4.0                     100.0                   1                      32.0                   32                   False                   4.0                     32                   5.0                     31                   32                True         False        36                206.896                  197.501
+                     34bc_51      48         0.917        4         44                   1                   0                 4.0                     100.0                   1                      44.0                   44                   False                   3.0                     45                   4.0                     44                   44                True         False        48                348.925                  358.046
+                     36bc_50      36         0.889        4         32                   1                   0                 4.0                     100.0                   1                      32.0                   32                   False                   4.0                     32                   5.0                     31                   32                True         False        36                201.191                  189.446
+                     36bc_51      42         0.810        8         34                   1                   0                 8.0                     200.0                   1                      34.0                   34                   False                   4.0                     35                   8.0                     34                   34                True         False        42                285.966                  257.071
+                     37bc_50      36         0.889        4         32                   1                   0                 4.0                     100.0                   1                      32.0                   32                   False                   3.0                     33                   5.0                     31                   32                True         False        36                203.716                  190.077
+                     37bc_51      52         0.923        4         48                   1                   0                 4.0                     100.0                   1                      48.0                   48                   False                   3.0                     49                   4.0                     48                   48                True         False        52                465.299                  490.984
+                     38bc_50      36         0.889        4         32                   1                   0                 4.0                     100.0                   1                      32.0                   32                   False                   4.0                     32                   5.0                     31                   32                True         False        36                196.979                  187.250
+                     38bc_51      52         0.923        4         48                   1                   0                 4.0                     100.0                   1                      48.0                   48                   False                   3.0                     49                   4.0                     48                   48                True         False        52                461.159                  488.279
+oracle               34bc_50      36         0.000       36          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                     NaN                   NaN                      0                   NaN                      0                    0               False          True        36                  0.000                    0.000
+                     34bc_51      48         0.000       48          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                     NaN                   NaN                      0                   NaN                      0                    0               False          True        48                  0.000                    0.000
+                     36bc_50      36         0.000       36          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                     NaN                   NaN                      0                   NaN                      0                    0               False          True        36                  0.000                    0.000
+                     36bc_51      42         0.000       42          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                     NaN                   NaN                      0                   NaN                      0                    0               False          True        42                  0.000                    0.000
+                     37bc_50      36         0.000       36          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                     NaN                   NaN                      0                   NaN                      0                    0               False          True        36                  0.000                    0.000
+                     37bc_51      52         0.000       52          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                     NaN                   NaN                      0                   NaN                      0                    0               False          True        52                  0.000                    0.000
+                     38bc_50      36         0.000       36          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                     NaN                   NaN                      0                   NaN                      0                    0               False          True        36                  0.000                    0.000
+                     38bc_51      52         0.000       52          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                     NaN                   NaN                      0                   NaN                      0                    0               False          True        52                  0.000                    0.000
+
+== Prior vs posterior pose (stride 1). prior = position the block was selected from (heading modes: dead-reckoned pose); posterior = mean_err / est_head_err; mean_head_err = raw prediction; disp_err = |estimated - true displacement|; NaN = not applicable ==
+                                  n_obs  mean_prior_err_m  mean_err_m  mean_head_err_deg  mean_prior_head_err_deg  mean_est_head_err_deg  mean_disp_err_m
+mode                 aggregation                                                                                                                         
+closed-loop          micro          338           340.081     340.253              5.452                      NaN                    NaN              NaN
+                     macro          338           321.739     321.904              5.434                      NaN                    NaN              NaN
+closed-loop-heading  micro          338             7.035       6.817              3.855                    3.747                  3.855            1.671
+                     macro          338             7.015       6.792              3.839                    3.734                  3.839            1.666
+closed-loop-odom     micro          338            14.718      15.684              4.051                      NaN                    NaN              NaN
+                     macro          338            13.568      14.441              4.010                      NaN                    NaN              NaN
+dead-reckoning       micro          338             0.000       0.000              3.888                    0.000                  0.000            0.000
+                     macro          338             0.000       0.000              3.887                    0.000                  0.000            0.000
+gated-heading@0.5008 micro          338             7.004       6.776              3.855                    3.768                  3.876            1.680
+                     macro          338             6.980       6.745              3.839                    3.759                  3.864            1.678
+gated-heading@0.5353 micro          338             7.121       6.922              3.873                    3.783                  3.907            1.687
+                     macro          338             7.118       6.916              3.860                    3.779                  3.902            1.686
+gated-heading@0.5562 micro          338             6.934       6.720              3.872                    3.839                  3.996            1.712
+                     macro          338             6.940       6.735              3.858                    3.816                  3.978            1.703
+gated-heading@0.5826 micro          338             6.841       6.547              3.892                    3.905                  4.047            1.741
+                     macro          338             6.759       6.496              3.866                    3.869                  4.015            1.726
+gated@0.5008         micro          338           333.358     333.294              5.452                      NaN                    NaN              NaN
+                     macro          338           314.884     314.794              5.434                      NaN                    NaN              NaN
+gated@0.5353         micro          338           331.511     331.459              5.452                      NaN                    NaN              NaN
+                     macro          338           313.412     313.333              5.434                      NaN                    NaN              NaN
+gated@0.5562         micro          338           320.569     320.142              5.452                      NaN                    NaN              NaN
+                     macro          338           303.138     302.703              5.434                      NaN                    NaN              NaN
+gated@0.5826         micro          338           319.634     319.107              5.452                      NaN                    NaN              NaN
+                     macro          338           302.119     301.569              5.434                      NaN                    NaN              NaN
+oracle               micro          338             0.000       5.347              3.888                      NaN                    NaN              NaN
+                     macro          338             0.000       5.303              3.887                      NaN                    NaN              NaN
+
+== Heading propagation per route (stride 1; frac_accepted only for gated-heading) ==
+                               n_obs  mean_prior_err_m  mean_err_m  mean_head_err_deg  mean_prior_head_err_deg  mean_est_head_err_deg  mean_disp_err_m  final_err_m  frac_accepted  longest_rejection_run  frac_invalid  persistent_failure
+mode                 route_id                                                                                                                                                                                                              
+closed-loop-heading  34bc_50      36             6.166       5.752              3.734                    3.649                  3.734            1.637        2.418            NaN                    NaN           0.0               False
+                     34bc_51      48            10.100       9.533              4.322                    4.210                  4.322            1.859        7.220            NaN                    NaN           0.0               False
+                     36bc_50      36             4.782       4.477              3.264                    3.087                  3.264            1.385        6.220            NaN                    NaN           0.0               False
+                     36bc_51      42             7.177       7.295              3.067                    3.032                  3.067            1.355        5.815            NaN                    NaN           0.0               False
+                     37bc_50      36             9.719       9.286              4.395                    4.283                  4.395            1.918        4.298            NaN                    NaN           0.0               False
+                     37bc_51      52             5.469       5.429              3.997                    3.764                  3.997            1.673        6.820            NaN                    NaN           0.0               False
+                     38bc_50      36             6.095       6.114              3.992                    3.976                  3.992            1.783       13.436            NaN                    NaN           0.0               False
+                     38bc_51      52             6.609       6.448              3.943                    3.873                  3.943            1.722        5.150            NaN                    NaN           0.0               False
+dead-reckoning       34bc_50      36             0.000       0.000              4.045                    0.000                  0.000            0.000        0.000            NaN                    NaN           0.0               False
+                     34bc_51      48             0.000       0.000              4.435                    0.000                  0.000            0.000        0.000            NaN                    NaN           0.0               False
+                     36bc_50      36             0.000       0.000              3.379                    0.000                  0.000            0.000        0.000            NaN                    NaN           0.0               False
+                     36bc_51      42             0.000       0.000              3.070                    0.000                  0.000            0.000        0.000            NaN                    NaN           0.0               False
+                     37bc_50      36             0.000       0.000              4.428                    0.000                  0.000            0.000        0.000            NaN                    NaN           0.0               False
+                     37bc_51      52             0.000       0.000              3.906                    0.000                  0.000            0.000        0.000            NaN                    NaN           0.0               False
+                     38bc_50      36             0.000       0.000              4.048                    0.000                  0.000            0.000        0.000            NaN                    NaN           0.0               False
+                     38bc_51      52             0.000       0.000              3.783                    0.000                  0.000            0.000        0.000            NaN                    NaN           0.0               False
+gated-heading@0.5008 34bc_50      36             5.675       5.250              3.734                    3.672                  3.756            1.647        2.418          0.944                    1.0           0.0               False
+                     34bc_51      48            10.050       9.493              4.322                    4.211                  4.323            1.860        7.220          0.979                    1.0           0.0               False
+                     36bc_50      36             5.050       4.646              3.264                    3.263                  3.440            1.464        6.220          0.972                    1.0           0.0               False
+                     36bc_51      42             7.177       7.295              3.067                    3.032                  3.067            1.355        5.815          1.000                    0.0           0.0               False
+                     37bc_50      36             9.719       9.286              4.395                    4.283                  4.395            1.918        4.298          1.000                    0.0           0.0               False
+                     37bc_51      52             5.469       5.429              3.997                    3.764                  3.997            1.673        6.820          1.000                    0.0           0.0               False
+                     38bc_50      36             6.095       6.114              3.992                    3.976                  3.992            1.783       13.436          1.000                    0.0           0.0               False
+                     38bc_51      52             6.609       6.448              3.943                    3.873                  3.943            1.722        5.150          1.000                    0.0           0.0               False
+gated-heading@0.5353 34bc_50      36             5.646       5.419              3.734                    3.511                  3.574            1.575        7.195          0.889                    1.0           0.0               False
+                     34bc_51      48             9.977       9.447              4.345                    4.105                  4.217            1.812        7.220          0.896                    1.0           0.0               False
+                     36bc_50      36             5.904       5.294              3.405                    3.518                  3.695            1.578        6.220          0.917                    1.0           0.0               False
+                     36bc_51      42             7.224       7.336              3.067                    2.981                  3.016            1.332        5.815          0.976                    1.0           0.0               False
+                     37bc_50      36             9.987       9.814              4.395                    4.433                  4.711            1.986       13.627          0.917                    2.0           0.0               False
+                     37bc_51      52             5.469       5.429              3.997                    3.764                  3.997            1.673        6.820          1.000                    0.0           0.0               False
+                     38bc_50      36             6.095       6.114              3.992                    3.976                  3.992            1.783       13.436          1.000                    0.0           0.0               False
+                     38bc_51      52             6.647       6.472              3.943                    3.941                  4.011            1.752        5.150          0.981                    1.0           0.0               False
+gated-heading@0.5562 34bc_50      36             5.646       5.419              3.734                    3.511                  3.574            1.575        7.195          0.889                    1.0           0.0               False
+                     34bc_51      48             9.449       8.936              4.341                    4.032                  4.144            1.780        7.220          0.833                    2.0           0.0               False
+                     36bc_50      36             5.968       5.805              3.405                    3.210                  3.501            1.440       18.086          0.833                    2.0           0.0               False
+                     36bc_51      42             5.502       5.588              3.064                    2.954                  2.989            1.320        5.815          0.929                    1.0           0.0               False
+                     37bc_50      36            10.370      10.205              4.395                    4.423                  4.702            1.981       13.627          0.806                    2.0           0.0               False
+                     37bc_51      52             5.944       5.665              3.992                    4.358                  4.590            1.936        6.820          0.923                    2.0           0.0               False
+                     38bc_50      36             6.193       5.989              3.992                    4.117                  4.336            1.846        7.548          0.917                    1.0           0.0               False
+                     38bc_51      52             6.453       6.272              3.943                    3.921                  3.990            1.743        5.150          0.962                    1.0           0.0               False
+gated-heading@0.5826 34bc_50      36             5.766       5.699              3.734                    3.875                  3.929            1.737        7.616          0.806                    2.0           0.0               False
+                     34bc_51      48             8.440       7.845              4.399                    4.044                  4.108            1.785        2.791          0.708                    2.0           0.0               False
+                     36bc_50      36             5.039       4.792              3.264                    3.127                  3.344            1.403       11.710          0.750                    2.0           0.0               False
+                     36bc_51      42             7.933       7.928              3.066                    3.097                  3.132            1.384        5.815          0.833                    2.0           0.0               False
+                     37bc_50      36             6.693       6.788              4.481                    4.123                  4.401            1.849       13.627          0.750                    2.0           0.0               False
+                     37bc_51      52             6.980       6.233              4.239                    4.505                  4.737            2.000        6.820          0.865                    3.0           0.0               False
+                     38bc_50      36             6.642       6.400              3.806                    4.023                  4.242            1.804        7.548          0.833                    2.0           0.0               False
+                     38bc_51      52             6.578       6.282              3.943                    4.155                  4.224            1.847        5.150          0.885                    1.0           0.0               False
+
+== Block-validity detection on closed-loop observations: valid (Cases 1-2) vs invalid (Cases 3-4) ==
+                               AUROC  AUPR_invalid  base_rate_invalid  n_valid  n_invalid
+score                                                                                    
+max softmax prob (model, T=1)  0.881         0.977              0.893       36        302
+max cosine similarity          0.991         0.999              0.893       36        302
+similarity spread (max-min)    0.867         0.973              0.893       36        302
+top-1 minus top-2 similarity   0.835         0.971              0.893       36        302
+
+== Block-validity detection on closed-loop observations: Case 2 vs Case 3 ==
+                               AUROC  AUPR_invalid  base_rate_invalid  n_valid  n_invalid
+score                                                                                    
+max softmax prob (model, T=1)  0.765         0.745              0.568       16         21
+max cosine similarity          0.940         0.955              0.568       16         21
+similarity spread (max-min)    0.771         0.741              0.568       16         21
+top-1 minus top-2 similarity   0.690         0.708              0.568       16         21
+
+== Per-route AUROC on closed-loop observations (NaN = unavailable: fewer than 5 of a class) ==
+          n_valid  n_invalid  AUROC max cosine similarity  AUROC max softmax prob (model, T=1)
+route_id                                                                                      
+34bc_50         4         32                          NaN                                  NaN
+34bc_51         4         44                          NaN                                  NaN
+36bc_50         4         32                          NaN                                  NaN
+36bc_51         8         34                          1.0                                 0.93
+37bc_50         4         32                          NaN                                  NaN
+37bc_51         4         48                          NaN                                  NaN
+38bc_50         4         32                          NaN                                  NaN
+38bc_51         4         48                          NaN                                  NaN
+
+== Risk-coverage on closed-loop observations (retrospective ranking of logged predictions, not online gating) ==
+                                               severe_rate   AURC  cov@risk<=0.05  cov@risk<=0.1  cov@risk<=0.2
+severe_m score                                                                                                 
+32.0     max softmax prob (model, T=1)               0.911  0.743           0.012          0.036          0.062
+         max cosine similarity                       0.911  0.712           0.012          0.012          0.104
+         similarity spread (max-min)                 0.911  0.749           0.006          0.033          0.053
+         top-1 minus top-2 similarity                0.911  0.761           0.018          0.036          0.038
+         ideal ranking (sorted by true error)        0.911  0.698           0.092          0.098          0.109
+64.0     max softmax prob (model, T=1)               0.891  0.684           0.071          0.077          0.095
+         max cosine similarity                       0.891  0.651           0.107          0.118          0.136
+         similarity spread (max-min)                 0.891  0.692           0.047          0.065          0.089
+         top-1 minus top-2 similarity                0.891  0.705           0.050          0.059          0.077
+         ideal ranking (sorted by true error)        0.891  0.650           0.112          0.121          0.136
+
+== Block-validity detection on closed-loop-odom observations: valid (Cases 1-2) vs invalid (Cases 3-4) ==
+                               AUROC  AUPR_invalid  base_rate_invalid  n_valid  n_invalid
+score                                                                                    
+max softmax prob (model, T=1)  0.853         0.300               0.05      321         17
+max cosine similarity          0.965         0.852               0.05      321         17
+similarity spread (max-min)    0.869         0.374               0.05      321         17
+top-1 minus top-2 similarity   0.759         0.129               0.05      321         17
+
+== Block-validity detection on closed-loop-odom observations: Case 2 vs Case 3 ==
+unavailable: 40 positive (valid) vs 4 negative (invalid) observations, need >= 5 each
+
+== Per-route AUROC on closed-loop-odom observations (NaN = unavailable: fewer than 5 of a class) ==
+          n_valid  n_invalid  AUROC max cosine similarity  AUROC max softmax prob (model, T=1)
+route_id                                                                                      
+34bc_50        36          0                          NaN                                  NaN
+34bc_51        32         16                        0.965                                0.826
+36bc_50        36          0                          NaN                                  NaN
+36bc_51        42          0                          NaN                                  NaN
+37bc_50        36          0                          NaN                                  NaN
+37bc_51        51          1                          NaN                                  NaN
+38bc_50        36          0                          NaN                                  NaN
+38bc_51        52          0                          NaN                                  NaN
+
+== Risk-coverage on closed-loop-odom observations (retrospective ranking of logged predictions, not online gating) ==
+                                               severe_rate   AURC  cov@risk<=0.05  cov@risk<=0.1  cov@risk<=0.2
+severe_m score                                                                                                 
+32.0     max softmax prob (model, T=1)               0.074  0.028           0.935            1.0            1.0
+         max cosine similarity                       0.074  0.016           0.970            1.0            1.0
+         similarity spread (max-min)                 0.074  0.024           0.923            1.0            1.0
+         top-1 minus top-2 similarity                0.074  0.034           0.725            1.0            1.0
+         ideal ranking (sorted by true error)        0.074  0.003           0.973            1.0            1.0
+64.0     max softmax prob (model, T=1)               0.047  0.006           1.000            1.0            1.0
+         max cosine similarity                       0.047  0.001           1.000            1.0            1.0
+         similarity spread (max-min)                 0.047  0.006           1.000            1.0            1.0
+         top-1 minus top-2 similarity                0.047  0.012           1.000            1.0            1.0
+         ideal ranking (sorted by true error)        0.047  0.001           1.000            1.0            1.0
+
+== Block-validity detection on closed-loop-heading observations: valid (Cases 1-2) vs invalid (Cases 3-4) ==
+unavailable: 338 positive (valid) vs 0 negative (invalid) observations, need >= 5 each
+
+== Block-validity detection on closed-loop-heading observations: Case 2 vs Case 3 ==
+unavailable: 41 positive (valid) vs 0 negative (invalid) observations, need >= 5 each
+
+== Per-route AUROC on closed-loop-heading observations (NaN = unavailable: fewer than 5 of a class) ==
+          n_valid  n_invalid  AUROC max cosine similarity  AUROC max softmax prob (model, T=1)
+route_id                                                                                      
+34bc_50        36          0                          NaN                                  NaN
+34bc_51        48          0                          NaN                                  NaN
+36bc_50        36          0                          NaN                                  NaN
+36bc_51        42          0                          NaN                                  NaN
+37bc_50        36          0                          NaN                                  NaN
+37bc_51        52          0                          NaN                                  NaN
+38bc_50        36          0                          NaN                                  NaN
+38bc_51        52          0                          NaN                                  NaN
+
+== Risk-coverage on closed-loop-heading observations (retrospective ranking of logged predictions, not online gating) ==
+                                               severe_rate   AURC  cov@risk<=0.05  cov@risk<=0.1  cov@risk<=0.2
+severe_m score                                                                                                 
+32.0     max softmax prob (model, T=1)               0.018  0.014             1.0            1.0            1.0
+         max cosine similarity                       0.018  0.009             1.0            1.0            1.0
+         similarity spread (max-min)                 0.018  0.013             1.0            1.0            1.0
+         top-1 minus top-2 similarity                0.018  0.018             1.0            1.0            1.0
+         ideal ranking (sorted by true error)        0.018  0.000             1.0            1.0            1.0
+64.0     max softmax prob (model, T=1)               0.003  0.001             1.0            1.0            1.0
+         max cosine similarity                       0.003  0.000             1.0            1.0            1.0
+         similarity spread (max-min)                 0.003  0.001             1.0            1.0            1.0
+         top-1 minus top-2 similarity                0.003  0.001             1.0            1.0            1.0
+         ideal ranking (sorted by true error)        0.003  0.000             1.0            1.0            1.0
+
+== Confidence-gated diagnostic per route (raw_* = network prediction, mean/final_err = retained estimate; fallback: gated = zero motion, gated-heading = dead-reckoned prior; threshold provenance in the header) ==
+                               n_obs  frac_accepted  frac_rejected  n_inference_calls  longest_rejection_run  raw_mean_err_m  raw_final_err_m  mean_err_m  final_err_m  n_invalid  frac_invalid  accepted_raw_frac_err_gt32m  accepted_raw_frac_err_gt64m  persistent_failure
+mode                 route_id                                                                                                                                                                                                                                                
+gated-heading@0.5008 34bc_50      36          0.944          0.056               36.0                    1.0           5.752            2.418       5.250        2.418          0         0.000                        0.000                        0.000               False
+                     34bc_51      48          0.979          0.021               48.0                    1.0           9.533            7.220       9.493        7.220          0         0.000                        0.064                        0.021               False
+                     36bc_50      36          0.972          0.028               36.0                    1.0           4.477            6.220       4.646        6.220          0         0.000                        0.000                        0.000               False
+                     36bc_51      42          1.000          0.000               42.0                    0.0           7.295            5.815       7.295        5.815          0         0.000                        0.000                        0.000               False
+                     37bc_50      36          1.000          0.000               36.0                    0.0           9.286            4.298       9.286        4.298          0         0.000                        0.083                        0.000               False
+                     37bc_51      52          1.000          0.000               52.0                    0.0           5.429            6.820       5.429        6.820          0         0.000                        0.000                        0.000               False
+                     38bc_50      36          1.000          0.000               36.0                    0.0           6.114           13.436       6.114       13.436          0         0.000                        0.000                        0.000               False
+                     38bc_51      52          1.000          0.000               52.0                    0.0           6.448            5.150       6.448        5.150          0         0.000                        0.000                        0.000               False
+gated-heading@0.5353 34bc_50      36          0.889          0.111               36.0                    1.0           5.752            2.418       5.419        7.195          0         0.000                        0.000                        0.000               False
+                     34bc_51      48          0.896          0.104               48.0                    1.0           9.559            7.220       9.447        7.220          0         0.000                        0.047                        0.000               False
+                     36bc_50      36          0.917          0.083               36.0                    1.0           4.717            6.220       5.294        6.220          0         0.000                        0.000                        0.000               False
+                     36bc_51      42          0.976          0.024               42.0                    1.0           7.295            5.815       7.336        5.815          0         0.000                        0.000                        0.000               False
+                     37bc_50      36          0.917          0.083               36.0                    2.0           9.286            4.298       9.814       13.627          0         0.000                        0.091                        0.000               False
+                     37bc_51      52          1.000          0.000               52.0                    0.0           5.429            6.820       5.429        6.820          0         0.000                        0.000                        0.000               False
+                     38bc_50      36          1.000          0.000               36.0                    0.0           6.114           13.436       6.114       13.436          0         0.000                        0.000                        0.000               False
+                     38bc_51      52          0.981          0.019               52.0                    1.0           6.448            5.150       6.472        5.150          0         0.000                        0.000                        0.000               False
+gated-heading@0.5562 34bc_50      36          0.889          0.111               36.0                    1.0           5.752            2.418       5.419        7.195          0         0.000                        0.000                        0.000               False
+                     34bc_51      48          0.833          0.167               48.0                    2.0           8.472            7.220       8.936        7.220          0         0.000                        0.025                        0.000               False
+                     36bc_50      36          0.833          0.167               36.0                    2.0           4.717            6.220       5.805       18.086          0         0.000                        0.000                        0.000               False
+                     36bc_51      42          0.929          0.071               42.0                    1.0           5.631            5.815       5.588        5.815          0         0.000                        0.000                        0.000               False
+                     37bc_50      36          0.806          0.194               36.0                    2.0           9.286            4.298      10.205       13.627          0         0.000                        0.103                        0.000               False
+                     37bc_51      52          0.923          0.077               52.0                    2.0           5.608            6.820       5.665        6.820          0         0.000                        0.000                        0.000               False
+                     38bc_50      36          0.917          0.083               36.0                    1.0           6.114           13.436       5.989        7.548          0         0.000                        0.000                        0.000               False
+                     38bc_51      52          0.962          0.038               52.0                    1.0           6.448            5.150       6.272        5.150          0         0.000                        0.000                        0.000               False
+gated-heading@0.5826 34bc_50      36          0.806          0.194               36.0                    2.0           5.752            2.418       5.699        7.616          0         0.000                        0.000                        0.000               False
+                     34bc_51      48          0.708          0.292               48.0                    2.0           7.931            7.220       7.845        2.791          0         0.000                        0.029                        0.000               False
+                     36bc_50      36          0.750          0.250               36.0                    2.0           4.477            6.220       4.792       11.710          0         0.000                        0.000                        0.000               False
+                     36bc_51      42          0.833          0.167               42.0                    2.0           7.451            5.815       7.928        5.815          0         0.000                        0.000                        0.000               False
+                     37bc_50      36          0.750          0.250               36.0                    2.0           5.951            4.298       6.788       13.627          0         0.000                        0.000                        0.000               False
+                     37bc_51      52          0.865          0.135               52.0                    3.0           5.738            6.820       6.233        6.820          0         0.000                        0.000                        0.000               False
+                     38bc_50      36          0.833          0.167               36.0                    2.0           6.186           13.436       6.400        7.548          0         0.000                        0.000                        0.000               False
+                     38bc_51      52          0.885          0.115               52.0                    1.0           6.448            5.150       6.282        5.150          0         0.000                        0.000                        0.000               False
+gated@0.5008         34bc_50      36          0.139          0.861               36.0                   31.0         224.030          379.346     211.621      363.127         32         0.889                        0.200                        0.000                True
+                     34bc_51      48          0.229          0.771               48.0                   23.0         375.614          682.871     370.932      666.521         44         0.917                        0.727                        0.727                True
+                     36bc_50      36          0.444          0.556               36.0                    7.0         222.296          382.105     219.551      369.006         32         0.889                        0.750                        0.688                True
+                     36bc_51      42          0.548          0.452               42.0                    6.0         301.030          645.896     299.781      645.896         34         0.810                        0.739                        0.652                True
+                     37bc_50      36          0.167          0.833               36.0                   17.0         229.703          379.698     224.582      367.816         32         0.889                        0.500                        0.333                True
+                     37bc_51      52          0.192          0.808               52.0                   28.0         501.629          915.783     493.127      909.794         48         0.923                        0.700                        0.700                True
+                     38bc_50      36          0.139          0.861               36.0                   31.0         223.591          376.218     207.962      355.131         32         0.889                        0.200                        0.000                True
+                     38bc_51      52          0.173          0.827               52.0                   20.0         497.338          896.284     490.794      892.442         48         0.923                        0.667                        0.556                True
+gated@0.5353         34bc_50      36          0.139          0.861               36.0                   31.0         224.030          379.346     211.621      363.127         32         0.889                        0.200                        0.000                True
+                     34bc_51      48          0.083          0.917               48.0                   44.0         375.614          682.871     373.914      680.266         44         0.917                        0.250                        0.250                True
+                     36bc_50      36          0.194          0.806               36.0                   16.0         222.296          382.105     222.069      371.516         32         0.889                        0.429                        0.286                True
+                     36bc_51      42          0.286          0.714               42.0                   12.0         301.030          645.896     295.367      643.607         34         0.810                        0.500                        0.333                True
+                     37bc_50      36          0.139          0.861               36.0                   31.0         229.703          379.698     224.862      371.612         32         0.889                        0.400                        0.200                True
+                     37bc_51      52          0.077          0.923               52.0                   41.0         501.629          915.783     490.574      904.985         48         0.923                        0.250                        0.250                True
+                     38bc_50      36          0.139          0.861               36.0                   31.0         223.591          376.218     207.962      355.131         32         0.889                        0.200                        0.000                True
+                     38bc_51      52          0.115          0.885               52.0                   20.0         497.338          896.284     480.297      892.442         48         0.923                        0.500                        0.333                True
+gated@0.5562         34bc_50      36          0.139          0.861               36.0                   31.0         224.030          379.346     211.621      363.127         32         0.889                        0.200                        0.000                True
+                     34bc_51      48          0.062          0.938               48.0                   45.0         375.614          682.871     354.400      660.055         44         0.917                        0.000                        0.000                True
+                     36bc_50      36          0.139          0.861               36.0                   31.0         222.296          382.105     205.809      362.196         32         0.889                        0.200                        0.000                True
+                     36bc_51      42          0.262          0.738               42.0                   12.0         301.030          645.896     295.590      644.474         34         0.810                        0.455                        0.273                True
+                     37bc_50      36          0.111          0.889               36.0                   32.0         229.703          379.698     208.522      360.192         32         0.889                        0.250                        0.000                True
+                     37bc_51      52          0.058          0.942               52.0                   49.0         501.629          915.783     470.354      880.548         48         0.923                        0.000                        0.000                True
+                     38bc_50      36          0.139          0.861               36.0                   31.0         223.591          376.218     207.962      355.131         32         0.889                        0.200                        0.000                True
+                     38bc_51      52          0.058          0.942               52.0                   48.0         497.338          896.284     467.362      877.317         48         0.923                        0.333                        0.000                True
+gated@0.5826         34bc_50      36          0.139          0.861               36.0                   31.0         224.030          379.346     211.621      363.127         32         0.889                        0.200                        0.000                True
+                     34bc_51      48          0.062          0.938               48.0                   45.0         375.614          682.871     354.400      660.055         44         0.917                        0.000                        0.000                True
+                     36bc_50      36          0.111          0.889               36.0                   31.0         222.296          382.105     205.585      362.196         32         0.889                        0.250                        0.000                True
+                     36bc_51      42          0.214          0.786               42.0                   33.0         301.030          645.896     291.668      637.481         34         0.810                        0.333                        0.111                True
+                     37bc_50      36          0.111          0.889               36.0                   32.0         229.703          379.698     208.522      360.192         32         0.889                        0.250                        0.000                True
+                     37bc_51      52          0.058          0.942               52.0                   49.0         501.629          915.783     470.354      880.548         48         0.923                        0.000                        0.000                True
+                     38bc_50      36          0.111          0.889               36.0                   32.0         223.591          376.218     203.043      359.280         32         0.889                        0.000                        0.000                True
+                     38bc_51      52          0.058          0.942               52.0                   48.0         497.338          896.284     467.362      877.317         48         0.923                        0.333                        0.000                True
+
+== Stride study (pooled; spacing = mean distance between evaluated observations) ==
+                             n_obs  mean_err_m  median_err_m  frac_invalid  frac_err_gt64m  n_routes_persistent_failure  mean_spacing_m
+mode                 stride                                                                                                            
+closed-loop          1         338     340.253       320.928         0.893           0.891                            8          25.000
+closed-loop-heading  1         338       6.817         5.191         0.000           0.003                            0          25.000
+closed-loop-odom     1         338      15.684         5.525         0.050           0.047                            1          25.000
+dead-reckoning       1         338       0.000         0.000         0.000           0.000                            0          25.000
+gated-heading@0.5008 1         338       6.776         5.191         0.000           0.003                            0          25.000
+gated-heading@0.5353 1         338       6.922         5.314         0.000           0.000                            0          25.000
+gated-heading@0.5562 1         338       6.720         5.361         0.000           0.000                            0          25.000
+gated-heading@0.5826 1         338       6.547         5.510         0.000           0.000                            0          25.000
+gated@0.5008         1         338     333.294       318.006         0.893           0.888                            8          25.000
+gated@0.5353         1         338     331.459       307.720         0.893           0.888                            8          25.000
+gated@0.5562         1         338     320.142       301.133         0.893           0.882                            8          25.000
+gated@0.5826         1         338     319.107       298.389         0.893           0.882                            8          25.000
+oracle               1         338       5.347         4.880         0.000           0.000                            0          25.000
+closed-loop          2         169     333.608       319.242         0.893           0.876                            8          44.109
+closed-loop-heading  2         169       6.049         5.182         0.000           0.000                            0          44.109
+closed-loop-odom     2         169       5.649         4.927         0.000           0.000                            0          44.109
+dead-reckoning       2         169       0.000         0.000         0.000           0.000                            0          44.109
+gated-heading@0.5008 2         169       6.097         5.199         0.000           0.000                            0          44.109
+gated-heading@0.5353 2         169       6.085         5.182         0.000           0.000                            0          44.109
+gated-heading@0.5562 2         169       6.136         5.260         0.000           0.000                            0          44.109
+gated-heading@0.5826 2         169       5.748         5.241         0.000           0.000                            0          44.109
+gated@0.5008         2         169     326.927       311.022         0.893           0.870                            8          44.109
+gated@0.5353         2         169     318.065       301.554         0.893           0.870                            8          44.109
+gated@0.5562         2         169     312.558       289.405         0.893           0.864                            8          44.109
+gated@0.5826         2         169     312.770       289.405         0.893           0.864                            8          44.109
+oracle               2         169       5.488         4.927         0.000           0.000                            0          44.109
+closed-loop          4          85     328.923       311.730         0.906           0.871                            8          81.814
+closed-loop-heading  4          85       5.460         4.787         0.000           0.000                            0          81.814
+closed-loop-odom     4          85       5.425         4.787         0.000           0.000                            0          81.814
+dead-reckoning       4          85       0.000         0.000         0.000           0.000                            0          81.814
+gated-heading@0.5008 4          85       5.433         4.787         0.000           0.000                            0          81.814
+gated-heading@0.5353 4          85       5.490         4.567         0.000           0.000                            0          81.814
+gated-heading@0.5562 4          85       5.318         4.514         0.000           0.000                            0          81.814
+gated-heading@0.5826 4          85       5.810         4.927         0.000           0.000                            0          81.814
+gated@0.5008         4          85     323.758       301.554         0.906           0.871                            8          81.814
+gated@0.5353         4          85     320.367       301.554         0.906           0.871                            8          81.814
+gated@0.5562         4          85     323.277       296.066         0.906           0.871                            8          81.814
+gated@0.5826         4          85     325.237       296.066         0.906           0.882                            8          81.814
+oracle               4          85       5.295         4.514         0.000           0.000                            0          81.814
+
+notes: observations along a route are serially correlated, so routes (not observations) are the independent units; intervals resample whole routes. Localization success is not route completion: every mode follows the same fixed route.

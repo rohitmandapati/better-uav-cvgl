@@ -1,0 +1,46 @@
+#!/bin/bash -l
+#$ -N test4_goalnav
+#$ -P ec500wc
+#$ -l h_rt=04:00:00
+#$ -pe omp 4
+#$ -l gpus=1
+#$ -l gpu_c=8.0
+#$ -j y
+#$ -m ea
+#$ -cwd
+#$ -o outputs/logs/test4_$JOB_ID.log
+# Test 4: closed-loop destination navigation (ood/GOAL_NAVIGATION.md).
+# Submit from the better-uav-cvgl repo root:   qsub ood/test4.qsub
+# Reuse earlier held-out thresholds (e.g. those of a Tests 2-3 run) instead of recalibrating:
+#   qsub -v CAL=outputs/navigation/test23_<earlier job id>/calibration.json ood/test4.qsub
+# Output: outputs/goal_navigation/test4_<job id>/ (tasks.csv, steps.csv, episodes.csv, config.json,
+#         calibration.json, analysis/)
+nvidia-smi
+module load miniconda
+conda activate ./.venv-bearing
+export TORCH_HOME=$PWD/downloads/torch-cache
+set -eo pipefail
+RUN=test4_${JOB_ID}
+OUT=outputs/goal_navigation/$RUN
+
+# 1. checks; stop the job if any fails: the Tests 2-3 conventions this harness reuses (128 px unit
+#    against the training patches, geometry, block selection), then Test 4's tasks / simulator / estimator
+python ood/eval_navigation.py --self-check
+python ood/eval_goal_navigation.py --self-check
+# 2. max-cosine thresholds for gated-heading from the held-out validation split (no navigation data):
+#    copied from $CAL if given, else computed; kept in the run dir so the analysis labels them held-out
+mkdir -p $OUT
+if [ -n "$CAL" ]; then
+    cp "$CAL" $OUT/calibration.json
+else
+    python ood/eval_navigation.py --calibrate --out $OUT
+fi
+THRS=$(python -c "import json; t = json.load(open('$OUT/calibration.json'))['thresholds']; print(' '.join(f'{t[k]:.4f}' for k in ('tpr80', 'tpr90', 'tpr95', 'tpr99')))")
+echo "gating thresholds (held-out TPR 80/90/95/99%): $THRS"
+# 3. Test 4: 80 generated tasks (20 per city, 300-600 m, seed 42), 25 and 50 m spacing, exact and noisy
+#    motion; true-pose, oracle, closed-loop, closed-loop-odom, closed-loop-heading, dead-reckoning and
+#    gated-heading at each threshold
+python ood/eval_goal_navigation.py --mode all --threshold $THRS --run-id $RUN
+# 4. CPU analysis
+python ood/analyze_goal_navigation.py --csv $OUT/steps.csv
+echo "done: $OUT"

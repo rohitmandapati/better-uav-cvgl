@@ -1,0 +1,105 @@
+{
+  "run_id": "test23_9053700_ablation",
+  "command": "ood/eval_navigation.py --mode oracle --unit-px 128 256 --channels RGB BGR --run-id test23_9053700_ablation",
+  "test": "Tests 2-3: oracle vs closed-loop reference-block selection",
+  "model_dir": "external/bearinguav/Bearing_UAV/satellite_view",
+  "checkpoint": "external/bearinguav/Bearing_UAV/satellite_view/best_model.pth",
+  "model_type": "Bearing-UAV PARCASGM_v5a, satellite-view checkpoint (upstream navigation model)",
+  "model_training_dataset": "./Bearing_UAV_90K/c4m_254k_96bc_b15_s100",
+  "observations": "satellite crops (upstream crop_target_patch, 256 px = 64 m, rotated by heading)",
+  "maps": "/projectnb/ec500wc/students/rohitm06/better-uav-cvgl/external/bearinguav/Bearing_UAV_90K/city_rsi",
+  "routes": [
+    "34bc_50",
+    "34bc_51",
+    "36bc_50",
+    "36bc_51",
+    "37bc_50",
+    "37bc_51",
+    "38bc_50",
+    "38bc_51"
+  ],
+  "modes": [
+    "oracle"
+  ],
+  "seed": 42,
+  "strides": [
+    1
+  ],
+  "thresholds": [],
+  "uav_step_m": 25.0,
+  "th_arrive_m": 20.0,
+  "route_motion": "metric: exactly uav_step_m per step in the local map frame",
+  "limit_routes": 0,
+  "limit_steps": 0,
+  "geometry": {
+    "m_per_px": 0.25,
+    "tile_px": 256,
+    "block_px": 512,
+    "unit_px": 128,
+    "unit_m": 32.0,
+    "block_edge_units": 2,
+    "training_region_units": 1,
+    "global_frame": "map meters: x east, y north, origin = SW image corner",
+    "block_origin": "top-left map pixel of the 2x2 block (x right, y down)"
+  },
+  "failure_definitions": {
+    "invalid_block": "Cases 3-4 (true position outside the selected block)",
+    "severe_error_m": [
+      32,
+      64
+    ],
+    "persistent": "set in analyze_navigation.py --persist"
+  },
+  "termination": [
+    "route completed",
+    "limit-steps",
+    "non-finite estimate (selection impossible)",
+    "upstream GT loop stop: out-of-map or max-steps (recorded as gt_termination)"
+  ],
+  "deviations_from_nav_py": [
+    "1 unit = 128 px (nav.py pred_point_from_norm uses 256 px); default, see implementations",
+    "RGB input (nav.py feeds BGR); default, see implementations",
+    "predictions do not move the UAV",
+    "no image files written per step",
+    "exact uav_step m route steps (nav.py lon/lat step gives 20-25 m); see route_motion"
+  ],
+  "implementations": [
+    {
+      "unit_px": 128,
+      "channels": "RGB",
+      "mode_label_suffix": ""
+    },
+    {
+      "unit_px": 128,
+      "channels": "BGR",
+      "mode_label_suffix": "[128px,BGR]"
+    },
+    {
+      "unit_px": 256,
+      "channels": "RGB",
+      "mode_label_suffix": "[256px,RGB]"
+    },
+    {
+      "unit_px": 256,
+      "channels": "BGR",
+      "mode_label_suffix": "[256px,BGR]"
+    }
+  ],
+  "heading_modes": {
+    "step_m": 25.0,
+    "takeoff_heading_deg": 90.0,
+    "prior": "previous pose moved step_m per upstream motion step along heading + commanded turn (turns from the fixed route; no true position, heading or displacement)",
+    "closed_loop_heading": "previous raw prediction (position + heading)",
+    "gated_heading": "previous posterior; posterior = prediction if max cosine >= T else prior"
+  },
+  "commits": {
+    "parent": "bcb056e514ad8d76c238405e078bb6958a37b19f-dirty",
+    "bearinguav": "7b9cf2490c766f4128691cf726b151c5698a57a6-dirty"
+  },
+  "torch": "2.7.1+cu128",
+  "cuda": true,
+  "started": "2026-12-01 17:32:23",
+  "finished": "2026-12-01 17:32:52",
+  "seconds": 29.3,
+  "n_rows": 1352
+}

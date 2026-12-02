@@ -1,0 +1,14 @@
+{
+  "source": "data/Bearing_UAV_90K/c4m_254k_96bc_b15_s100/metadata/metadata.csv",
+  "split": "validation (85/5/10, torch seed 42)",
+  "n": 4500,
+  "model_dir": "external/bearinguav/Bearing_UAV/satellite_view",
+  "val_mean_position_error_m": 5.281552791595459,
+  "max_cos_mean": 0.6405079960823059,
+  "thresholds": {
+    "tpr80": 0.5825607180595398,
+    "tpr90": 0.5562056303024292,
+    "tpr95": 0.5353386342525482,
+    "tpr99": 0.5008418822288513
+  }
+}
