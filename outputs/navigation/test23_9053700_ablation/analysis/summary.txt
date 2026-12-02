@@ -1,0 +1,206 @@
+source: outputs/navigation/test23_9053700_ablation/steps.csv   rows: 1352   run: test23_9053700_ablation
+model: Bearing-UAV PARCASGM_v5a, satellite-view checkpoint (upstream navigation model)   checkpoint: external/bearinguav/Bearing_UAV/satellite_view/best_model.pth
+observations: satellite crops (upstream crop_target_patch, 256 px = 64 m, rotated by heading)
+route motion: metric: exactly uav_step_m per step in the local map frame
+modes: ['oracle', 'oracle[128px,BGR]', 'oracle[256px,RGB]', 'oracle[256px,BGR]']   strides: [1]   main tables/figures: stride 1
+failure step = invalid block (Cases 3-4) or error > 64 m; persistent = >= 5 consecutive failure steps; severe thresholds [32.0, 64.0] m
+implementation ablation: ['oracle[128px,BGR]', 'oracle[256px,RGB]', 'oracle[256px,BGR]'] vs the 128 px / RGB default (same observations)
+
+== Consistency checks ==
+[OK] identical observation, true position and heading across modes at each (route, stride, step)  (338 matched steps)
+[OK] identical step-0 block and prediction across modes  (max prediction spread 0.00e+00 m)
+[OK] oracle selection position = true position at every step
+[OK] rows per (route, stride, mode) match route_runs.csv
+[OK] all fractions within [0, 1]
+
+== Evaluated trajectory coverage (n_obs of n_planned observations; termination reason) ==
+                                   n_obs  n_planned  coverage termination gt_termination
+stride mode              route_id                                                       
+1      oracle            34bc_50      36         36       1.0   completed      completed
+                         34bc_51      48         48       1.0   completed      completed
+                         36bc_50      36         36       1.0   completed      completed
+                         36bc_51      42         42       1.0   completed      completed
+                         37bc_50      36         36       1.0   completed      completed
+                         37bc_51      52         52       1.0   completed      completed
+                         38bc_50      36         36       1.0   completed      completed
+                         38bc_51      52         52       1.0   completed      completed
+       oracle[128px,BGR] 34bc_50      36         36       1.0   completed      completed
+                         34bc_51      48         48       1.0   completed      completed
+                         36bc_50      36         36       1.0   completed      completed
+                         36bc_51      42         42       1.0   completed      completed
+                         37bc_50      36         36       1.0   completed      completed
+                         37bc_51      52         52       1.0   completed      completed
+                         38bc_50      36         36       1.0   completed      completed
+                         38bc_51      52         52       1.0   completed      completed
+       oracle[256px,BGR] 34bc_50      36         36       1.0   completed      completed
+                         34bc_51      48         48       1.0   completed      completed
+                         36bc_50      36         36       1.0   completed      completed
+                         36bc_51      42         42       1.0   completed      completed
+                         37bc_50      36         36       1.0   completed      completed
+                         37bc_51      52         52       1.0   completed      completed
+                         38bc_50      36         36       1.0   completed      completed
+                         38bc_51      52         52       1.0   completed      completed
+       oracle[256px,RGB] 34bc_50      36         36       1.0   completed      completed
+                         34bc_51      48         48       1.0   completed      completed
+                         36bc_50      36         36       1.0   completed      completed
+                         36bc_51      42         42       1.0   completed      completed
+                         37bc_50      36         36       1.0   completed      completed
+                         37bc_51      52         52       1.0   completed      completed
+                         38bc_50      36         36       1.0   completed      completed
+                         38bc_51      52         52       1.0   completed      completed
+
+== Report-ready quantities (stride 1; pooled = all observations, route-mean = each route weighted equally) ==
+-- oracle (338 observations on 8 routes) --
+Mean oracle position error:                               5.347 m pooled, 5.303 m route-mean
+oracle severe-error rate (>32 m):                         0.000
+oracle severe-error rate (>64 m):                         0.000
+oracle invalid-block rate:                                0.000
+Number of routes with invalid-block episodes:             0 of 8
+Number of routes with persistent localization failure:    0 of 8
+Failure-free routes / localization success:               8 / 8 of 8 (full sequence evaluated on 8 of 8)
+
+-- oracle[128px,BGR] (338 observations on 8 routes) --
+Mean oracle[128px,BGR] position error:                    10.814 m pooled, 10.759 m route-mean
+oracle[128px,BGR] severe-error rate (>32 m):              0.006
+oracle[128px,BGR] severe-error rate (>64 m):              0.000
+oracle[128px,BGR] invalid-block rate:                     0.000
+Number of routes with invalid-block episodes:             0 of 8
+Number of routes with persistent localization failure:    0 of 8
+Failure-free routes / localization success:               8 / 8 of 8 (full sequence evaluated on 8 of 8)
+
+-- oracle[256px,RGB] (338 observations on 8 routes) --
+Mean oracle[256px,RGB] position error:                    22.664 m pooled, 22.664 m route-mean
+oracle[256px,RGB] severe-error rate (>32 m):              0.145
+oracle[256px,RGB] severe-error rate (>64 m):              0.000
+oracle[256px,RGB] invalid-block rate:                     0.000
+Number of routes with invalid-block episodes:             0 of 8
+Number of routes with persistent localization failure:    0 of 8
+Failure-free routes / localization success:               8 / 8 of 8 (full sequence evaluated on 8 of 8)
+
+-- oracle[256px,BGR] (338 observations on 8 routes) --
+Mean oracle[256px,BGR] position error:                    22.407 m pooled, 22.415 m route-mean
+oracle[256px,BGR] severe-error rate (>32 m):              0.207
+oracle[256px,BGR] severe-error rate (>64 m):              0.000
+oracle[256px,BGR] invalid-block rate:                     0.000
+Number of routes with invalid-block episodes:             0 of 8
+Number of routes with persistent localization failure:    0 of 8
+Failure-free routes / localization success:               8 / 8 of 8 (full sequence evaluated on 8 of 8)
+
+-- oracle[128px,BGR] minus oracle, paired at matched (route, step): 338 pairs on 8 routes --
+Mean paired position-error difference:                    5.467 m pooled, 5.456 m route-mean (95% route-bootstrap interval 4.354 to 6.663 m)
+Median paired position-error difference:                  4.441 m pooled
+
+-- oracle[256px,RGB] minus oracle, paired at matched (route, step): 338 pairs on 8 routes --
+Mean paired position-error difference:                    17.317 m pooled, 17.361 m route-mean (95% route-bootstrap interval 16.427 to 18.330 m)
+Median paired position-error difference:                  18.112 m pooled
+
+-- oracle[256px,BGR] minus oracle, paired at matched (route, step): 338 pairs on 8 routes --
+Mean paired position-error difference:                    17.060 m pooled, 17.112 m route-mean (95% route-bootstrap interval 15.102 to 19.204 m)
+Median paired position-error difference:                  16.131 m pooled
+
+
+== Aggregate metrics (micro = observations pooled, macro = mean over routes) ==
+                                      n_routes  n_obs  coverage  mean_err_m  median_err_m  rmse_m  p90_err_m  p95_err_m  max_err_m  final_err_m  mean_head_err_deg  median_head_err_deg  frac_err_gt32m  frac_err_gt64m  frac_invalid  frac_case1  frac_case2  frac_case3  frac_case4  mean_diff_vs_oracle_m
+stride mode              aggregation                                                                                                                                                                                                                                                                        
+1      oracle            micro               8    338       1.0       5.347         4.880   6.304      9.082     11.024     25.708          NaN              3.888                2.754           0.000             0.0           0.0         1.0         0.0         0.0         0.0                    NaN
+                         macro               8    338       1.0       5.303         4.911   6.174      9.140     10.771     15.135        6.422              3.887                2.745           0.000             0.0           0.0         1.0         0.0         0.0         0.0                    NaN
+       oracle[128px,BGR] micro               8    338       1.0      10.814         9.932  12.499     19.358     22.394     35.739          NaN             26.344               12.351           0.006             0.0           0.0         1.0         0.0         0.0         0.0                  5.467
+                         macro               8    338       1.0      10.759        10.039  12.243     18.133     20.570     27.212       11.255             26.942               12.944           0.006             0.0           0.0         1.0         0.0         0.0         0.0                  5.456
+       oracle[256px,BGR] micro               8    338       1.0      22.407        21.465  25.130     37.318     42.567     59.217          NaN             26.344               12.351           0.207             0.0           0.0         1.0         0.0         0.0         0.0                 17.060
+                         macro               8    338       1.0      22.415        21.297  24.951     36.570     40.483     48.852       21.575             26.942               12.944           0.209             0.0           0.0         1.0         0.0         0.0         0.0                 17.112
+       oracle[256px,RGB] micro               8    338       1.0      22.664        23.102  24.390     33.820     37.303     49.509          NaN              3.888                2.754           0.145             0.0           0.0         1.0         0.0         0.0         0.0                 17.317
+                         macro               8    338       1.0      22.664        22.898  24.373     33.704     36.518     42.031       18.601              3.887                2.745           0.148             0.0           0.0         1.0         0.0         0.0         0.0                 17.361
+
+== Per-route errors and block cases (stride 1) ==
+                            n_obs  mean_err_m  median_err_m  rmse_m  p90_err_m  p95_err_m  max_err_m  final_err_m  mean_head_err_deg  median_head_err_deg  frac_err_gt32m  frac_err_gt64m  frac_case1  frac_case2  frac_case3  frac_case4  frac_inside_block
+mode              route_id                                                                                                                                                                                                                                  
+oracle            34bc_50      36       4.726         4.341   5.543      8.278      9.456     14.332        2.418              4.045                3.109           0.000             0.0         1.0         0.0         0.0         0.0                1.0
+                  34bc_51      48       5.475         4.882   6.721     11.229     13.728     17.238        7.220              4.435                2.466           0.000             0.0         1.0         0.0         0.0         0.0                1.0
+                  36bc_50      36       4.394         4.222   4.953      7.188      8.299     10.175        6.220              3.379                2.153           0.000             0.0         1.0         0.0         0.0         0.0                1.0
+                  36bc_51      42       5.702         5.657   6.328      8.973     10.834     13.579        5.815              3.070                2.488           0.000             0.0         1.0         0.0         0.0         0.0                1.0
+                  37bc_50      36       4.806         3.999   5.701      8.371     10.435     16.899        4.298              4.428                3.332           0.000             0.0         1.0         0.0         0.0         0.0                1.0
+                  37bc_51      52       5.055         5.201   5.494      8.037      8.674      9.714        6.820              3.906                2.870           0.000             0.0         1.0         0.0         0.0         0.0                1.0
+                  38bc_50      36       6.063         5.755   6.844     10.636     11.397     13.436       13.436              4.048                2.800           0.000             0.0         1.0         0.0         0.0         0.0                1.0
+                  38bc_51      52       6.203         5.232   7.805     10.409     13.346     25.708        5.150              3.783                2.742           0.000             0.0         1.0         0.0         0.0         0.0                1.0
+oracle[128px,BGR] 34bc_50      36      10.311         8.585  12.039     18.174     20.345     27.328       13.882             24.543               12.713           0.000             0.0         1.0         0.0         0.0         0.0                1.0
+                  34bc_51      48      11.718        11.225  13.615     19.158     22.067     35.739       17.478             15.771                6.976           0.021             0.0         1.0         0.0         0.0         0.0                1.0
+                  36bc_50      36       8.796         7.115  10.071     15.077     17.814     21.033        9.879             44.356               23.367           0.000             0.0         1.0         0.0         0.0         0.0                1.0
+                  36bc_51      42      10.648        10.433  11.804     15.823     20.001     25.279        3.140             35.732               16.929           0.000             0.0         1.0         0.0         0.0         0.0                1.0
+                  37bc_50      36       7.764         7.651   8.863     13.787     14.763     19.749       12.976             32.688                9.721           0.000             0.0         1.0         0.0         0.0         0.0                1.0
+                  37bc_51      52       9.179         8.368  10.887     18.084     20.140     24.651       24.651             25.904               13.432           0.000             0.0         1.0         0.0         0.0         0.0                1.0
+                  38bc_50      36      14.844        15.466  16.655     24.482     25.721     32.285        5.094             16.100               10.689           0.028             0.0         1.0         0.0         0.0         0.0                1.0
+                  38bc_51      52      12.815        11.468  14.012     20.482     23.712     31.631        2.943             20.441                9.728           0.000             0.0         1.0         0.0         0.0         0.0                1.0
+oracle[256px,BGR] 34bc_50      36      27.296        27.078  29.785     42.303     45.702     49.565       19.098             24.543               12.713           0.417             0.0         1.0         0.0         0.0         0.0                1.0
+                  34bc_51      48      22.778        21.208  26.150     39.546     46.627     59.217       22.523             15.771                6.976           0.208             0.0         1.0         0.0         0.0         0.0                1.0
+                  36bc_50      36      20.653        17.208  22.825     33.001     33.942     47.070       22.989             44.356               23.367           0.139             0.0         1.0         0.0         0.0         0.0                1.0
+                  36bc_51      42      24.254        22.462  27.022     42.376     42.980     45.657       19.815             35.732               16.929           0.310             0.0         1.0         0.0         0.0         0.0                1.0
+                  37bc_50      36      21.841        22.586  23.854     34.707     36.643     41.256       16.187             32.688                9.721           0.167             0.0         1.0         0.0         0.0         0.0                1.0
+                  37bc_51      52      24.327        24.057  26.751     37.348     45.146     55.028       34.417             25.904               13.432           0.192             0.0         1.0         0.0         0.0         0.0                1.0
+                  38bc_50      36      18.808        18.666  20.961     29.362     34.560     36.964       14.281             16.100               10.689           0.083             0.0         1.0         0.0         0.0         0.0                1.0
+                  38bc_51      52      19.365        17.110  22.258     33.916     38.262     56.060       23.288             20.441                9.728           0.154             0.0         1.0         0.0         0.0         0.0                1.0
+oracle[256px,RGB] 34bc_50      36      24.379        24.676  26.847     37.668     40.247     49.509        8.775              4.045                3.109           0.250             0.0         1.0         0.0         0.0         0.0                1.0
+                  34bc_51      48      21.003        21.432  23.058     34.078     36.751     39.498       18.582              4.435                2.466           0.125             0.0         1.0         0.0         0.0         0.0                1.0
+                  36bc_50      36      23.271        23.878  25.115     34.595     37.760     41.819       17.867              3.379                2.153           0.167             0.0         1.0         0.0         0.0         0.0                1.0
+                  36bc_51      42      23.205        24.660  24.491     32.993     34.509     36.628       25.273              3.070                2.488           0.143             0.0         1.0         0.0         0.0         0.0                1.0
+                  37bc_50      36      21.509        20.561  23.000     30.777     32.948     42.482        4.338              4.428                3.332           0.083             0.0         1.0         0.0         0.0         0.0                1.0
+                  37bc_51      52      23.045        24.224  24.483     32.242     35.166     40.342       15.222              3.906                2.870           0.115             0.0         1.0         0.0         0.0         0.0                1.0
+                  38bc_50      36      21.587        19.525  23.045     34.897     37.502     38.539       21.580              4.048                2.800           0.167             0.0         1.0         0.0         0.0         0.0                1.0
+                  38bc_51      52      23.316        24.227  24.948     32.384     37.261     47.429       37.171              3.783                2.742           0.135             0.0         1.0         0.0         0.0         0.0                1.0
+
+== Failure dynamics per route (stride 1; first_* = NaN means it never happened) ==
+                            n_obs  frac_invalid  n_valid  n_invalid  n_valid_to_invalid  n_invalid_to_valid  first_invalid_step  first_invalid_distance_m  n_invalid_episodes  mean_invalid_episode_len  longest_invalid_run  recovered_after_invalid  first_err_gt32m_step  longest_err_gt32m_run  first_err_gt64m_step  longest_err_gt64m_run  longest_failure_run  persistent_failure  failure_free  n_paired  mean_diff_vs_oracle_m  median_diff_vs_oracle_m
+mode              route_id                                                                                                                                                                                                                                                                                                                                                                                                                                      
+oracle            34bc_50      36           0.0       36          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                      NaN                   NaN                      0                   NaN                      0                    0               False          True        36                  0.000                    0.000
+                  34bc_51      48           0.0       48          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                      NaN                   NaN                      0                   NaN                      0                    0               False          True        48                  0.000                    0.000
+                  36bc_50      36           0.0       36          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                      NaN                   NaN                      0                   NaN                      0                    0               False          True        36                  0.000                    0.000
+                  36bc_51      42           0.0       42          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                      NaN                   NaN                      0                   NaN                      0                    0               False          True        42                  0.000                    0.000
+                  37bc_50      36           0.0       36          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                      NaN                   NaN                      0                   NaN                      0                    0               False          True        36                  0.000                    0.000
+                  37bc_51      52           0.0       52          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                      NaN                   NaN                      0                   NaN                      0                    0               False          True        52                  0.000                    0.000
+                  38bc_50      36           0.0       36          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                      NaN                   NaN                      0                   NaN                      0                    0               False          True        36                  0.000                    0.000
+                  38bc_51      52           0.0       52          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                      NaN                   NaN                      0                   NaN                      0                    0               False          True        52                  0.000                    0.000
+oracle[128px,BGR] 34bc_50      36           0.0       36          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                      NaN                   NaN                      0                   NaN                      0                    0               False          True        36                  5.586                    2.872
+                  34bc_51      48           0.0       48          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                      NaN                  43.0                      1                   NaN                      0                    0               False          True        48                  6.244                    5.717
+                  36bc_50      36           0.0       36          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                      NaN                   NaN                      0                   NaN                      0                    0               False          True        36                  4.401                    3.572
+                  36bc_51      42           0.0       42          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                      NaN                   NaN                      0                   NaN                      0                    0               False          True        42                  4.946                    4.630
+                  37bc_50      36           0.0       36          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                      NaN                   NaN                      0                   NaN                      0                    0               False          True        36                  2.958                    3.573
+                  37bc_51      52           0.0       52          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                      NaN                   NaN                      0                   NaN                      0                    0               False          True        52                  4.124                    2.736
+                  38bc_50      36           0.0       36          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                      NaN                  32.0                      1                   NaN                      0                    0               False          True        36                  8.780                    8.215
+                  38bc_51      52           0.0       52          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                      NaN                   NaN                      0                   NaN                      0                    0               False          True        52                  6.612                    5.998
+oracle[256px,BGR] 34bc_50      36           0.0       36          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                      NaN                   2.0                      4                   NaN                      0                    0               False          True        36                 22.570                   24.201
+                  34bc_51      48           0.0       48          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                      NaN                   5.0                      2                   NaN                      0                    0               False          True        48                 17.303                   14.960
+                  36bc_50      36           0.0       36          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                      NaN                   3.0                      2                   NaN                      0                    0               False          True        36                 16.259                   14.640
+                  36bc_51      42           0.0       42          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                      NaN                   3.0                      6                   NaN                      0                    0               False          True        42                 18.552                   16.245
+                  37bc_50      36           0.0       36          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                      NaN                   5.0                      1                   NaN                      0                    0               False          True        36                 17.035                   17.433
+                  37bc_51      52           0.0       52          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                      NaN                   3.0                      2                   NaN                      0                    0               False          True        52                 19.272                   19.819
+                  38bc_50      36           0.0       36          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                      NaN                   5.0                      1                   NaN                      0                    0               False          True        36                 12.745                   11.644
+                  38bc_51      52           0.0       52          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                      NaN                  19.0                      2                   NaN                      0                    0               False          True        52                 13.162                   10.331
+oracle[256px,RGB] 34bc_50      36           0.0       36          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                      NaN                   5.0                      2                   NaN                      0                    0               False          True        36                 19.653                   20.276
+                  34bc_51      48           0.0       48          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                      NaN                  10.0                      1                   NaN                      0                    0               False          True        48                 15.529                   15.745
+                  36bc_50      36           0.0       36          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                      NaN                   2.0                      2                   NaN                      0                    0               False          True        36                 18.877                   20.350
+                  36bc_51      42           0.0       42          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                      NaN                   3.0                      2                   NaN                      0                    0               False          True        42                 17.503                   18.244
+                  37bc_50      36           0.0       36          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                      NaN                   7.0                      1                   NaN                      0                    0               False          True        36                 16.703                   16.411
+                  37bc_51      52           0.0       52          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                      NaN                   3.0                      2                   NaN                      0                    0               False          True        52                 17.990                   18.828
+                  38bc_50      36           0.0       36          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                      NaN                   3.0                      2                   NaN                      0                    0               False          True        36                 15.523                   12.825
+                  38bc_51      52           0.0       52          0                   0                   0                 NaN                       NaN                   0                       NaN                    0                      NaN                  12.0                      1                   NaN                      0                    0               False          True        52                 17.113                   18.768
+
+== Prior vs posterior pose (stride 1). prior = position the block was selected from (heading modes: dead-reckoned pose); posterior = mean_err / est_head_err; mean_head_err = raw prediction; disp_err = |estimated - true displacement|; NaN = not applicable ==
+                               n_obs  mean_prior_err_m  mean_err_m  mean_head_err_deg  mean_prior_head_err_deg  mean_est_head_err_deg  mean_disp_err_m
+mode              aggregation                                                                                                                         
+oracle            micro          338               0.0       5.347              3.888                      NaN                    NaN              NaN
+                  macro          338               0.0       5.303              3.887                      NaN                    NaN              NaN
+oracle[128px,BGR] micro          338               0.0      10.814             26.344                      NaN                    NaN              NaN
+                  macro          338               0.0      10.759             26.942                      NaN                    NaN              NaN
+oracle[256px,BGR] micro          338               0.0      22.407             26.344                      NaN                    NaN              NaN
+                  macro          338               0.0      22.415             26.942                      NaN                    NaN              NaN
+oracle[256px,RGB] micro          338               0.0      22.664              3.888                      NaN                    NaN              NaN
+                  macro          338               0.0      22.664              3.887                      NaN                    NaN              NaN
+
+== Implementation ablation (stride 1, pooled; diff = paired vs the 128 px / RGB oracle, route-bootstrap interval in the report-ready block) ==
+                   n_obs  mean_err_m  median_err_m  p95_err_m  mean_head_err_deg  median_head_err_deg  frac_err_gt32m  frac_err_gt64m  frac_invalid  mean_diff_vs_oracle_m
+mode                                                                                                                                                                      
+oracle               338       5.347         4.880     11.024              3.888                2.754           0.000             0.0           0.0                    NaN
+oracle[128px,BGR]    338      10.814         9.932     22.394             26.344               12.351           0.006             0.0           0.0                  5.467
+oracle[256px,BGR]    338      22.407        21.465     42.567             26.344               12.351           0.207             0.0           0.0                 17.060
+oracle[256px,RGB]    338      22.664        23.102     37.303              3.888                2.754           0.145             0.0           0.0                 17.317
+
+notes: observations along a route are serially correlated, so routes (not observations) are the independent units; intervals resample whole routes. Localization success is not route completion: every mode follows the same fixed route.
