@@ -1,0 +1,26 @@
+#!/bin/bash -l
+#$ -N a1_val
+#$ -P ec500wc
+#$ -l h_rt=12:00:00
+#$ -pe omp 8
+#$ -l gpus=1
+#$ -l gpu_c=8.0
+#$ -j y
+#$ -m ea
+#$ -o /projectnb/ec500wc/students/clee0625/better-uav-cvgl/outputs/logs/a1_val_$JOB_ID.log
+# A1: run the Test 1 shift evaluation on the VALIDATION split (grid + continuous),
+# then train/evaluate the coverage head (CPU part, about a minute).
+nvidia-smi
+cd /projectnb/ec500wc/students/clee0625/better-uav-cvgl
+module load miniconda
+conda activate ./.venv-bearing
+export TORCH_HOME=$PWD/downloads/torch-cache
+set -e
+python ood/eval_shift.py --split val --grid --workers 8 --out outputs/a1
+python ood/eval_shift.py --split val --workers 8 --out outputs/a1
+python ood/coverage_head.py \
+    --train $(ls -t outputs/a1/shift_*_grid_val.csv | head -1) \
+            $(ls -t outputs/a1/shift_*[0-9]_val.csv | head -1) \
+    --test grid=outputs/test1/shift_20261119_165201_grid.csv \
+           continuous=outputs/test1/shift_20261119_151202.csv \
+    --out outputs/a1/head
