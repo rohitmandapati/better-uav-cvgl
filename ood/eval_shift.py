@@ -1,6 +1,7 @@
 """Test 1: Bearing-UAV under controlled block shifts (Cases 1-4 at adjustable severity).
 
-For every test sample (the authors' seed-42 85/5/10 split) and every shift distance d,
+For every sample of one split (default: test; the authors' seed-42 85/5/10 split) and
+every shift distance d,
 the 2x2 reference block is re-cropped from the city image, displaced by d meters in a
 random direction (one direction per sample, shared by all d). The model is run on the
 shifted block and everything is logged per (sample, d).
@@ -26,6 +27,7 @@ Run from better-uav-cvgl/:
   python ood/eval_shift.py --grid              # grid-aligned run
   python ood/eval_shift.py --limit 20          # quick check
   python ood/eval_shift.py --dry-run --limit 200   # labels only, no model
+  python ood/eval_shift.py --split val --grid      # validation split (output tagged _val)
 """
 import argparse, json, math, os, sys, time
 import numpy as np, pandas as pd
@@ -51,7 +53,10 @@ def parse_args():
     ap.add_argument('--weights', default='external/bearinguav/Bearing_UAV/cross_view/best_model.pth')
     ap.add_argument('--d', type=float, nargs='+', default=DEFAULT_D, help='shift distances (m)')
     ap.add_argument('--seed', type=int, default=0, help='seed for shift directions')
-    ap.add_argument('--limit', type=int, default=0, help='use only the first N test samples')
+    ap.add_argument('--split', choices=['train', 'val', 'test'], default='test',
+                    help="which part of the authors' 85/5/10 split to evaluate")
+    ap.add_argument('--limit', type=int, default=0,
+                    help='use only the first N samples of the split (already in random order)')
     ap.add_argument('--batch', type=int, default=4, help='test samples per batch (x len(d) blocks)')
     ap.add_argument('--workers', type=int, default=4)
     ap.add_argument('--out', default='outputs/test1')
@@ -62,13 +67,13 @@ def parse_args():
 
 
 # ---------------------------------------------------------------- data split
-def test_indices(n):
+def split_indices(n, split='test'):
     """Same split as Bearing-UAV's par_dataloader (85/5/10, torch seed 42)."""
     import torch
     from torch.utils.data import random_split
     tr, va = int(0.85 * n), int(0.05 * n)
-    _, _, te = random_split(range(n), [tr, va, n - tr - va], generator=torch.Generator().manual_seed(42))
-    return list(te.indices)
+    parts = random_split(range(n), [tr, va, n - tr - va], generator=torch.Generator().manual_seed(42))
+    return list(dict(zip(['train', 'val', 'test'], parts))[split].indices)
 
 
 # ---------------------------------------------------------------- geometry
@@ -229,18 +234,19 @@ def run_model(P, args, n_d):
 def main():
     args = parse_args()
     df = pd.read_csv(f'{args.data}/{args.dset}/metadata/metadata.csv')
-    idx = test_indices(len(df))
+    idx = split_indices(len(df), args.split)
     if args.limit:
         idx = idx[:args.limit]
     n_shift = len(args.tiles) if args.grid else len(args.d)
-    print(f'test samples: {len(idx)}   ' + (f'grid shifts (tiles): {args.tiles}' if args.grid else f'shifts (m): {args.d}'))
+    print(f'{args.split} samples: {len(idx)}   ' + (f'grid shifts (tiles): {args.tiles}' if args.grid else f'shifts (m): {args.d}'))
 
     P = plan(df, idx, args.d, args.seed, grid=args.grid, tiles=args.tiles)
     if not args.dry_run:
         P = run_model(P, args, n_shift)
 
     os.makedirs(args.out, exist_ok=True)
-    tag = time.strftime('%Y%m%d_%H%M%S') + ('_grid' if args.grid else '') + ('_dry' if args.dry_run else '')
+    tag = (time.strftime('%Y%m%d_%H%M%S') + ('_grid' if args.grid else '')
+           + ('' if args.split == 'test' else f'_{args.split}') + ('_dry' if args.dry_run else ''))
     P.drop(columns=['target_path']).to_csv(f'{args.out}/shift_{tag}.csv', index=False)
     json.dump(vars(args), open(f'{args.out}/shift_{tag}_args.json', 'w'), indent=2)
 

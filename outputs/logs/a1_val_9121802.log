@@ -1,0 +1,165 @@
+Sun Dec  6 11:34:55 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 610.57.04              KMD Version: 610.57.04     CUDA UMD Version: 13.3     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA A40                     On  |   00000000:17:00.0 Off |                    0 |
+|  0%   71C    P0            279W /  300W |   27041MiB /  46068MiB |    100%   E. Process |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+|   1  NVIDIA A40                     On  |   00000000:65:00.0 Off |                    0 |
+|  0%   66C    P0            239W /  300W |   11859MiB /  46068MiB |     99%   E. Process |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+|   2  NVIDIA A40                     On  |   00000000:CA:00.0 Off |                    0 |
+|  0%   63C    P0            250W /  300W |   11819MiB /  46068MiB |     57%   E. Process |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+|   3  NVIDIA A40                     On  |   00000000:E3:00.0 Off |                    0 |
+|  0%   30C    P8             21W /  300W |       0MiB /  46068MiB |      0%   E. Process |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|    0   N/A  N/A          769338      C   python                                27028MiB |
+|    1   N/A  N/A          793559      C   ...envs/lung-project2/bin/python      11850MiB |
+|    2   N/A  N/A          793560      C   ...envs/lung-project2/bin/python      11810MiB |
++-----------------------------------------------------------------------------------------+
+/projectnb/ec500wc/students/clee0625/better-uav-cvgl/external/bearinguav/cvphr/utils/utils_transform.py:8: FutureWarning: In the future `np.bool` will be defined as the corresponding NumPy scalar.
+  if not hasattr(np, "bool"):
+/projectnb/ec500wc/students/clee0625/better-uav-cvgl/.venv-bearing/lib/python3.10/site-packages/torchvision/models/_utils.py:208: UserWarning: The parameter 'pretrained' is deprecated since 0.13 and may be removed in the future, please use 'weights' instead.
+  warnings.warn(
+/projectnb/ec500wc/students/clee0625/better-uav-cvgl/.venv-bearing/lib/python3.10/site-packages/torchvision/models/_utils.py:223: UserWarning: Arguments other than a weight enum or `None` for 'weights' are deprecated since 0.13 and may be removed in the future. The current behavior is equivalent to passing `weights=VGG16_Weights.IMAGENET1K_V1`. You can also use `weights=VGG16_Weights.DEFAULT` to get the most up-to-date weights.
+  warnings.warn(msg)
+val samples: 4500   grid shifts (tiles): [0, 1, 2, 3]
+  batch 1/1125  4s
+  batch 51/1125  11s
+  batch 101/1125  18s
+  batch 151/1125  24s
+  batch 201/1125  31s
+  batch 251/1125  38s
+  batch 301/1125  45s
+  batch 351/1125  52s
+  batch 401/1125  58s
+  batch 451/1125  65s
+  batch 501/1125  72s
+  batch 551/1125  79s
+  batch 601/1125  86s
+  batch 651/1125  93s
+  batch 701/1125  99s
+  batch 751/1125  106s
+  batch 801/1125  113s
+  batch 851/1125  120s
+  batch 901/1125  127s
+  batch 951/1125  134s
+  batch 1001/1125  140s
+  batch 1051/1125  147s
+  batch 1101/1125  154s
+model run: 18000 blocks in 157s on cuda
+
+By shift (shift_tiles):
+                n  overlap  case1  case2  case3  case4  pos_err_m  head_err_deg  max_prob
+shift_tiles                                                                              
+0            4500    0.992    1.0  0.000  0.000  0.000      8.655        12.915     0.275
+1            4500    0.371    0.0  0.371  0.613  0.016     65.464        14.921     0.274
+2            4500    0.001    0.0  0.000  0.065  0.935    153.382        16.960     0.267
+3            4500    0.000    0.0  0.000  0.000  1.000    231.100        17.347     0.267
+
+By case:
+         n  pos_err_m  head_err_deg  max_prob
+case                                         
+1     4500      8.655        12.915     0.275
+2     1671     34.919        13.831     0.282
+3     3048     83.984        15.631     0.269
+4     8781    194.787        17.170     0.267
+
+saved: outputs/a1/shift_20261206_113831_grid_val.csv
+/projectnb/ec500wc/students/clee0625/better-uav-cvgl/external/bearinguav/cvphr/utils/utils_transform.py:8: FutureWarning: In the future `np.bool` will be defined as the corresponding NumPy scalar.
+  if not hasattr(np, "bool"):
+/projectnb/ec500wc/students/clee0625/better-uav-cvgl/.venv-bearing/lib/python3.10/site-packages/torchvision/models/_utils.py:208: UserWarning: The parameter 'pretrained' is deprecated since 0.13 and may be removed in the future, please use 'weights' instead.
+  warnings.warn(
+/projectnb/ec500wc/students/clee0625/better-uav-cvgl/.venv-bearing/lib/python3.10/site-packages/torchvision/models/_utils.py:223: UserWarning: Arguments other than a weight enum or `None` for 'weights' are deprecated since 0.13 and may be removed in the future. The current behavior is equivalent to passing `weights=VGG16_Weights.IMAGENET1K_V1`. You can also use `weights=VGG16_Weights.DEFAULT` to get the most up-to-date weights.
+  warnings.warn(msg)
+val samples: 4500   shifts (m): [0, 16, 32, 48, 64, 80, 96, 112, 128, 160, 192]
+  batch 1/1125  2s
+  batch 51/1125  20s
+  batch 101/1125  39s
+  batch 151/1125  57s
+  batch 201/1125  75s
+  batch 251/1125  93s
+  batch 301/1125  111s
+  batch 351/1125  129s
+  batch 401/1125  147s
+  batch 451/1125  165s
+  batch 501/1125  183s
+  batch 551/1125  202s
+  batch 601/1125  220s
+  batch 651/1125  238s
+  batch 701/1125  256s
+  batch 751/1125  274s
+  batch 801/1125  292s
+  batch 851/1125  310s
+  batch 901/1125  328s
+  batch 951/1125  346s
+  batch 1001/1125  364s
+  batch 1051/1125  383s
+  batch 1101/1125  401s
+model run: 49500 blocks in 409s on cuda
+
+By shift (d_m):
+        n  overlap  case1  case2  case3  case4  pos_err_m  head_err_deg  max_prob
+d_m                                                                              
+0    4500    0.992  1.000  0.000  0.000  0.000      8.655        12.915     0.275
+16   4500    0.962  0.708  0.292  0.000  0.000     16.616        13.890     0.273
+32   4500    0.873  0.445  0.555  0.000  0.000     25.295        14.355     0.273
+48   4500    0.725  0.223  0.600  0.177  0.000     37.242        14.587     0.274
+64   4500    0.528  0.046  0.524  0.430  0.000     52.248        14.704     0.274
+80   4500    0.320  0.001  0.320  0.632  0.047     70.229        15.249     0.272
+96   4500    0.159  0.000  0.100  0.648  0.252     88.980        15.507     0.269
+112  4500    0.059  0.000  0.015  0.494  0.491    107.450        15.958     0.268
+128  4500    0.013  0.000  0.000  0.257  0.743    125.381        16.313     0.267
+160  4500    0.000  0.000  0.000  0.005  0.995    158.639        16.669     0.266
+192  4500    0.000  0.000  0.000  0.000  1.000    191.039        16.907     0.267
+
+By case:
+          n  pos_err_m  head_err_deg  max_prob
+case                                          
+1     10899     12.409        13.473     0.273
+2     10830     36.583        14.432     0.277
+3     11893     83.495        15.642     0.269
+4     15878    153.895        16.537     0.267
+
+saved: outputs/a1/shift_20261206_114540_val.csv
+train (validation split): outputs/a1/shift_20261206_113831_grid_val.csv, outputs/a1/shift_20261206_114540_val.csv   pairs: 67500   valid fraction: 0.413
+features: sorted raw similarities (4), mean, std   label: valid = Case 1-2
+
+risk = accepted predictions with error > 64 m; cov@risk<=0.1 uses thresholds picked on the test set (as in Table 1);
+val-calibrated uses thresholds picked on the validation pairs, applied to test
+
+== test: grid (outputs/test1/shift_20261119_165201_grid.csv)   pairs: 36000   severe rate 0.628   max useful coverage 0.372 ==
+                               AUROC C1-2 vs C3-4  AUROC C2 vs C3  AUROC C1 vs C4  cov@risk<=0.1   AURC  val-cal coverage  val-cal risk
+score                                                                                                                                  
+max softmax prob (model, T=1)               0.739           0.789           0.722          0.041  0.417             0.031         0.088
+max cosine similarity                       0.913           0.847           0.936          0.224  0.317             0.175         0.065
+coverage head: logistic                     0.915           0.845           0.938          0.223  0.317             0.166         0.062
+coverage head: MLP                          0.915           0.848           0.938          0.229  0.317             0.185         0.072
+oracle (sort by true error)                   NaN             NaN             NaN          0.413  0.260               NaN           NaN
+
+== test: continuous (outputs/test1/shift_20261119_151202.csv)   pairs: 99000   severe rate 0.527   max useful coverage 0.473 ==
+                               AUROC C1-2 vs C3-4  AUROC C2 vs C3  AUROC C1 vs C4  cov@risk<=0.1   AURC  val-cal coverage  val-cal risk
+score                                                                                                                                  
+max softmax prob (model, T=1)               0.671           0.668           0.667          0.038  0.355             0.034         0.092
+max cosine similarity                       0.826           0.747           0.885          0.179  0.272             0.195         0.109
+coverage head: logistic                     0.826           0.747           0.887          0.173  0.273             0.188         0.108
+coverage head: MLP                          0.827           0.749           0.887          0.184  0.271             0.204         0.113
+oracle (sort by true error)                   NaN             NaN             NaN          0.525  0.173               NaN           NaN
+
+
+saved summary, scores and figures to outputs/a1/head/
