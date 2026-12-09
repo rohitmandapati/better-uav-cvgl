@@ -162,10 +162,11 @@ def run_model(P, args, n_d):
         P[f'sim{t + 1}'] = sim[:, t]
     e = np.exp(sim - sim.max(1, keepdims=True))
     P['max_prob'] = (e / e.sum(1, keepdims=True)).max(1)
-    if 'logits5' in det:          # fifth logit: validity log-odds log((1 - p_invalid) / p_invalid)
-        l5 = torch.cat(det['logits5'])
-        P['fifth_valid_logit'] = (torch.logsumexp(l5[:, :4], 1) - l5[:, 4]).numpy()
-        P['p_invalid'] = torch.softmax(l5, 1)[:, 4].numpy()
+    if 'logits5' in det:          # fifth logit: validity log-odds log((1 - p_invalid) / p_invalid);
+        l5 = torch.cat(det['logits5'])          # adaptive_ prefix for the adaptive fifth logit
+        pre = 'adaptive_' if model.mode == 'adaptive_fifth_logit' else ''
+        P[f'{pre}fifth_valid_logit'] = (torch.logsumexp(l5[:, :4], 1) - l5[:, 4]).numpy()
+        P[f'{pre}p_invalid'] = torch.softmax(l5, 1)[:, 4].numpy()
     if 'containment_logit' in det:   # coverage head: containment logit, P(contained), overlap ratio
         c = torch.cat(det['containment_logit'])
         P['containment_logit'], P['p_contained'] = c.numpy(), torch.sigmoid(c).numpy()

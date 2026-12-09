@@ -1,15 +1,17 @@
 """Real-data checks of the training pipeline (ood/train_coverage.py). No full training.
 
-overfit  Fit fresh coverage and fifth-logit heads (CoverageBearingUAV 'combined', frozen strategy,
-         train_coverage.train_step on cached features) to a small training subset and report
-         initial / final containment BCE, overlap MAE, containment accuracy and AUROC on that subset
-         (memorization check), plus the fifth-logit BCE and scalar b.
+overfit  Fit fresh detector heads (--mode combined: coverage + scalar fifth logit, default;
+         --mode adaptive_fifth_logit: adaptive fifth logit) with the frozen strategy
+         (train_coverage.train_step on cached features) to a small training subset and report initial /
+         final containment BCE, overlap MAE, accuracy and AUROC (coverage head), and the fifth-logit BCE,
+         accuracy and AUROC of the validity log-odds, plus the scalar b, on that subset (memorization check).
 frozen   For a run trained with --strategy frozen on images: every inherited parameter and buffer of
          <run>/last_model.pth equals the released checkpoint, and its position / heading predictions
          on identical real inputs equal the released PARCASGM_v5a's (fp32 and fp16 autocast), and the
          run's initial and last validation pose predictions are identical.
 
   python ood/check_training.py overfit --n 256 --epochs 300
+  python ood/check_training.py overfit --mode adaptive_fifth_logit --n 256 --epochs 300
   python ood/check_training.py frozen --run outputs/training/E2_<job>
 """
 import argparse, contextlib, os, sys
@@ -22,7 +24,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import feature_cache as fc
 import train_coverage as tc
 from coverage_metrics import auroc
-from losses import LossWeights, coverage_losses, fifth_logit_loss
+from losses import LossWeights, coverage_losses, fifth_logit_log_odds, fifth_logit_loss
 from models import DETECTOR_MODULES, CoverageBearingUAV
 from models.bearing import BEARING_V5A_KWARGS, PARCASGM_v5a
 from shift_dataset import ShiftedBlockDataset, load_manifest
@@ -32,12 +34,20 @@ def head_metrics(model, cache, device):
     t = {k: v.to(device) for k, v in cache.t.items()}
     with torch.no_grad():
         out = model.detector_outputs(t['similarities'], t['uav_descriptor'], t['context_descriptor'])
+    inside, case = t['inside'].cpu().numpy() > 0.5, t['case'].cpu().numpy()
+    m = {}
+    if 'containment_logit' in out:
         lc, lo = coverage_losses(out['containment_logit'], out['overlap_ratio'], t['inside'], t['overlap'])
-        ln = fifth_logit_loss(out['logits5'], t['inside'])
-    logit, inside = out['containment_logit'].float().cpu().numpy(), t['inside'].cpu().numpy() > 0.5
-    return dict(containment_bce=lc.item(), overlap_mae=lo.item(), accuracy=float(((logit > 0) == inside).mean()),
-                auroc=auroc(logit, t['case'].cpu().numpy(), [1, 2], [3, 4]), fifth_bce=ln.item(),
-                fifth_b=model.fifth_logit.logit.item())
+        logit = out['containment_logit'].float().cpu().numpy()
+        m.update(containment_bce=lc.item(), overlap_mae=lo.item(), accuracy=float(((logit > 0) == inside).mean()),
+                 auroc=auroc(logit, case, [1, 2], [3, 4]))
+    if 'logits5' in out:
+        valid = -fifth_logit_log_odds(out['logits5']).cpu().numpy()          # log((1 - p_invalid) / p_invalid)
+        m.update(fifth_bce=fifth_logit_loss(out['logits5'], t['inside']).item(),
+                 fifth_accuracy=float(((valid > 0) == inside).mean()), fifth_auroc=auroc(valid, case, [1, 2], [3, 4]))
+    if model.has_fifth_logit:
+        m['fifth_b'] = model.fifth_logit.logit.item()
+    return m
 
 
 def overfit(a):
@@ -48,10 +58,10 @@ def overfit(a):
     base.to(device)
     loader = DataLoader(ShiftedBlockDataset(P, a.data), batch_size=32, num_workers=a.workers)
     cache = fc.CachedFeatures(fc.extract(base, loader, device, contextlib.nullcontext), len(P))   # fp32 features
-    model = CoverageBearingUAV(mode='combined')
+    model = CoverageBearingUAV(mode=a.mode)
     model.load_bearing_checkpoint(a.checkpoint)
     model.to(device)
-    args = tc.parse_args(['--mode', 'combined', '--strategy', 'frozen', '--out', 'unused'])
+    args = tc.parse_args(['--mode', a.mode, '--strategy', 'frozen', '--out', 'unused'])
     shared, det = tc.configure_trainable(model, 'frozen')
     opt = tc.build_optimizer(shared, det, args)
     scaler = torch.amp.GradScaler(device.type, enabled=False)
@@ -112,6 +122,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('check', choices=['overfit', 'frozen'])
     ap.add_argument('--run', help='frozen: run directory')
+    ap.add_argument('--mode', choices=['combined', 'adaptive_fifth_logit'], default='combined', help='overfit: heads')
     ap.add_argument('--manifest', default='outputs/shift_dataset/train_seed0_epoch0.csv.gz')
     ap.add_argument('--checkpoint', default=tc.RELEASED)
     ap.add_argument('--data', default=tc.DATA)

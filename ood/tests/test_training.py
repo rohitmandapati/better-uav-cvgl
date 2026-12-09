@@ -9,6 +9,7 @@ import json
 import os
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pandas as pd
@@ -90,7 +91,7 @@ def snapshot(model):
 
 
 # ---------------------------------------------------------------------------------- frozen
-@pytest.mark.parametrize('mode', ['fifth_logit', 'coverage', 'combined'])
+@pytest.mark.parametrize('mode', ['fifth_logit', 'coverage', 'combined', 'adaptive_fifth_logit'])
 def test_frozen_training_keeps_inherited_state(released, mode):
     model, args = make_model(mode, released), args_for(mode, 'frozen')
     shared, det = tc.configure_trainable(model, 'frozen')
@@ -117,7 +118,7 @@ def test_frozen_training_keeps_inherited_state(released, mode):
     assert torch.equal(pose0[0], pose1[0]) and torch.equal(pose0[1], pose1[1])
 
 
-@pytest.mark.parametrize('mode', ['fifth_logit', 'coverage', 'combined'])
+@pytest.mark.parametrize('mode', ['fifth_logit', 'coverage', 'combined', 'adaptive_fifth_logit'])
 def test_detector_outputs_match_forward(released, mode):
     model = make_model(mode, released).eval()
     with torch.no_grad():
@@ -156,7 +157,8 @@ def test_unfreeze_backbone_option(released):
 
 @pytest.mark.parametrize('mode,strategy', [('fifth_logit', 'frozen'), ('coverage', 'frozen'), ('combined', 'frozen'),
                                            ('baseline', 'finetune'), ('fifth_logit', 'finetune'),
-                                           ('coverage', 'finetune'), ('combined', 'finetune')])
+                                           ('coverage', 'finetune'), ('combined', 'finetune'),
+                                           ('adaptive_fifth_logit', 'frozen'), ('adaptive_fifth_logit', 'finetune')])
 def test_optimizer_holds_each_parameter_once(released, mode, strategy):
     model = make_model(mode, released)
     assert model.sgm.module is model.csmg and model.sgm.backbone is model.backbone        # upstream aliases
@@ -206,7 +208,7 @@ class ListDataset(torch.utils.data.Dataset):
         return self.items[i]
 
 
-@pytest.mark.parametrize('mode', ['fifth_logit', 'combined'])
+@pytest.mark.parametrize('mode', ['fifth_logit', 'combined', 'adaptive_fifth_logit'])
 def test_cached_and_image_training_are_equivalent(released, mode):
     data = ListDataset(12)
     loader = DataLoader(data, batch_size=B, shuffle=False)
@@ -392,3 +394,98 @@ def test_finetune_cli_records_both_policies(released, synth_run_inputs, tmp_path
         assert ck['epoch'] == 1 and ck['best_pose_constrained']['epoch'] == 1
     else:
         assert pc['feasible_epochs'] == [] and 'no trained epoch satisfied' in pc['note']
+
+
+# ---------------------------------------------------------------------------------- adaptive fifth logit (E7/E8)
+def test_finetune_adaptive_loss_reaches_intended_shared_parameters(released):
+    model = make_model('adaptive_fifth_logit', released)
+    tc.configure_trainable(model, 'finetune')
+    tc.set_train_mode(model, 'finetune', training=True)
+    batch = make_batch()
+    out = tc.model_outputs(model, batch, 'finetune', cached=False)
+    from losses import fifth_logit_loss
+    fifth_logit_loss(out['logits5'], batch['inside']).backward()                    # detector term only
+    def grad_sum(prefix):
+        gs = [p.grad.abs().sum().item() for n, p in model.named_parameters() if n.startswith(prefix) and p.grad is not None]
+        return sum(gs), len(gs)
+    for prefix in ('adaptive_fifth_logit.', 'csmg.', 'neighbors_cross_attn.', 'coord_encoder.'):
+        total, n = grad_sum(prefix)
+        assert n > 0 and total > 0, prefix                                          # detector gradient arrives
+    for prefix in ('pos_regressor.', 'dir_regressor.', 'backbone.'):
+        assert grad_sum(prefix)[0] == 0, prefix                                     # pose heads, frozen VGG: none
+
+
+def test_adaptive_head_memorizes_cached_features(released):
+    g = torch.Generator().manual_seed(5)
+    n = 32
+    t = {'uav_descriptor': torch.randn(n, 1024, generator=g), 'context_descriptor': torch.randn(n, 1024, generator=g),
+         'similarities': torch.rand(n, 4, generator=g) * 0.4 + 0.3, 'pos_pred': torch.zeros(n, 2),
+         'dir_pred': torch.zeros(n, 2), 'position': torch.zeros(n, 2), 'heading': torch.zeros(n, 2),
+         'inside': (torch.rand(n, generator=g) > 0.5).float(), 'overlap': torch.rand(n, generator=g),
+         'case': torch.ones(n, dtype=torch.long), 'row': torch.arange(n), 'index': torch.arange(n)}
+    cache = fc.CachedFeatures(t, n)
+    model, args = make_model('adaptive_fifth_logit', released), args_for('adaptive_fifth_logit', 'frozen')
+    shared, det = tc.configure_trainable(model, 'frozen')
+    opt = tc.build_optimizer(shared, det, args)
+    tc.set_train_mode(model, 'frozen', training=True)
+    batch = next(iter(DataLoader(cache, batch_size=n)))
+    first = tc.train_step(model, opt, scaler(), batch, args, NULL, LossWeights(), cached=True)[0]['none'].item()
+    for _ in range(150):
+        terms, _ = tc.train_step(model, opt, scaler(), batch, args, NULL, LossWeights(), cached=True)
+    with torch.no_grad():
+        l5 = model.detector_outputs(t['similarities'], t['uav_descriptor'], t['context_descriptor'])['logits5']
+    from losses import fifth_logit_log_odds
+    valid_pred = (-fifth_logit_log_odds(l5)) > 0
+    assert terms['none'].item() < 0.05 < first and (valid_pred == (t['inside'] > 0.5)).all()   # random labels memorized
+
+
+def test_existing_scalar_checkpoints_still_load_and_modes_do_not_mix(released, tmp_path):
+    e1 = make_model('fifth_logit', released)
+    old_arch = dict(mode='fifth_logit', none_logit_init=0.0, coverage_hidden_dims=[256, 64])   # E1-E6 metadata
+    path = tmp_path / 'e1.pth'
+    tc.atomic_save(dict(model_state_dict=e1.state_dict(), arch=old_arch), path)
+    ck = torch.load(path, weights_only=True)
+    again = CoverageBearingUAV(**ck['arch'])
+    again.load_state_dict(ck['model_state_dict'], strict=True)
+    assert not hasattr(again, 'adaptive_fifth_logit') and again.fifth_logit.logit.item() == e1.fifth_logit.logit.item()
+    with pytest.raises(RuntimeError):
+        CoverageBearingUAV(mode='adaptive_fifth_logit').load_state_dict(ck['model_state_dict'], strict=True)
+    with pytest.raises(RuntimeError):
+        CoverageBearingUAV(mode='fifth_logit').load_state_dict(make_model('adaptive_fifth_logit', released).state_dict(),
+                                                              strict=True)
+
+
+def test_adaptive_cli_strict_reload_and_extended_eval(released, synth_run_inputs, tmp_path, monkeypatch):
+    import eval_shift
+    import shift_geometry as geo
+    root, man = synth_run_inputs
+    out = tmp_path / 'e7'
+    args = cli(released, root, man, out, '--epochs', '1')
+    args[args.index('coverage')] = 'adaptive_fifth_logit'
+    tc.main(args)
+    ck = torch.load(out / 'best_model.pth', weights_only=True)
+    assert ck['arch'] == dict(mode='adaptive_fifth_logit', none_logit_init=0.0, coverage_hidden_dims=[256, 64],
+                              adaptive_hidden_dims=[256, 64])
+    model = CoverageBearingUAV(**ck['arch'])
+    model.load_state_dict(ck['model_state_dict'], strict=True)
+    src = torch.load(released, weights_only=True)['model_state_dict']
+    assert all(torch.equal(src[k], ck['model_state_dict'][k]) for k in src)         # frozen: inherited intact
+    M = json.load(open(out / 'validation_metrics.json'))
+    assert 'adaptive_fifth_logit' in M['best']['grid']['scores'] and 'fifth_logit' not in M['best']['grid']['scores']
+    assert 'adaptive_fifth_logit' in M['thresholds']['pooled']
+    V = pd.read_csv(out / 'predictions' / 'grid_best.csv.gz', float_precision='round_trip')
+    assert {'adaptive_fifth_valid_logit', 'adaptive_p_invalid'} <= set(V) and 'fifth_valid_logit' not in V
+
+    # extended Test 1 evaluation of the checkpoint on the first validation observation (CPU, fp32 like the run)
+    monkeypatch.setattr(torch.cuda, 'is_available', lambda: False)
+    df = pd.read_csv(root / 'dset' / 'metadata' / 'metadata.csv')
+    # plan the whole validation split (shift directions depend on its length), keep observation 0
+    P = geo.plan(df, geo.split_indices(len(df), 'val'), geo.DEFAULT_D, 0, grid=True, tiles=[0, 1, 2, 3])
+    P = P[P['sample'] == 0].reset_index(drop=True)
+    ev = SimpleNamespace(bearing=str(OOD.parent / 'external' / 'bearinguav'), data=str(root), extended=str(out / 'best_model.pth'),
+                         precision='run', batch=1, workers=0)
+    E = eval_shift.run_model(P, ev, 4)
+    assert ev.precision_resolved == 'fp32' and {'adaptive_fifth_valid_logit', 'adaptive_p_invalid'} <= set(E)
+    assert 'fifth_valid_logit' not in E
+    want = V[V['sample'] == 0].sort_values('index').adaptive_fifth_valid_logit.to_numpy()
+    assert np.allclose(E.adaptive_fifth_valid_logit.to_numpy(), want, atol=1e-4)

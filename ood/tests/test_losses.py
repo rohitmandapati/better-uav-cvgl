@@ -135,7 +135,7 @@ def test_coverage_head_gradients_finite():
 # ---------------------------------------------------------------------------------- composition
 def model_out(B, mode):
     out = {'pos_pred': rand(B, 2), 'dir_pred': rand(B, 2)}
-    if mode in ('fifth_logit', 'combined'):
+    if mode in ('fifth_logit', 'combined', 'adaptive_fifth_logit'):
         out['logits5'] = rand(B, 5)
     if mode in ('coverage', 'combined'):
         out['containment_logit'], out['overlap_ratio'] = rand(B), torch.rand(B, generator=G)
@@ -145,7 +145,8 @@ def model_out(B, mode):
 @pytest.mark.parametrize('mode,terms', [('baseline', {'position', 'heading'}),
                                         ('fifth_logit', {'position', 'heading', 'none'}),
                                         ('coverage', {'position', 'heading', 'containment', 'overlap'}),
-                                        ('combined', {'position', 'heading', 'none', 'containment', 'overlap'})])
+                                        ('combined', {'position', 'heading', 'none', 'containment', 'overlap'}),
+                                        ('adaptive_fifth_logit', {'position', 'heading', 'none'})])
 @pytest.mark.parametrize('pose', [True, False])
 def test_loss_composition(mode, terms, pose):
     B = 10

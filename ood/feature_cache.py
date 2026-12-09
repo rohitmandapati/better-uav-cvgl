@@ -3,8 +3,9 @@
 Under the frozen strategy the inherited Bearing-UAV network never changes, so its outputs can be
 computed once per manifest row: UAV GLUF descriptor, cross-attention context descriptor, the four
 raw cosine similarities, and the pretrained position / heading predictions, plus the targets and
-labels. One extraction serves the fifth-logit, coverage and combined heads. Training then runs the
-model's own FifthLogit / CoverageHead modules on these tensors (CoverageBearingUAV.detector_outputs).
+labels. One extraction serves the fifth-logit, adaptive fifth-logit, coverage and combined heads
+(the cache record has no mode). Training then runs the model's own FifthLogit / AdaptiveFifthLogit /
+CoverageHead modules on these tensors (CoverageBearingUAV.detector_outputs).
 
 Each cache file records the manifest content hash, checkpoint hash, model configuration, image
 transform and precision; train_coverage.py refuses a cache whose record differs from the run.

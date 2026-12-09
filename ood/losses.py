@@ -1,7 +1,7 @@
 """Training objectives for CoverageBearingUAV (ood/models/).
 
   L = w_pos * L_position + w_head * L_heading                  (Cases 1-2 only)
-    + lambda_none * L_none                                       (fifth_logit, combined)
+    + lambda_none * L_none                (fifth_logit, combined, adaptive_fifth_logit)
     + lambda_containment * L_containment + lambda_overlap * L_overlap   (coverage, combined)
 
 L_position, L_heading  Bearing-UAV's SmoothL1 (nn.SmoothL1Loss(), beta = 1), averaged over the
@@ -9,7 +9,8 @@ L_position, L_heading  Bearing-UAV's SmoothL1 (nn.SmoothL1Loss(), beta = 1), ave
                        nothing. Targets are used as given (shifted positions are not clamped).
                        Zero valid pairs -> exact, differentiable zeros.
 L_none                 BCE on the fifth logit's invalid log-odds
-                       log p_5 - log(1 - p_5) = b - logsumexp(s_1..s_4), target 1 - inside.
+                       log p_5 - log(1 - p_5) = b - logsumexp(s_1..s_4), target 1 - inside
+                       (b = scalar b, or s_5(x) of the adaptive fifth logit).
                        Equals the binary NLL of the five-way softmax; no tile-class targets.
 L_containment          BCE-with-logits(containment_logit, inside), all cases.
 L_overlap              L1(overlap_ratio, overlap), all cases (Case 3 has overlap > 0, inside = 0).
@@ -78,7 +79,7 @@ def compute_losses(out, batch, mode, weights=LossWeights(), pose_in_objective=Tr
                                             batch['heading'], inside)
     terms = {'position': pos, 'heading': head}
     total = weights.position * pos + weights.heading * head if pose_in_objective else pos.new_zeros(())
-    if mode in ('fifth_logit', 'combined'):
+    if mode in ('fifth_logit', 'combined', 'adaptive_fifth_logit'):
         terms['none'] = fifth_logit_loss(out['logits5'], inside)
         total = total + weights.none * terms['none']
     if mode in ('coverage', 'combined'):

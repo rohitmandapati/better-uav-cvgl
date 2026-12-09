@@ -1,4 +1,4 @@
-# Training and evaluating the coverage architectures (E1–E6)
+# Training and evaluating the coverage architectures (E1–E8)
 
 Files: `ood/train_coverage.py` (trainer), `ood/losses.py`, `ood/coverage_metrics.py`,
 `ood/feature_cache.py` (optional frozen-feature cache), `ood/analyze_coverage.py` (test comparison),
@@ -22,6 +22,26 @@ loss weights 0.8 / 0.2 / 1 / 1 / 1, fp16 autocast on CUDA, seed 0.
 | E4 | `coverage` | `finetune` | same, with the coverage MLP |
 | E5 | `baseline` | `finetune` | same, pose losses only (perturbed-data control) |
 | E6 | `combined` | `finetune` | same, with b and the coverage MLP |
+| E7 | `adaptive_fifth_logit` | `frozen` | adaptive fifth-logit MLP only |
+| E8 | `adaptive_fifth_logit` | `finetune` | same as E3, with the adaptive fifth-logit MLP instead of b |
+
+**Scalar vs. adaptive fifth logit.** E1/E3 append one learned scalar b to the four raw tile
+similarities. E7/E8 append an observation-dependent rejection logit
+s_5(x) = MLP([UAV GLUF descriptor, context descriptor, 4 similarities]), with layers
+2052 → 256 → ReLU → 64 → ReLU → 1 (542,081 parameters, module `adaptive_fifth_logit`).
+
+Both use the same five-way softmax, the same loss (BCE on s_5 − logsumexp(s_1..s_4) with target
+1 − inside), the same conditional four-tile prior and pose path, and the same metric definitions.
+With a frozen encoder the scalar b cannot re-rank pairs; s_5(x) can.
+
+Their outputs are kept apart under different names:
+- prediction and eval CSV columns: `adaptive_fifth_valid_logit` / `adaptive_p_invalid` vs.
+  `fifth_valid_logit` / `p_invalid`;
+- score name `adaptive_fifth_logit` vs. `fifth_logit`, drawn in its own colour (violet);
+- checkpoint `arch` metadata, which includes `adaptive_hidden_dims` (E1–E6 metadata is unchanged).
+
+E7 can use the existing feature cache: the cache records the checkpoint, manifests, transform and
+precision, not the mode.
 
 **Model selection is validation only.** Detector modes use the mean validation AUROC (Cases 1–2 vs
 3–4) over the grid and continuous sets and over the enabled detectors; ties go to the lower
@@ -31,7 +51,7 @@ Acceptance thresholds (risk = error > 64 m, budget 10%) are calibrated on the se
 validation predictions and stored in `validation_metrics.json` (per set and pooled). The test
 split is read only by `eval_shift.py`.
 
-**Pose-constrained checkpoint (E3, E4, E6).** Besides the unconstrained `best_model.pth`, these runs
+**Pose-constrained checkpoint (E3, E4, E6, E8).** Besides the unconstrained `best_model.pth`, these runs
 save `best_pose_constrained.pth`. It is selected by the same ranking, restricted to trained epochs
 whose unshifted validation position and heading errors are at most 110% of the epoch-0
 (pretrained) values (`--pose-max-position-ratio`, `--pose-max-heading-ratio`).
@@ -57,16 +77,19 @@ python ood/feature_cache.py --manifest outputs/shift_dataset/train_seed0_epoch0.
     outputs/shift_dataset/val_grid.csv.gz outputs/shift_dataset/val_continuous.csv.gz --out outputs/feature_cache
 
 # 3. training (one per experiment; --out must be a new directory).
-#    E1/E2: run EITHER the image-based commands OR the cached ones below, not both.
+#    E1/E2/E7: run EITHER the image-based commands OR the cached ones below, not both.
 python ood/train_coverage.py --mode fifth_logit --strategy frozen   --out outputs/training/E1
 python ood/train_coverage.py --mode coverage    --strategy frozen   --out outputs/training/E2
 python ood/train_coverage.py --mode fifth_logit --strategy finetune --out outputs/training/E3
 python ood/train_coverage.py --mode coverage    --strategy finetune --out outputs/training/E4
 python ood/train_coverage.py --mode baseline    --strategy finetune --out outputs/training/E5
 python ood/train_coverage.py --mode combined    --strategy finetune --out outputs/training/E6
-#    E1/E2 on cached features instead of images (same heads, same selection; needs step 2):
+python ood/train_coverage.py --mode adaptive_fifth_logit --strategy frozen   --out outputs/training/E7
+python ood/train_coverage.py --mode adaptive_fifth_logit --strategy finetune --out outputs/training/E8
+#    E1/E2/E7 on cached features instead of images (same heads, same selection; needs step 2):
 python ood/train_coverage.py --mode fifth_logit --strategy frozen --feature-cache outputs/feature_cache --out outputs/training/E1_cached
 python ood/train_coverage.py --mode coverage    --strategy frozen --feature-cache outputs/feature_cache --out outputs/training/E2_cached
+python ood/train_coverage.py --mode adaptive_fifth_logit --strategy frozen --feature-cache outputs/feature_cache --out outputs/training/E7_cached
 #    resume an interrupted run (configuration must match; --epochs may grow):
 python ood/train_coverage.py --mode coverage --strategy finetune --out outputs/training/E4 \
     --resume outputs/training/E4/last_model.pth
@@ -77,17 +100,17 @@ python ood/train_coverage.py --mode coverage --strategy finetune --out outputs/t
 #    overrides. The released model is still evaluated in fp32 exactly as before.
 python ood/eval_shift.py --extended outputs/training/E4/best_model.pth --out outputs/test1_models/E4_best_model
 python ood/eval_shift.py --extended outputs/training/E4/best_model.pth --grid --out outputs/test1_models/E4_best_model
-#    the pose-constrained checkpoint of E3/E4/E6 (if saved), into its own directory:
+#    the pose-constrained checkpoint of E3/E4/E6/E8 (if saved), into its own directory:
 python ood/eval_shift.py --extended outputs/training/E4/best_pose_constrained.pth --out outputs/test1_models/E4_best_pose_constrained
 python ood/eval_shift.py --extended outputs/training/E4/best_pose_constrained.pth --grid --out outputs/test1_models/E4_best_pose_constrained
 
 # 5. comparison with the baselines (once per benchmark; thresholds from validation only)
 python ood/analyze_coverage.py --name grid --calibration grid \
     --csv original=outputs/test1/shift_20261119_165201_grid.csv \
-          E1=outputs/test1_models/E1_best_model/shift_<ts>_grid.csv E2=... E3=... E4=... E5=... E6=... \
-          E4c=outputs/test1_models/E4_best_pose_constrained/shift_<ts>_grid.csv E3c=... E6c=... \
-    --val-metrics E1=outputs/training/E1/validation_metrics.json E2=... E3=... E4=... E5=... E6=... \
-                  E4c=outputs/training/E4/validation_metrics.json E3c=... E6c=... \
+          E1=outputs/test1_models/E1_best_model/shift_<ts>_grid.csv E2=... E3=... E4=... E5=... E6=... E7=... E8=... \
+          E4c=outputs/test1_models/E4_best_pose_constrained/shift_<ts>_grid.csv E3c=... E6c=... E8c=... \
+    --val-metrics E1=outputs/training/E1/validation_metrics.json E2=... E3=... E4=... E5=... E6=... E7=... E8=... \
+                  E4c=outputs/training/E4/validation_metrics.json E3c=... E6c=... E8c=... \
     --a1-train outputs/a1/shift_20261206_113831_grid_val.csv outputs/a1/shift_20261206_114540_val.csv \
     --out outputs/coverage_analysis
 python ood/analyze_coverage.py --name continuous --calibration continuous \
@@ -136,6 +159,14 @@ for e in E1 E2 E3 E4 E5 E6; do qsub -N $e -v EXP=$e ood/train_coverage.qsub; don
 qsub -N ev4 -v EXP=eval,CKPT=outputs/training/E4_<job>/best_model.pth ood/train_coverage.qsub
 qsub -N ev4c -v EXP=eval,CKPT=outputs/training/E4_<job>/best_pose_constrained.pth ood/train_coverage.qsub
 qsub -N e4 -v EXP=E4,ARGS="--epochs 5" ood/train_coverage.qsub               # extra options
+
+# Adaptive fifth logit, added after E1-E6. The existing cache is reused; no re-extraction.
+qsub -N E7 -v EXP=E7,CACHE=outputs/feature_cache ood/train_coverage.qsub     # cached (option A)
+qsub -N E8 -v EXP=E8 ood/train_coverage.qsub                                   # images, as E3
+#   option B instead of the cached E7:  qsub -N E7 -v EXP=E7 ood/train_coverage.qsub
+qsub -N ev8 -v EXP=eval,CKPT=outputs/training/E8_<job>/best_model.pth ood/train_coverage.qsub
+qsub -N ev8c -v EXP=eval,CKPT=outputs/training/E8_<job>/best_pose_constrained.pth ood/train_coverage.qsub
+qsub -N ev7 -v EXP=eval,CKPT=outputs/training/E7_cached_<job>/best_model.pth ood/train_coverage.qsub
 ```
 
 Runs go to `outputs/training/<EXP>[_cached]_<job>/`, evaluations to
@@ -148,7 +179,7 @@ Another SCC project: `qsub -P <project> ...`.
 checkpoint SHA-256, metadata SHA-256, git revision, parameter counts and optimizer groups. The run
 also writes `history.csv` (per-epoch train and validation terms and metrics; epoch 0 = initialized
 model) and `validation_metrics.json` (selection, selected-epoch metrics, thresholds, localization vs
-epoch 0). The checkpoints are `last_model.pth`, `best_model.pth` and, for E3/E4/E6, `best_pose_constrained.pth`
+epoch 0). The checkpoints are `last_model.pth`, `best_model.pth` and, for E3/E4/E6/E8, `best_pose_constrained.pth`
 (only if an epoch satisfied the constraints): model, arch, optimizer, scaler, scheduler, RNG, epoch and step. They are written atomically and load with
 `weights_only=True`. Finally there are `predictions/<set>_{initial,last,best,best_pose_constrained}.csv.gz`
 (eval_shift-compatible columns) and `fig_training.png/.pdf`.

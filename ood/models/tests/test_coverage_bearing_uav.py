@@ -27,14 +27,15 @@ BASELINE_CSV = REPO / 'outputs' / 'baselines' / 'original_90k' / 'test_results96
 B, HW = 2, 64
 
 COVERAGE_KEYS = {f'coverage_head.mlp.{i}.{p}' for i in (0, 2, 4) for p in ('weight', 'bias')}
+ADAPTIVE_KEYS = {f'adaptive_fifth_logit.mlp.{i}.{p}' for i in (0, 2, 4) for p in ('weight', 'bias')}
 NEW_KEYS = {'baseline': set(), 'fifth_logit': {'fifth_logit.logit'}, 'coverage': COVERAGE_KEYS,
-            'combined': COVERAGE_KEYS | {'fifth_logit.logit'}}
+            'combined': COVERAGE_KEYS | {'fifth_logit.logit'}, 'adaptive_fifth_logit': ADAPTIVE_KEYS}
 FIFTH = {'logits5': (B, 5), 'probs5': (B, 5), 'p_invalid': (B,)}
 COVER = {'containment_logit': (B,), 'overlap_logit': (B,), 'overlap_ratio': (B,)}
 COMMON = {'pos_pred': (B, 2), 'dir_pred': (B, 2), 'similarities': (B, 4), 'tile_probs': (B, 4),
           'pos_prior': (B, 2), 'uav_descriptor': (B, 1024), 'context_descriptor': (B, 1024)}
 AUX_SHAPES = {'baseline': COMMON, 'fifth_logit': COMMON | FIFTH, 'coverage': COMMON | COVER,
-              'combined': COMMON | FIFTH | COVER}
+              'combined': COMMON | FIFTH | COVER, 'adaptive_fifth_logit': COMMON | FIFTH}
 
 
 # ---------------------------------------------------------------------------------- fixtures
@@ -222,12 +223,12 @@ def test_pose_matches_bearing_uav_train(make_ref, make_model, x):
 
 
 # ---------------------------------------------------------------------------------- gradients
-@pytest.mark.parametrize('mode', ['fifth_logit', 'coverage', 'combined'])
+@pytest.mark.parametrize('mode', ['fifth_logit', 'coverage', 'combined', 'adaptive_fifth_logit'])
 def test_gradients_reach_new_heads(make_model, x, mode):
     model = make_model(mode).train()
     aux = model.forward_aux(x)
     loss = 0.0
-    if model.has_fifth_logit:   # sample 0 invalid (class 4), sample 1 on tile p1 (class 0)
+    if 'probs5' in aux:         # sample 0 invalid (class 4), sample 1 on tile p1 (class 0)
         loss = loss + F.nll_loss(torch.log(aux['probs5']), torch.tensor([4, 0]))
     if model.has_coverage_head:
         loss = loss + F.binary_cross_entropy_with_logits(aux['containment_logit'], torch.tensor([0., 1.]))
@@ -327,3 +328,47 @@ def test_pretrained_baseline_reproduces_original_predictions():
     stored_dir = torch.tensor(rows[['x_cosa_pred', 'y_sina_pred']].to_numpy(), dtype=torch.float32)
     assert torch.allclose(pos, stored_pos, atol=5e-3, rtol=0)
     assert torch.allclose(dir_, stored_dir, atol=5e-3, rtol=0)
+
+
+# ---------------------------------------------------------------------------------- adaptive fifth logit
+def test_adaptive_head_architecture_and_size(models):
+    head = models['adaptive_fifth_logit'].adaptive_fifth_logit.mlp
+    assert [type(l) for l in head] == [nn.Linear, nn.ReLU, nn.Linear, nn.ReLU, nn.Linear]
+    assert [(l.in_features, l.out_features) for l in head if isinstance(l, nn.Linear)] == [(2052, 256), (256, 64), (64, 1)]
+    assert sum(p.numel() for p in head.parameters()) == 542081
+
+
+def test_adaptive_logit_varies_with_observation_and_context(models, x):
+    model = models['adaptive_fifth_logit']
+    same_uav = x.clone()
+    same_uav[1, 4] = same_uav[0, 4]                              # same UAV image, different reference tiles
+    with torch.no_grad():
+        s5_obs = model.forward_aux(x)['logits5'][:, 4]           # distinct observations
+        s5_ctx = model.forward_aux(same_uav)['logits5'][:, 4]
+    assert s5_obs[0] != s5_obs[1]                                # observation-dependent (scalar b is constant)
+    assert s5_ctx[0] != s5_ctx[1]                                # same UAV image, different satellite context
+
+
+def test_adaptive_five_way_softmax_and_conditional_prior(make_model, x):
+    model = make_model('adaptive_fifth_logit')
+    with torch.no_grad():
+        uav = model.encode_patch(x[:, 4])
+        tiles = torch.stack([model.encode_patch(x[:, i]) for i in range(4)], dim=1)
+        upstream_prior = model.sim_pos_prior(uav, tiles)
+        aux = model.forward_aux(x)
+    l5, p5 = aux['logits5'], aux['probs5']
+    assert torch.equal(l5[:, :4], aux['similarities'])
+    assert torch.allclose(p5.sum(1), torch.ones(B), atol=1e-6) and torch.equal(aux['p_invalid'], p5[:, 4])
+    s5 = model.adaptive_fifth_logit.rejection_logit(aux['uav_descriptor'], aux['context_descriptor'], aux['similarities'])
+    assert torch.equal(l5[:, 4:], s5)
+    cond = p5[:, :4] / (1 - aux['p_invalid']).unsqueeze(1)                       # P(tile | valid)
+    assert torch.allclose(cond, aux['tile_probs'], atol=1e-6)
+    assert torch.equal(aux['pos_prior'], upstream_prior)
+    assert model.pos_regressor[0].in_features == model.reg_in_dim + 2 == 2050     # no coordinate for s_5
+    with torch.no_grad():                                                         # head weights never move the pose
+        for p in model.adaptive_fifth_logit.parameters():
+            p.add_(torch.randn_like(p))
+        aux2 = model.forward_aux(x)
+    assert not torch.allclose(aux2['p_invalid'], aux['p_invalid'])
+    for k in ('pos_prior', 'pos_pred', 'dir_pred', 'tile_probs'):
+        assert torch.equal(aux2[k], aux[k])

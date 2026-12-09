@@ -100,3 +100,15 @@ def test_evaluate_and_selection():
     assert cm.selection_value({'grid': m}, 'baseline') == -0.0
     th = cm.calibrate_all({'grid': P, 'continuous': P}, 'combined')
     assert set(th) == {'grid', 'continuous', 'pooled'} and th['grid']['coverage_head']['coverage'] == 0.5
+
+
+def test_adaptive_fifth_logit_score_is_distinct_from_scalar():
+    case = np.array([1, 2, 3, 4])
+    P = table(case, np.zeros(4), adaptive_fifth_valid_logit=[2., 1, -1, -2])
+    s = cm.validity_scores(P, 'adaptive_fifth_logit')
+    assert set(s) == {'max_softmax', 'max_cosine', 'adaptive_fifth_logit'} and 'fifth_logit' not in s
+    assert cm.auroc(s['adaptive_fifth_logit'], case, [1, 2], [3, 4]) == 1.0
+    P = P.assign(pred_x=0.0, pred_y=0.0, x_new=0.0, y_new=0.0, pred_cos=1.0, pred_sin=0.0, cos_t=1.0, sin_t=0.0)
+    m = cm.evaluate(P, 'adaptive_fifth_logit')
+    assert m['scores']['adaptive_fifth_logit']['accuracy'] == 1.0
+    assert cm.selection_value({'grid': m}, 'adaptive_fifth_logit') == 1.0

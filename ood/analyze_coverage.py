@@ -49,7 +49,11 @@ from eval_shift import PRECISION
 CALIBRATIONS = ('grid', 'continuous', 'pooled')
 POLICIES = ('unconstrained', 'pose_constrained')
 CHECKPOINT_POLICY = {'best_model.pth': 'unconstrained', 'best_pose_constrained.pth': 'pose_constrained'}
-SCORE_ORDER = ('max_softmax', 'max_cosine', 'a1_similarity_mlp', 'fifth_logit', 'coverage_head')   # colour order
+SCORE_ORDER = ('max_softmax', 'max_cosine', 'a1_similarity_mlp', 'fifth_logit', 'coverage_head',
+               'adaptive_fifth_logit')                                                    # colour order
+# SERIES (5 validated slots) + violet for the adaptive fifth logit; the 6-colour set passes
+# validate_palette.js (light mode; contrast WARN on aqua / yellow / pink -> legend and tables)
+SCORE_COLOUR = dict(zip(SCORE_ORDER, list(SERIES) + ['#6a4ce2']))
 
 
 def parse_args(argv=None):
@@ -204,7 +208,7 @@ def plot_risk_coverage(curves, oracles, out, name, models=None, scores=None):
     score, the model's oracle (sorted by true error) and the risk budget. Returns the figure path stem."""
     models = [m for m in oracles if models is None or m in models]
     scores = [s for s in SCORE_ORDER if scores is None or s in scores]
-    colour = dict(zip(SCORE_ORDER, SERIES))
+    colour = SCORE_COLOUR
     ncol = min(4, len(models))
     nrow = math.ceil(len(models) / ncol)
     plt.rcParams.update({'font.size': 9, 'font.family': 'DejaVu Sans'})

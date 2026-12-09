@@ -3,7 +3,7 @@
 Strategies (--strategy)
   frozen    every inherited Bearing-UAV parameter and buffer is frozen and kept in eval mode;
             the shared features are computed under no_grad and only the detector heads
-            (FifthLogit / CoverageHead) train. Pose outputs stay exactly the pretrained ones.
+            (FifthLogit / AdaptiveFifthLogit / CoverageHead) train. Pose outputs stay exactly the pretrained ones.
             Optional: --feature-cache DIR trains the same heads on features cached by
             ood/feature_cache.py (no VGG pass per epoch).
   finetune  VGG-16 stays frozen (as in Bearing-UAV training; --unfreeze-backbone to train it);
@@ -297,10 +297,10 @@ def predict(model, loader, manifest, args, device, amp_ctx, cached=False):
         P[f'sim{t + 1}'] = s[:, t]
     e = np.exp(s - s.max(1, keepdims=True))
     P['max_prob'] = (e / e.sum(1, keepdims=True)).max(1)
-    if 'logits5' in T:
-        l5 = T['logits5']
-        P['fifth_valid_logit'] = (torch.logsumexp(l5[:, :4].double(), 1) - l5[:, 4].double()).numpy()
-        P['p_invalid'] = torch.softmax(l5.double(), 1)[:, 4].numpy()
+    if 'logits5' in T:        # scalar (fifth_valid_logit, p_invalid) or adaptive (adaptive_ prefix)
+        l5, pre = T['logits5'], 'adaptive_' if args.mode == 'adaptive_fifth_logit' else ''
+        P[f'{pre}fifth_valid_logit'] = (torch.logsumexp(l5[:, :4].double(), 1) - l5[:, 4].double()).numpy()
+        P[f'{pre}p_invalid'] = torch.softmax(l5.double(), 1)[:, 4].numpy()
     if 'containment_logit' in T:
         P['containment_logit'] = T['containment_logit'].numpy()
         P['p_contained'] = torch.sigmoid(T['containment_logit'].double()).numpy()
@@ -360,6 +360,7 @@ def plot_history(H, out, val_names, mode):
                [(f'val {n}', H.epoch, H[f'val_{n}_total'], '--') for n in val_names]),
               ('Training loss components', [(t, tr.epoch, tr[f'train_{t}'], '-') for t in terms if t != 'total'])]
     det = {'fifth_logit': ['fifth_logit'], 'coverage': ['coverage_head'], 'combined': ['fifth_logit', 'coverage_head'],
+           'adaptive_fifth_logit': ['adaptive_fifth_logit'],
            'baseline': []}[mode] + ['max_cosine']
     panels.append(('Validation AUROC, Cases 1-2 vs 3-4',
                    [(f'{s} ({n})', H.epoch, H[f'val_{n}_{s}_auroc_C12_vs_C34'], '-' if i == 0 else '--')
@@ -455,6 +456,8 @@ def main(argv=None):
         model = CoverageBearingUAV(mode=args.mode, none_logit_init=args.none_logit_init)
         missing = model.load_bearing_checkpoint(args.checkpoint)
     arch = dict(mode=model.mode, none_logit_init=args.none_logit_init, coverage_hidden_dims=[256, 64])
+    if model.mode == 'adaptive_fifth_logit':      # E1-E6 metadata unchanged
+        arch['adaptive_hidden_dims'] = [256, 64]
     model.to(device)
     shared, detector = configure_trainable(model, args.strategy, args.unfreeze_backbone)
     optimizer = build_optimizer(shared, detector, args)
@@ -555,7 +558,7 @@ def main(argv=None):
         def summary(ep):
             r = rows[ep]
             return dict(epoch=ep, validation_selection_value=r['selection'],
-                        auroc={n: {s: r[f'val_{n}_{s}_auroc_C12_vs_C34'] for s in ('fifth_logit', 'coverage_head')
+                        auroc={n: {s: r[f'val_{n}_{s}_auroc_C12_vs_C34'] for s in ('fifth_logit', 'adaptive_fifth_logit', 'coverage_head')
                                    if f'val_{n}_{s}_auroc_C12_vs_C34' in r} for n in val_names},
                         unshifted_pos_err_m=r['pose_unshifted_pos_err_m'],
                         unshifted_head_err_deg=r['pose_unshifted_head_err_deg'])

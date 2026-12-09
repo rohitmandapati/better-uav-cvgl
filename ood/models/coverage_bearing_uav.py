@@ -7,6 +7,10 @@ Architecture modes (constructor argument `mode`):
   coverage     + CoverageHead: MLP on [UAV GLUF descriptor, context descriptor, 4 raw similarities]
                -> containment logit, sigmoid footprint-overlap ratio
   combined     both heads
+  adaptive_fifth_logit
+               + AdaptiveFifthLogit: observation-dependent rejection logit s_5(x) = MLP([UAV GLUF descriptor,
+               context descriptor, 4 raw similarities]) appended to the four raw similarities; same
+               5-way softmax, p_invalid and conditional 4-tile prior as fifth_logit
 
 Pose path (all modes): the inherited backbone, scene-graph encoder (sgm/csmg), coordinate
 encoder, cross-attention and position/heading regressors run exactly as in
@@ -26,18 +30,18 @@ import os
 import torch
 
 from .bearing import PARCASGM_v5a
-from .heads import CoverageHead, FifthLogit
+from .heads import AdaptiveFifthLogit, CoverageHead, FifthLogit
 
-MODES = ('baseline', 'fifth_logit', 'coverage', 'combined')
-DETECTOR_MODULES = ('fifth_logit', 'coverage_head')   # attribute names of the new submodules
+MODES = ('baseline', 'fifth_logit', 'coverage', 'combined', 'adaptive_fifth_logit')
+DETECTOR_MODULES = ('fifth_logit', 'coverage_head', 'adaptive_fifth_logit')   # attribute names of the new submodules
 
 
 class CoverageBearingUAV(PARCASGM_v5a):
 
     def __init__(self, mode='baseline', none_logit_init=0.0, coverage_hidden_dims=(256, 64),
-                 **bearing_kwargs):
-        """mode: one of MODES. none_logit_init: initial value of the fifth logit.
-        coverage_hidden_dims: hidden widths of the coverage MLP.
+                 adaptive_hidden_dims=(256, 64), **bearing_kwargs):
+        """mode: one of MODES. none_logit_init: initial value of the scalar fifth logit.
+        coverage_hidden_dims / adaptive_hidden_dims: hidden widths of the coverage / adaptive fifth-logit MLP.
         bearing_kwargs: PARCASGM_v5a arguments; the defaults match the released checkpoint."""
         if mode not in MODES:
             raise ValueError(f'mode must be one of {MODES}, got {mode!r}')
@@ -55,10 +59,17 @@ class CoverageBearingUAV(PARCASGM_v5a):
             self.fifth_logit = FifthLogit(none_logit_init)
         if self.has_coverage_head:
             self.coverage_head = CoverageHead(self.coverage_in_dim, coverage_hidden_dims)
+        if self.has_adaptive_fifth_logit:
+            self.adaptive_fifth_logit = AdaptiveFifthLogit(self.coverage_in_dim, adaptive_hidden_dims)
 
     @property
     def has_fifth_logit(self):
+        """Scalar fifth logit (FifthLogit)."""
         return self.mode in ('fifth_logit', 'combined')
+
+    @property
+    def has_adaptive_fifth_logit(self):
+        return self.mode == 'adaptive_fifth_logit'
 
     @property
     def has_coverage_head(self):
@@ -88,8 +99,9 @@ class CoverageBearingUAV(PARCASGM_v5a):
           pos_prior [B, 2]                   SimilarityPositionPrior fed to the position regressor
           uav_descriptor [B, K*D]            GLUF descriptor of the UAV image
           context_descriptor [B, K*D/r]      cross-attention context over the tiles
-        fifth_logit / combined add:
-          logits5 [B, 5], probs5 [B, 5]      [similarities, b] and their softmax
+        fifth_logit / combined / adaptive_fifth_logit add:
+          logits5 [B, 5], probs5 [B, 5]      [similarities, b] (scalar) or [similarities, s_5(x)]
+                                             (adaptive) and their softmax
           p_invalid [B]                      probs5[:, 4]
         coverage / combined add:
           containment_logit [B]              raw logit, UAV inside the reference block
@@ -128,8 +140,9 @@ class CoverageBearingUAV(PARCASGM_v5a):
         """Outputs of the enabled detector heads from the shared features (the detector part of
         forward(..., return_aux=True)); also used on frozen or cached features."""
         out = {}
-        if self.has_fifth_logit:
-            logits5 = self.fifth_logit(sims)
+        if self.has_fifth_logit or self.has_adaptive_fifth_logit:
+            logits5 = (self.fifth_logit(sims) if self.has_fifth_logit
+                       else self.adaptive_fifth_logit(uav_desc, ctx_desc, sims))
             probs5 = torch.softmax(logits5, dim=1)
             out.update(logits5=logits5, probs5=probs5, p_invalid=probs5[:, -1])
         if self.has_coverage_head:

@@ -10,6 +10,8 @@ Conventions (same as Test 1, eval_shift.py / analyze_shift.py / severe_error.py)
     max_cosine    max raw cosine similarity
     fifth_logit   validity log-odds logsumexp(s_1..s_4) - b = log((1 - p_invalid) / p_invalid);
                   same ranking as 1 - p_invalid, without float saturation ties
+    adaptive_fifth_logit  same definition with the observation-dependent s_5(x) in place of b
+                  (column adaptive_fifth_valid_logit)
     coverage_head containment logit; same ranking as sigmoid(logit) = P(contained)
   AUROC: positive class = valid (Cases 1-2 unless stated). aupr_invalid: positive class = invalid
   block (Cases 3-4), ranked by -score (as AUPR_invalid in analyze_shift.py); aupr_valid: positive =
@@ -28,7 +30,8 @@ SEVERE_M = 64.0
 RISK = 0.10
 BASELINE_SCORES = ('max_softmax', 'max_cosine')
 DETECTOR_SCORES = {'fifth_logit': ('fifth_logit',), 'coverage': ('coverage_head',),
-                   'combined': ('fifth_logit', 'coverage_head'), 'baseline': ()}
+                   'combined': ('fifth_logit', 'coverage_head'), 'baseline': (),
+                   'adaptive_fifth_logit': ('adaptive_fifth_logit',)}
 CASE_GROUPS = {'C12_vs_C34': ([1, 2], [3, 4]), 'C2_vs_C3': ([2], [3]), 'C1_vs_C4': ([1], [4])}
 
 
@@ -57,6 +60,8 @@ def validity_scores(P, mode=None):
     out = {'max_softmax': (e / e.sum(1, keepdims=True)).max(1), 'max_cosine': S.max(1)}
     if 'fifth_valid_logit' in P:
         out['fifth_logit'] = P.fifth_valid_logit.to_numpy(float)
+    if 'adaptive_fifth_valid_logit' in P:
+        out['adaptive_fifth_logit'] = P.adaptive_fifth_valid_logit.to_numpy(float)
     if 'containment_logit' in P:
         out['coverage_head'] = P.containment_logit.to_numpy(float)
     if mode is not None:
@@ -168,7 +173,7 @@ def evaluate(P, mode, r=RISK, severe_m=SEVERE_M):
         m = {f'auroc_{g}': auroc(s, case, *cases) for g, cases in CASE_GROUPS.items()}
         m.update(aupr_invalid=aupr(s, valid, 'invalid'), aupr_valid=aupr(s, valid, 'valid'),
                  **risk_coverage_stats(s, bad, r), distribution=score_distribution(s, case))
-        if name == 'fifth_logit':
+        if name in ('fifth_logit', 'adaptive_fifth_logit'):
             m['accuracy'] = float(((s > 0) == valid).mean())          # p_invalid < 0.5
         elif name == 'coverage_head':
             m['accuracy'] = float(((s > 0) == valid).mean())          # P(contained) > 0.5
