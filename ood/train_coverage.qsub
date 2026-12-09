@@ -1,0 +1,56 @@
+#!/bin/bash -l
+#$ -N coverage
+#$ -P ec500wc
+#$ -l h_rt=24:00:00
+#$ -pe omp 8
+#$ -l gpus=1
+#$ -l gpu_c=8.0
+#$ -j y
+#$ -m ea
+#$ -cwd
+#$ -o outputs/logs/coverage_$JOB_ID.log
+# Training / feature extraction / Test 1 evaluation for ood/models (see ood/TRAINING.md).
+# Submit from the better-uav-cvgl repo root; another SCC project: qsub -P <project> ...
+#   qsub -N e4 -v EXP=E4 ood/train_coverage.qsub                     # E1-E6 (table below)
+#   qsub -N feats -v EXP=features ood/train_coverage.qsub            # shared frozen features
+#   qsub -N e1c -v EXP=E1,CACHE=outputs/feature_cache ood/train_coverage.qsub   # E1/E2 on cached features
+#   qsub -N ev -v EXP=eval,CKPT=outputs/training/E4_<job>/best_model.pth ood/train_coverage.qsub
+# With the cache, submit E1/E2 ONLY as cached runs (-hold_jid on the features job), not also on images.
+# Extra trainer options: -v EXP=E4,ARGS="--epochs 5"   (no commas inside ARGS)
+# Prerequisite (once, CPU): python ood/shift_dataset.py --out outputs/shift_dataset
+nvidia-smi
+module load miniconda
+conda activate ./.venv-bearing
+export TORCH_HOME=$PWD/downloads/torch-cache
+set -eo pipefail
+
+M=outputs/shift_dataset
+for f in $M/train_seed0_epoch0.csv.gz $M/val_grid.csv.gz $M/val_continuous.csv.gz; do
+    [ -f "$f" ] || { echo "missing $f: run python ood/shift_dataset.py --out $M first"; exit 1; }
+done
+
+case "$EXP" in
+    E1) FLAGS="--mode fifth_logit --strategy frozen" ;;
+    E2) FLAGS="--mode coverage --strategy frozen" ;;
+    E3) FLAGS="--mode fifth_logit --strategy finetune" ;;
+    E4) FLAGS="--mode coverage --strategy finetune" ;;
+    E5) FLAGS="--mode baseline --strategy finetune" ;;
+    E6) FLAGS="--mode combined --strategy finetune" ;;
+    features)
+        python ood/feature_cache.py --manifest $M/train_seed0_epoch0.csv.gz $M/val_grid.csv.gz \
+            $M/val_continuous.csv.gz --out outputs/feature_cache --workers 8 $ARGS
+        exit 0 ;;
+    eval)
+        [ -f "$CKPT" ] || { echo "set CKPT=<run>/best_model.pth"; exit 1; }
+        OUT=outputs/test1_models/$(basename "$(dirname "$CKPT")")_$(basename "$CKPT" .pth)
+        python ood/eval_shift.py --extended "$CKPT" --workers 8 --out "$OUT" $ARGS
+        python ood/eval_shift.py --extended "$CKPT" --grid --workers 8 --out "$OUT" $ARGS
+        echo "done: $OUT"
+        exit 0 ;;
+    *) echo "set EXP to E1-E6, features or eval"; exit 1 ;;
+esac
+
+RUN=${EXP}${CACHE:+_cached}_${JOB_ID}
+CACHE_FLAG=${CACHE:+--feature-cache $CACHE}
+python ood/train_coverage.py $FLAGS $CACHE_FLAG --workers 8 --out outputs/training/$RUN $ARGS
+echo "done: outputs/training/$RUN"

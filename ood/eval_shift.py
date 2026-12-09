@@ -57,6 +57,9 @@ def parse_args():
     ap.add_argument('--dry-run', action='store_true', help='compute labels only, no model')
     ap.add_argument('--grid', action='store_true', help='grid-aligned shifts by whole tiles')
     ap.add_argument('--tiles', type=int, nargs='+', default=[0, 1, 2, 3], help='grid mode: shifts in tiles')
+    ap.add_argument('--extended', default='',
+                    help='checkpoint from ood/train_coverage.py (CoverageBearingUAV, architecture read from it; '
+                         'replaces --weights) -> adds detector columns')
     return ap.parse_args()
 
 
@@ -75,21 +78,39 @@ def run_model(P, args, n_d):
     shift_set = ShiftGroups(ShiftedBlockDataset(P, args.data, transform=tf), n_d)
 
     dev = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
-    model = MODEL_CLASS_DICT['PARCASGM_v5a'](**model_kwargs_par_ca_sgm_v5a).to(dev)
-    ckpt = torch.load(args.weights, map_location=dev)
-    model.load_state_dict(ckpt['model_state_dict'])
+    if args.extended:            # trained variant: its own architecture, strictly loaded
+        from models import CoverageBearingUAV
+        ckpt = torch.load(args.extended, map_location='cpu')
+        if 'arch' not in ckpt:
+            raise SystemExit(f'{args.extended} is not an ood/train_coverage.py checkpoint (no arch)')
+        model = CoverageBearingUAV(**ckpt['arch'])
+        model.load_state_dict(ckpt['model_state_dict'], strict=True)
+        model.to(dev)
+    else:
+        model = MODEL_CLASS_DICT['PARCASGM_v5a'](**model_kwargs_par_ca_sgm_v5a).to(dev)
+        ckpt = torch.load(args.weights, map_location=dev)
+        if 'arch' in ckpt:
+            raise SystemExit(f'{args.weights} is an ood/train_coverage.py checkpoint; pass it with --extended')
+        model.load_state_dict(ckpt['model_state_dict'])
     model.eval()
 
     sims = []                                                          # pre-softmax tile similarities
     model.sim_pos_prior.cos.register_forward_hook(lambda m, i, o: sims.append(o.detach().float().cpu()))
 
     loader = DataLoader(shift_set, batch_size=args.batch, num_workers=args.workers, pin_memory=True)
-    pos, dirs = [], []
+    pos, dirs, det = [], [], {}
     t0 = time.time()
     with torch.no_grad():
         for j, x in enumerate(loader):
             x = x.flatten(0, 1).to(dev, non_blocking=True)            # [B*n_d, 5, 3, H, W]
-            p, d = model(x)
+            if args.extended:
+                out = model(x, return_aux=True)
+                p, d = out['pos_pred'], out['dir_pred']
+                for k in ('logits5', 'containment_logit', 'overlap_ratio'):
+                    if k in out:
+                        det.setdefault(k, []).append(out[k].double().cpu())
+            else:
+                p, d = model(x)
             pos.append(p.float().cpu()); dirs.append(d.float().cpu())
             if j % 50 == 0:
                 print(f'  batch {j + 1}/{len(loader)}  {time.time() - t0:.0f}s', flush=True)
@@ -105,6 +126,14 @@ def run_model(P, args, n_d):
         P[f'sim{t + 1}'] = sim[:, t]
     e = np.exp(sim - sim.max(1, keepdims=True))
     P['max_prob'] = (e / e.sum(1, keepdims=True)).max(1)
+    if 'logits5' in det:          # fifth logit: validity log-odds log((1 - p_invalid) / p_invalid)
+        l5 = torch.cat(det['logits5'])
+        P['fifth_valid_logit'] = (torch.logsumexp(l5[:, :4], 1) - l5[:, 4]).numpy()
+        P['p_invalid'] = torch.softmax(l5, 1)[:, 4].numpy()
+    if 'containment_logit' in det:   # coverage head: containment logit, P(contained), overlap ratio
+        c = torch.cat(det['containment_logit'])
+        P['containment_logit'], P['p_contained'] = c.numpy(), torch.sigmoid(c).numpy()
+        P['overlap_pred'] = torch.cat(det['overlap_ratio']).numpy()
     print(f'model run: {len(P)} blocks in {time.time() - t0:.0f}s on {dev}')
     return P
 

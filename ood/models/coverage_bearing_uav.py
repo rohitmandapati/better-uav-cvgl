@@ -121,6 +121,13 @@ class CoverageBearingUAV(PARCASGM_v5a):
 
         out = dict(pos_pred=pos_pred, dir_pred=dir_pred, similarities=sims, tile_probs=tile_probs,
                    pos_prior=pos_prior, uav_descriptor=uav_desc, context_descriptor=ctx_desc)
+        out.update(self.detector_outputs(sims, uav_desc, ctx_desc))
+        return out
+
+    def detector_outputs(self, sims, uav_desc, ctx_desc):
+        """Outputs of the enabled detector heads from the shared features (the detector part of
+        forward(..., return_aux=True)); also used on frozen or cached features."""
+        out = {}
         if self.has_fifth_logit:
             logits5 = self.fifth_logit(sims)
             probs5 = torch.softmax(logits5, dim=1)
