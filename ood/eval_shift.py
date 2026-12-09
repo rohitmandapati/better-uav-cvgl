@@ -29,7 +29,7 @@ Run from better-uav-cvgl/:
   python ood/eval_shift.py --dry-run --limit 200   # labels only, no model
   python ood/eval_shift.py --split val --grid      # validation split (output tagged _val)
 """
-import argparse, json, os, sys, time
+import argparse, contextlib, json, os, sys, time
 import numpy as np, pandas as pd
 
 # Geometry, case labels and split live in shift_geometry.py (shared with the training dataset,
@@ -60,7 +60,38 @@ def parse_args():
     ap.add_argument('--extended', default='',
                     help='checkpoint from ood/train_coverage.py (CoverageBearingUAV, architecture read from it; '
                          'replaces --weights) -> adds detector columns')
+    ap.add_argument('--precision', choices=['run', 'fp32', 'fp16', 'bf16'], default='run',
+                    help="--extended only: inference precision; 'run' = the precision the training run validated "
+                         "with (amp_resolved in its config.json), so test scores match the validation-calibrated "
+                         "thresholds. The released model is always evaluated in fp32, as before.")
     return ap.parse_args()
+
+
+PRECISION = {'off': 'fp32', 'fp32': 'fp32', 'fp16': 'fp16', 'bf16': 'bf16'}
+
+
+def eval_precision(args, ckpt_config=None, cuda=True):
+    """Inference precision: fp32 for the released model (unchanged evaluator); for --extended the
+    requested one, by default the training run's validation precision."""
+    if not args.extended:
+        if args.precision not in ('run', 'fp32'):
+            raise SystemExit('--precision applies to --extended checkpoints; the released model is evaluated in fp32')
+        return 'fp32'
+    if args.precision != 'run':
+        prec = args.precision
+    else:
+        cfg = os.path.join(os.path.dirname(os.path.abspath(args.extended)), 'config.json')
+        if os.path.exists(cfg):
+            prec = PRECISION[json.load(open(cfg))['amp_resolved']]
+        elif (ckpt_config or {}).get('amp') in PRECISION:
+            prec = PRECISION[ckpt_config['amp']]
+        else:
+            raise SystemExit(f'cannot tell the validation precision of {args.extended} (no config.json next to it); '
+                             'pass --precision')
+    if prec != 'fp32' and not cuda:
+        raise SystemExit(f'{prec} inference needs CUDA (the run validated in {prec}); pass --precision fp32 to '
+                         'override, knowing the validation thresholds were calibrated in another precision')
+    return prec
 
 
 # ---------------------------------------------------------------- model run
@@ -86,13 +117,17 @@ def run_model(P, args, n_d):
         model = CoverageBearingUAV(**ckpt['arch'])
         model.load_state_dict(ckpt['model_state_dict'], strict=True)
         model.to(dev)
+        args.precision_resolved = eval_precision(args, ckpt.get('config'), cuda=dev.type == 'cuda')
     else:
         model = MODEL_CLASS_DICT['PARCASGM_v5a'](**model_kwargs_par_ca_sgm_v5a).to(dev)
         ckpt = torch.load(args.weights, map_location=dev)
         if 'arch' in ckpt:
             raise SystemExit(f'{args.weights} is an ood/train_coverage.py checkpoint; pass it with --extended')
         model.load_state_dict(ckpt['model_state_dict'])
+        args.precision_resolved = eval_precision(args)
     model.eval()
+    dtype = {'fp16': torch.float16, 'bf16': torch.bfloat16}.get(args.precision_resolved)
+    autocast = (lambda: torch.autocast(dev.type, dtype=dtype)) if dtype else contextlib.nullcontext
 
     sims = []                                                          # pre-softmax tile similarities
     model.sim_pos_prior.cos.register_forward_hook(lambda m, i, o: sims.append(o.detach().float().cpu()))
@@ -104,7 +139,8 @@ def run_model(P, args, n_d):
         for j, x in enumerate(loader):
             x = x.flatten(0, 1).to(dev, non_blocking=True)            # [B*n_d, 5, 3, H, W]
             if args.extended:
-                out = model(x, return_aux=True)
+                with autocast():
+                    out = model(x, return_aux=True)
                 p, d = out['pos_pred'], out['dir_pred']
                 for k in ('logits5', 'containment_logit', 'overlap_ratio'):
                     if k in out:

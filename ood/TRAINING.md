@@ -71,27 +71,52 @@ python ood/train_coverage.py --mode coverage    --strategy frozen --feature-cach
 python ood/train_coverage.py --mode coverage --strategy finetune --out outputs/training/E4 \
     --resume outputs/training/E4/last_model.pth
 
-# 4. Test 1 benchmarks for a trained checkpoint (test split; architecture read from the checkpoint)
-python ood/eval_shift.py --extended outputs/training/E4/best_model.pth --out outputs/test1_models/E4
-python ood/eval_shift.py --extended outputs/training/E4/best_model.pth --grid --out outputs/test1_models/E4
-#    the pose-constrained checkpoint of E3/E4/E6, into its own directory:
-python ood/eval_shift.py --extended outputs/training/E4/best_pose_constrained.pth --out outputs/test1_models/E4_pose_constrained
-python ood/eval_shift.py --extended outputs/training/E4/best_pose_constrained.pth --grid --out outputs/test1_models/E4_pose_constrained
+# 4. Test 1 benchmarks for a trained checkpoint (test split; architecture read from the checkpoint).
+#    Precision defaults to the run's validation precision (amp_resolved in <run>/config.json, fp16 on
+#    CUDA), so test scores match the validation-calibrated thresholds; --precision fp32|fp16|bf16
+#    overrides. The released model is still evaluated in fp32 exactly as before.
+python ood/eval_shift.py --extended outputs/training/E4/best_model.pth --out outputs/test1_models/E4_best_model
+python ood/eval_shift.py --extended outputs/training/E4/best_model.pth --grid --out outputs/test1_models/E4_best_model
+#    the pose-constrained checkpoint of E3/E4/E6 (if saved), into its own directory:
+python ood/eval_shift.py --extended outputs/training/E4/best_pose_constrained.pth --out outputs/test1_models/E4_best_pose_constrained
+python ood/eval_shift.py --extended outputs/training/E4/best_pose_constrained.pth --grid --out outputs/test1_models/E4_best_pose_constrained
 
 # 5. comparison with the baselines (once per benchmark; thresholds from validation only)
 python ood/analyze_coverage.py --name grid --calibration grid \
     --csv original=outputs/test1/shift_20261119_165201_grid.csv \
-          E1=outputs/test1_models/E1/shift_<ts>_grid.csv E2=... E3=... E4=... E5=... E6=... \
+          E1=outputs/test1_models/E1_best_model/shift_<ts>_grid.csv E2=... E3=... E4=... E5=... E6=... \
+          E4c=outputs/test1_models/E4_best_pose_constrained/shift_<ts>_grid.csv E3c=... E6c=... \
     --val-metrics E1=outputs/training/E1/validation_metrics.json E2=... E3=... E4=... E5=... E6=... \
+                  E4c=outputs/training/E4/validation_metrics.json E3c=... E6c=... \
     --a1-train outputs/a1/shift_20261206_113831_grid_val.csv outputs/a1/shift_20261206_114540_val.csv \
     --out outputs/coverage_analysis
 python ood/analyze_coverage.py --name continuous --calibration continuous \
-    --csv original=outputs/test1/shift_20261119_151202.csv E1=outputs/test1_models/E1/shift_<ts>.csv ... \
+    --csv original=outputs/test1/shift_20261119_151202.csv E1=outputs/test1_models/E1_best_model/shift_<ts>.csv ... \
     --val-metrics ... --a1-train ... --out outputs/coverage_analysis
+#    optional: --policy E4c=pose_constrained (checked against the evaluated checkpoint),
+#              --plot-models / --plot-scores to restrict the risk-coverage panels
 ```
 
-The Test 1 CSVs and A1 validation CSVs live on SCC (`outputs/test1/`, `outputs/a1/`). The original
-model's thresholds are calibrated on the A1 validation CSVs; `a1_similarity_mlp` is fitted on them too.
+How `analyze_coverage.py` gets its thresholds:
+- **Trained checkpoints:** the evaluated checkpoint is read from the args JSON that `eval_shift.py`
+  writes next to each CSV. `best_model.pth` uses the run's unconstrained thresholds and
+  `best_pose_constrained.pth` the pose-constrained ones. It never falls back to the other policy; if
+  the run has no pose-constrained checkpoint, the analysis stops with an error. It also refuses
+  validation metrics from a different run directory, and a test precision that differs from the run's
+  validation precision.
+- **Released model:** thresholds (max softmax, max cosine, A1 MLP) are calibrated on the A1
+  validation CSVs, restricted to `--calibration` (`grid` = CSVs with `shift_tiles`, `continuous` =
+  without, `pooled` = both). `a1_similarity_mlp` is fitted on all A1 validation pairs, as in A1.
+
+Outputs in `--out`:
+- `<name>_models.csv`: per model, the policy, precision, position and heading errors (unshifted,
+  Case 1, Case 2, Cases 1–2, all), severe rate, and overlap MAE overall and by case.
+- `<name>_detection.csv`: per model and score, AUROC for Cases 1–2 vs 3–4, 2 vs 3 and 1 vs 4,
+  AUPR_invalid, AURC, retrospective coverage at risk ≤ 10% (threshold picked on test), and the
+  validation-calibrated threshold with its validation and test coverage/risk.
+- `<name>_summary.txt` and `fig_risk_coverage_<name>.png/.pdf` (one panel per model, all scores).
+
+The Test 1 CSVs and A1 validation CSVs live on SCC (`outputs/test1/`, `outputs/a1/`).
 
 ## SCC
 

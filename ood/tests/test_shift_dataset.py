@@ -397,7 +397,7 @@ def test_eval_shift_interface_unchanged():
     assert args == dict(data='data/Bearing_UAV_90K', dset='c4m_254k_96bc_b15_s100_v3d', bearing='external/bearinguav',
                         weights='external/bearinguav/Bearing_UAV/cross_view/best_model.pth', d=geo.DEFAULT_D,
                         seed=0, split='test', limit=0, batch=4, workers=4, out='outputs/test1', dry_run=False,
-                        grid=False, tiles=[0, 1, 2, 3], extended='')
+                        grid=False, tiles=[0, 1, 2, 3], extended='', precision='run')
 
 
 # ---------------------------------------------------------------------------------- real data
