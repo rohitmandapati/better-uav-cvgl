@@ -1,0 +1,114 @@
+metadata: data/Bearing_UAV_90K/c4m_254k_96bc_b15_s100_v3d/metadata/metadata.csv   rows: 90000   config: {'seed': 0, 'pairs': 0, 'case_probs': (0.25, 0.25, 0.25, 0.25), 'unshifted_frac': 0.5, 'grid_frac': 0.5, 'shift_range_m': (0.0, 192.0), 'grid_tiles': (1, 2, 3), 'max_tries': 1000, 'max_redraws': 50}
+
+== train seed 0 epoch 0: outputs/shift_dataset/train_seed0_epoch0.csv.gz ==
+pairs 76500   original observations 76425   valid (Cases 1-2) 0.500   invalid 0.500
+cases:
+          n  frac
+case             
+1     19125  0.25
+2     19125  0.25
+3     19125  0.25
+4     19125  0.25
+pairs by case and kind:
+kind  continuous   grid  unshifted    All
+case                                     
+1           9563      0       9562  19125
+2           9563   9562          0  19125
+3           9563   9562          0  19125
+4           9563   9562          0  19125
+All        38252  28686       9562  76500
+footprint overlap ratio by case:
+       mean    min     5%    50%    95%    max  frac<1
+case                                                  
+1     0.992  0.907  0.961  1.000  1.000  1.000   0.443
+2     0.713  0.256  0.431  0.723  0.946  0.988   1.000
+3     0.176  0.001  0.005  0.149  0.437  0.500   1.000
+4     0.000  0.000  0.000  0.000  0.000  0.000   1.000
+actual block shift (m) by case and kind:
+                  count   mean   min     5%    50%    95%    max
+case kind                                                       
+1    continuous  9563.0   21.2   0.2    1.5   17.7   53.0   80.6
+     unshifted   9562.0    0.0   0.0    0.0    0.0    0.0    0.0
+2    continuous  9563.0   50.1   0.9   14.2   49.4   87.8  123.1
+     grid        9562.0   71.8  64.0   64.0   64.0   90.5   90.5
+3    continuous  9563.0   90.9  33.8   52.6   90.8  130.2  168.6
+     grid        9562.0   84.5  64.0   64.0   90.5  128.0  128.0
+4    continuous  9563.0  150.2  68.4  102.7  152.7  188.0  192.0
+     grid        9562.0  195.0  90.5  128.0  192.0  271.5  271.5
+
+requested vs realized (case/kind):
+              requested  realized  diff
+1/unshifted        9562      9562     0
+1/continuous       9563      9563     0
+2/grid             9562      9562     0
+2/continuous       9563      9563     0
+3/grid             9562      9562     0
+3/continuous       9563      9563     0
+4/grid             9562      9562     0
+4/continuous       9563      9563     0
+pairs with replaced observations: 75   max continuous tries: 771   build time: 7.2 s
+
+== validation (grid, Test 1 plan): outputs/shift_dataset/val_grid.csv.gz ==
+pairs 18000   original observations 4500   valid (Cases 1-2) 0.343   invalid 0.657
+cases:
+         n    frac
+case              
+1     4500  0.2500
+2     1671  0.0928
+3     3048  0.1693
+4     8781  0.4878
+pairs by case and kind:
+kind   grid  unshifted    All
+case                         
+1         0       4500   4500
+2      1671          0   1671
+3      3048          0   3048
+4      8781          0   8781
+All   13500       4500  18000
+footprint overlap ratio by case:
+       mean    min     5%    50%    95%    max  frac<1
+case                                                  
+1     0.992  0.910  0.963  1.000  1.000  1.000   0.446
+2     0.686  0.264  0.392  0.690  0.938  0.986   1.000
+3     0.173  0.001  0.006  0.143  0.432  0.499   1.000
+4     0.000  0.000  0.000  0.000  0.000  0.000   1.000
+actual block shift (m) by case and kind:
+                 count   mean   min     5%    50%    95%    max
+case kind                                                      
+1    unshifted  4500.0    0.0   0.0    0.0    0.0    0.0    0.0
+2    grid       1671.0   72.9  64.0   64.0   64.0   90.5   90.5
+3    grid       3048.0   84.1  64.0   64.0   90.5  128.0  128.0
+4    grid       8781.0  194.3  90.5  128.0  192.0  271.5  271.5
+
+== validation (continuous, Test 1 plan): outputs/shift_dataset/val_continuous.csv.gz ==
+pairs 49500   original observations 4500   valid (Cases 1-2) 0.439   invalid 0.561
+cases:
+          n    frac
+case               
+1     10899  0.2202
+2     10830  0.2188
+3     11893  0.2403
+4     15878  0.3208
+pairs by case and kind:
+kind  continuous  unshifted    All
+case                              
+1           6399       4500  10899
+2          10830          0  10830
+3          11893          0  11893
+4          15878          0  15878
+All        45000       4500  49500
+footprint overlap ratio by case:
+       mean    min     5%    50%    95%    max  frac<1
+case                                                  
+1     0.993  0.910  0.964  1.000  1.000  1.000   0.421
+2     0.727  0.254  0.446  0.744  0.946  0.988   1.000
+3     0.180  0.001  0.004  0.152  0.445  0.500   1.000
+4     0.000  0.000  0.000  0.000  0.000  0.000   1.000
+actual block shift (m) by case and kind:
+                   count   mean   min    5%    50%    95%    max
+case kind                                                       
+1    continuous   6399.0   27.6  15.9  15.9   31.9   48.1   80.1
+     unshifted    4500.0    0.0   0.0   0.0    0.0    0.0    0.0
+2    continuous  10830.0   50.5  15.9  16.0   48.0   80.1  127.9
+3    continuous  11893.0   90.0  47.8  48.1   95.9  128.0  160.1
+4    continuous  15878.0  150.0  79.8  96.0  159.9  192.1  192.2

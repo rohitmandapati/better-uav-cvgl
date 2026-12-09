@@ -1,0 +1,57 @@
+== manifest outputs/shift_dataset/train_seed0_epoch0.csv.gz ==
+pairs 76500   original observations 76425   valid (Cases 1-2) 0.500   invalid 0.500
+cases:
+          n  frac
+case             
+1     19125  0.25
+2     19125  0.25
+3     19125  0.25
+4     19125  0.25
+pairs by case and kind:
+kind  continuous   grid  unshifted    All
+case                                     
+1           9563      0       9562  19125
+2           9563   9562          0  19125
+3           9563   9562          0  19125
+4           9563   9562          0  19125
+All        38252  28686       9562  76500
+footprint overlap ratio by case:
+       mean    min     5%    50%    95%    max  frac<1
+case                                                  
+1     0.992  0.907  0.961  1.000  1.000  1.000   0.443
+2     0.713  0.256  0.431  0.723  0.946  0.988   1.000
+3     0.176  0.001  0.005  0.149  0.437  0.500   1.000
+4     0.000  0.000  0.000  0.000  0.000  0.000   1.000
+actual block shift (m) by case and kind:
+                  count   mean   min     5%    50%    95%    max
+case kind                                                       
+1    continuous  9563.0   21.2   0.2    1.5   17.7   53.0   80.6
+     unshifted   9562.0    0.0   0.0    0.0    0.0    0.0    0.0
+2    continuous  9563.0   50.1   0.9   14.2   49.4   87.8  123.1
+     grid        9562.0   71.8  64.0   64.0   64.0   90.5   90.5
+3    continuous  9563.0   90.9  33.8   52.6   90.8  130.2  168.6
+     grid        9562.0   84.5  64.0   64.0   90.5  128.0  128.0
+4    continuous  9563.0  150.2  68.4  102.7  152.7  188.0  192.0
+     grid        9562.0  195.0  90.5  128.0  192.0  271.5  271.5
+
+== example batch ==
+  patches   (16, 5, 3, 256, 256)   torch.float32
+  position  (16, 2)                torch.float32
+  heading   (16, 2)                torch.float32
+  inside    (16,)                  torch.float32
+  overlap   (16,)                  torch.float32
+  case      (16,)                  torch.int64
+  row       (16,)                  torch.int64
+  index     (16,)                  torch.int64
+  case counts in this batch: [5, 4, 1, 6]
+
+== loading ==
+dataset construction (4 city images decoded): 1.5 s, main-process PSS 551 -> 958 MB
+single-process __getitem__: 284.2 ms/pair with 24 torch threads, 4.4 ms/pair with 1 torch threads
+DataLoader: batch 16, 8 workers, pin_memory=True, first batch 0.7 s, then 2400 pairs in 4.1 s = 588 pairs/s
+memory while loading: main PSS 903 MB (RSS 1550 MB), 8 workers PSS total 1304 MB
+
+== city-image crops vs original tile files (unshifted pairs) ==
+40 blocks x 4 tiles: mean |crop - tile file| = 0.45 (max per tile 0.67) on 0-255; UAV images, max |cv2 - PIL| = 0
+
+figure: outputs/shift_dataset/smoke/fig_examples_by_case.png (.pdf); manifest rows [0, 32, 560, 656, 4517, 7752, 3, 5]

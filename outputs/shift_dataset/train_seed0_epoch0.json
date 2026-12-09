@@ -1,0 +1,91 @@
+{
+  "split": "train",
+  "epoch": 0,
+  "config": {
+    "seed": 0,
+    "pairs": 0,
+    "case_probs": [
+      0.25,
+      0.25,
+      0.25,
+      0.25
+    ],
+    "unshifted_frac": 0.5,
+    "grid_frac": 0.5,
+    "shift_range_m": [
+      0.0,
+      192.0
+    ],
+    "grid_tiles": [
+      1,
+      2,
+      3
+    ],
+    "max_tries": 1000,
+    "max_redraws": 50
+  },
+  "n_pairs": 76500,
+  "n_split_rows": 76500,
+  "n_observations": 76425,
+  "requested": {
+    "1/unshifted": 9562,
+    "1/continuous": 9563,
+    "2/grid": 9562,
+    "2/continuous": 9563,
+    "3/grid": 9562,
+    "3/continuous": 9563,
+    "4/grid": 9562,
+    "4/continuous": 9563
+  },
+  "realized": {
+    "1/continuous": 9563,
+    "1/unshifted": 9562,
+    "2/continuous": 9563,
+    "2/grid": 9562,
+    "3/continuous": 9563,
+    "3/grid": 9562,
+    "4/continuous": 9563,
+    "4/grid": 9562
+  },
+  "pairs_with_redraws": 75,
+  "max_tries_used": 771,
+  "seconds": 7.2,
+  "n_rows": 76500,
+  "columns": [
+    "sample",
+    "row",
+    "city",
+    "block_x",
+    "block_y",
+    "theta",
+    "d_m",
+    "shift_tiles",
+    "shift_x_m",
+    "shift_y_m",
+    "phi_deg",
+    "x_orig",
+    "y_orig",
+    "x_new",
+    "y_new",
+    "case",
+    "inside",
+    "overlap",
+    "dist_out_m",
+    "origin_x",
+    "origin_y",
+    "target_path",
+    "cos_t",
+    "sin_t",
+    "split",
+    "kind",
+    "grid_dir",
+    "tries",
+    "redraws",
+    "assigned_row",
+    "epoch"
+  ],
+  "git": "9ea9cdc9dfe5aa928ce9b94e9012a6ec20b239a6-dirty",
+  "created": "2026-12-09 11:14:13",
+  "metadata_csv": "data/Bearing_UAV_90K/c4m_254k_96bc_b15_s100_v3d/metadata/metadata.csv",
+  "metadata_sha256": "f5e3f1ac3943793da33e7dffee4ff81b3eab05c1a32a5c057c3b79767052c3fa"
+}
