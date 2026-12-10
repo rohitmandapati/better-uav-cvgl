@@ -171,3 +171,58 @@ def test_all_invalid_batch_composed_losses_finite():
     L['total'].backward()
     assert torch.isfinite(L['total']) and L['position'].item() == 0
     assert all(torch.isfinite(v.grad).all() for v in out.values())
+
+
+# ---------------------------------------------------------------------------------- pose-supervision policy (E9/E10)
+MODE = 'adaptive_fifth_logit'
+
+
+def policy_batch(cases=(1, 2, 3, 1, 2, 4)):
+    case = torch.tensor(cases)
+    n = len(cases)
+    return {'position': rand(n, 2, scale=2), 'heading': rand(n, 2), 'inside': (case <= 2).float(),
+            'overlap': torch.rand(n, generator=G), 'case': case}
+
+
+def live_out(n):
+    return {k: v.requires_grad_() for k, v in model_out(n, MODE).items()}
+
+
+def test_default_pose_policy_is_unchanged():
+    b, out = policy_batch(), model_out(6, MODE)
+    old, new = compute_losses(out, b, MODE), compute_losses(out, b, MODE, pose_supervision='inside')
+    assert old.keys() == new.keys() and all(torch.equal(old[k], new[k]) for k in old)
+    pos, head, n = masked_pose_losses(out['pos_pred'], out['dir_pred'], b['position'], b['heading'], b['inside'])
+    assert torch.equal(old['position'], pos) and torch.equal(old['heading'], head) and old['n_valid'] == n == 4
+
+
+def test_case1_policy_gives_case2_zero_pose_loss_and_gradient():
+    b, out = policy_batch(), live_out(6)
+    L = compute_losses(out, b, MODE, pose_supervision='case1')
+    c1 = b['case'] == 1
+    assert L['n_valid'] == 2                                                  # counts pose-supervised rows
+    assert torch.allclose(L['position'], nn.SmoothL1Loss()(out['pos_pred'][c1], b['position'][c1]))
+    assert torch.allclose(L['heading'], nn.SmoothL1Loss()(out['dir_pred'][c1], b['heading'][c1]))
+    (0.8 * L['position'] + 0.2 * L['heading']).backward()
+    for k in ('pos_pred', 'dir_pred'):
+        assert torch.equal(out[k].grad[~c1], torch.zeros_like(out[k].grad[~c1]))   # incl. Case 2 rows
+        assert (out[k].grad[c1].abs().sum(1) > 0).all()
+
+
+def test_case2_remains_a_valid_rejection_target():
+    b, out = policy_batch(), model_out(6, MODE)
+    default, case1 = (compute_losses(out, b, MODE, pose_supervision=p) for p in ('inside', 'case1'))
+    assert torch.equal(default['none'], case1['none'])
+    assert torch.equal(case1['none'], fifth_logit_loss(out['logits5'], b['inside']))
+    assert (b['inside'][b['case'] == 2] == 1).all()
+
+
+def test_case1_policy_without_case1_rows_is_finite():
+    b, out = policy_batch((2, 3, 4, 2)), live_out(4)
+    L = compute_losses(out, b, MODE, pose_supervision='case1')
+    L['total'].backward()
+    assert L['n_valid'] == 0 and L['position'].item() == 0 and L['heading'].item() == 0
+    assert all(torch.isfinite(L[k]) for k in ('position', 'heading', 'none', 'total'))
+    assert torch.equal(out['pos_pred'].grad, torch.zeros_like(out['pos_pred'])) and out['logits5'].grad.abs().sum() > 0
+    with pytest.raises(ValueError):
+        compute_losses(out, b, MODE, pose_supervision='case12')

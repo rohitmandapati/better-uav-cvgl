@@ -11,7 +11,7 @@
 #$ -o outputs/logs/coverage_$JOB_ID.log
 # Training / feature extraction / Test 1 evaluation for ood/models (see ood/TRAINING.md).
 # Submit from the better-uav-cvgl repo root; another SCC project: qsub -P <project> ...
-#   qsub -N e4 -v EXP=E4 ood/train_coverage.qsub                     # E1-E8 (table below)
+#   qsub -N e4 -v EXP=E4 ood/train_coverage.qsub                     # E1-E10 (table below)
 #   qsub -N feats -v EXP=features ood/train_coverage.qsub            # shared frozen features
 #   qsub -N e1c -v EXP=E1,CACHE=outputs/feature_cache ood/train_coverage.qsub   # E1/E2/E7 on cached features
 #   qsub -N ev -v EXP=eval,CKPT=outputs/training/E4_<job>/best_model.pth ood/train_coverage.qsub
@@ -38,6 +38,8 @@ case "$EXP" in
     E6) FLAGS="--mode combined --strategy finetune" ;;
     E7) FLAGS="--mode adaptive_fifth_logit --strategy frozen" ;;
     E8) FLAGS="--mode adaptive_fifth_logit --strategy finetune" ;;
+    E9) FLAGS="--mode adaptive_fifth_logit --strategy finetune --pose-supervision case1 --detector-shared-grad all" ;;
+    E10) FLAGS="--mode adaptive_fifth_logit --strategy finetune --pose-supervision case1 --detector-shared-grad case1" ;;
     features)
         python ood/feature_cache.py --manifest $M/train_seed0_epoch0.csv.gz $M/val_grid.csv.gz \
             $M/val_continuous.csv.gz --out outputs/feature_cache --workers 8 $ARGS
@@ -49,7 +51,7 @@ case "$EXP" in
         python ood/eval_shift.py --extended "$CKPT" --grid --workers 8 --out "$OUT" $ARGS
         echo "done: $OUT"
         exit 0 ;;
-    *) echo "set EXP to E1-E8, features or eval"; exit 1 ;;
+    *) echo "set EXP to E1-E10, features or eval"; exit 1 ;;
 esac
 
 RUN=${EXP}${CACHE:+_cached}_${JOB_ID}

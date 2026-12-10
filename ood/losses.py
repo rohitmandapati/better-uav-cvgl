@@ -64,19 +64,35 @@ def coverage_losses(containment_logit, overlap_ratio, inside, overlap):
             F.l1_loss(overlap_ratio.float(), overlap.float()))
 
 
-def compute_losses(out, batch, mode, weights=LossWeights(), pose_in_objective=True):
+POSE_SUPERVISION = ('inside', 'case1')
+
+
+def pose_mask(batch, policy='inside'):
+    """Rows that receive pose supervision: 'inside' = Cases 1-2 (default, E1-E8), 'case1' = Case 1
+    only (E9/E10). Detector labels are never changed by this policy."""
+    if policy == 'inside':
+        return batch['inside']
+    if policy == 'case1':
+        return (batch['case'] == 1).float()
+    raise ValueError(f'pose supervision must be one of {POSE_SUPERVISION}, got {policy!r}')
+
+
+def compute_losses(out, batch, mode, weights=LossWeights(), pose_in_objective=True, pose_supervision='inside'):
     """All loss terms for one batch.
 
     out: model outputs (forward(..., return_aux=True) or detector outputs on cached features);
-    batch: dataset batch with position, heading, inside, overlap; mode: architecture mode.
-    pose_in_objective=False leaves the pose terms out of 'total' (frozen-head training, where
-    no trainable parameter affects them); they are still returned for logging.
+    batch: dataset batch with position, heading, inside, overlap (and case for 'case1');
+    mode: architecture mode. pose_in_objective=False leaves the pose terms out of 'total'
+    (frozen-head training, where no trainable parameter affects them); they are still returned for
+    logging. pose_supervision selects the pose-supervised rows (pose_mask); the detector terms always
+    use the geometric labels (inside = Cases 1-2 valid, Cases 3-4 invalid).
     Returns a dict of float32 scalars: position, heading, [none], [containment, overlap],
-    total, and n_valid (number of Case 1-2 pairs).
+    total, and n_valid = number of pose-supervised rows (Case 1-2 pairs under the default policy,
+    Case 1 pairs under 'case1').
     """
     inside = batch['inside']
     pos, head, n_valid = masked_pose_losses(out['pos_pred'], out['dir_pred'], batch['position'],
-                                            batch['heading'], inside)
+                                            batch['heading'], pose_mask(batch, pose_supervision))
     terms = {'position': pos, 'heading': head}
     total = weights.position * pos + weights.heading * head if pose_in_objective else pos.new_zeros(())
     if mode in ('fifth_logit', 'combined', 'adaptive_fifth_logit'):

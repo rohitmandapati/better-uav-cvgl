@@ -11,7 +11,12 @@ Strategies (--strategy)
             detector heads train. Two AdamW groups: shared (--shared-lr) and detector
             (--detector-lr). With --mode baseline this is the regression-only control.
 
-Objective (ood/losses.py): 0.8 L_position + 0.2 L_heading on Cases 1-2 only, plus the detector
+Training policies (adaptive_fifth_logit + finetune only; the defaults reproduce E1-E8):
+  --pose-supervision case1       pose losses on Case 1 rows only (E9, E10); detector labels unchanged
+  --detector-shared-grad case1   only Case 1 rows send rejection gradients into the inherited network;
+                                 Cases 2-4 update the adaptive head only (E10, routed_outputs)
+
+Objective (ood/losses.py): 0.8 L_position + 0.2 L_heading on Cases 1-2 only (default), plus the detector
 terms of the mode. Under 'frozen' the pose terms are logged but left out of the optimized total.
 
 Validation each epoch (and once before training, 'epoch 0' = the initialized model) on each
@@ -39,12 +44,14 @@ from torch.utils.data import DataLoader
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from coverage_metrics import calibrate_all, evaluate, heading_error_deg, position_error_m, selection_value
-from losses import LossWeights, compute_losses
+from losses import POSE_SUPERVISION, LossWeights, compute_losses
 from models import DETECTOR_MODULES, MODES, CoverageBearingUAV
 from shift_dataset import (DATA, DSET, CityImages, ShiftedBlockDataset, _sidecar, check_split, git_rev,
                            load_manifest, load_metadata)
 
 STRATEGIES = ('frozen', 'finetune')
+# training-policy keys added after E1-E8; checkpoints without them used these values
+RESUME_DEFAULTS = {'pose_supervision': 'inside', 'detector_shared_grad': 'all'}
 RELEASED = 'external/bearinguav/Bearing_UAV/cross_view/best_model.pth'
 MANIFESTS = 'outputs/shift_dataset'
 # config keys that must match when resuming
@@ -52,7 +59,7 @@ RESUME_KEYS = ('mode', 'strategy', 'checkpoint', 'train_manifest', 'val_manifest
                'shared_lr', 'detector_lr', 'weight_decay', 'position_weight', 'heading_weight',
                'lambda_none', 'lambda_containment', 'lambda_overlap', 'amp', 'grad_clip',
                'unfreeze_backbone', 'none_logit_init', 'scheduler', 'train_limit', 'val_limit',
-               'pose_max_position_ratio', 'pose_max_heading_ratio',
+               'pose_max_position_ratio', 'pose_max_heading_ratio', 'pose_supervision', 'detector_shared_grad',
                'feature_cache', 'data', 'dset')
 
 
@@ -97,7 +104,18 @@ def parse_args(argv=None):
       help='best_pose_constrained.pth (finetune, detector modes): unshifted validation position error '
            '<= ratio x epoch-0 value')
     a('--pose-max-heading-ratio', type=float, default=1.10, help='same, for the heading error')
+    a('--pose-supervision', choices=POSE_SUPERVISION, default='inside',
+      help="pose-supervised rows: 'inside' = Cases 1-2 (E1-E8), 'case1' = Case 1 only (E9, E10)")
+    a('--detector-shared-grad', choices=['all', 'case1'], default='all',
+      help="rows whose rejection loss reaches the inherited network: 'all' (E1-E9) or 'case1' (E10; "
+           "Cases 2-4 update only the adaptive head)")
     args = ap.parse_args(argv)
+    if (args.pose_supervision, args.detector_shared_grad) != ('inside', 'all'):
+        if args.mode != 'adaptive_fifth_logit' or args.strategy != 'finetune':
+            ap.error('--pose-supervision case1 / --detector-shared-grad case1 (E9/E10) require '
+                     '--mode adaptive_fifth_logit --strategy finetune')
+        if args.detector_shared_grad == 'case1' and args.pose_supervision != 'case1':
+            ap.error('--detector-shared-grad case1 requires --pose-supervision case1 (E10)')
     if args.strategy == 'frozen' and args.mode == 'baseline':
         ap.error('baseline has no detector parameters to train under --strategy frozen')
     if args.feature_cache and args.strategy != 'frozen':
@@ -246,6 +264,51 @@ def model_outputs(model, batch, strategy, cached, amp_ctx=contextlib.nullcontext
     return out
 
 
+def resume_config_diff(saved, args):
+    """{key: (checkpoint value, requested value)} for resume-relevant settings that differ; keys absent
+    from older checkpoints take RESUME_DEFAULTS (the behaviour those runs had)."""
+    return {k: (saved.get(k, RESUME_DEFAULTS.get(k)), getattr(args, k)) for k in RESUME_KEYS
+            if json.dumps(saved.get(k, RESUME_DEFAULTS.get(k))) != json.dumps(getattr(args, k))}
+
+
+def routed_outputs(model, batch, amp_ctx=contextlib.nullcontext):
+    """E10 training forward (--detector-shared-grad case1); inference is unchanged.
+
+    Case 1 rows: ordinary trainable forward (pose and rejection losses reach the inherited trainable
+    parameters). Cases 2-4 rows: inherited network under no_grad with every module in eval mode (no
+    BatchNorm statistic update), then the adaptive head on the detached similarities, UAV descriptors
+    and context descriptors, so their rejection loss updates the head only. The subsets are merged back
+    into the original row order (compute_losses normalizes over the whole batch). Separate autocast
+    regions for the no_grad pass and the trainable passes (see model_outputs). Module training states
+    are restored after the no_grad pass."""
+    case1 = batch['case'] == 1
+    idx = {True: case1.nonzero(as_tuple=True)[0], False: (~case1).nonzero(as_tuple=True)[0]}
+    parts = {}
+    if len(idx[True]):
+        with amp_ctx():
+            parts[True] = model(batch['patches'][idx[True]], return_aux=True)
+    if len(idx[False]):
+        states = [(m, m.training) for m in model.modules()]
+        model.eval()
+        try:
+            with torch.no_grad(), amp_ctx():
+                out = model(batch['patches'][idx[False]], return_aux=True)
+        finally:
+            for m, training in states:
+                m.training = training
+        feats = [out[k].detach() for k in ('similarities', 'uav_descriptor', 'context_descriptor')]
+        with amp_ctx():
+            out.update(model.detector_outputs(*feats))
+        parts[False] = out
+    if len(parts) == 1:
+        return next(iter(parts.values()))
+    order = torch.cat([idx[True], idx[False]])
+    inverse = torch.empty_like(order)
+    inverse[order] = torch.arange(len(order), device=order.device)
+    return {k: torch.cat([v, parts[False][k].to(v.dtype)])[inverse] for k, v in parts[True].items()
+            if k in parts[False]}
+
+
 def to_device(batch, device):
     return {k: v.to(device, non_blocking=True) if torch.is_tensor(v) else v for k, v in batch.items()}
 
@@ -256,8 +319,14 @@ def train_step(model, optimizer, scaler, batch, args, amp_ctx, weights, cached=F
     gradients, optimizer (AdamW decay / moments) or scaler update. Returns (None, False) then."""
     if args.mode == 'baseline' and not bool((batch['inside'] > 0.5).any()):
         return None, False
-    out = model_outputs(model, batch, args.strategy, cached, amp_ctx)
-    terms = compute_losses(out, batch, args.mode, weights, pose_in_objective=args.strategy == 'finetune')
+    if getattr(args, 'detector_shared_grad', 'all') == 'case1':
+        out = routed_outputs(model, batch, amp_ctx)          # E10
+    else:
+        out = model_outputs(model, batch, args.strategy, cached, amp_ctx)
+    terms = compute_losses(out, batch, args.mode, weights, pose_in_objective=args.strategy == 'finetune',
+                           pose_supervision=getattr(args, 'pose_supervision', 'inside'))
+    # set_to_none: parameters outside this batch's graph (the inherited network in an E10 batch
+    # without Case 1) keep grad None, so AdamW applies neither weight decay nor moment updates to them
     optimizer.zero_grad(set_to_none=True)
     scaler.scale(terms['total']).backward()
     if args.grad_clip:
@@ -308,7 +377,8 @@ def predict(model, loader, manifest, args, device, amp_ctx, cached=False):
     batch_all = {'position': torch.tensor(P[['x_new', 'y_new']].to_numpy()),
                  'heading': torch.tensor(P[['cos_t', 'sin_t']].to_numpy()),
                  'inside': torch.tensor(P.inside.to_numpy(bool), dtype=torch.float32),
-                 'overlap': torch.tensor(P.overlap.to_numpy(), dtype=torch.float32)}
+                 'overlap': torch.tensor(P.overlap.to_numpy(), dtype=torch.float32),
+                 'case': torch.tensor(P.case.to_numpy())}
     return P, T, batch_all
 
 
@@ -317,7 +387,8 @@ def validate(model, val_sets, args, device, amp_ctx, weights):
     res = {}
     for name, (manifest, loader, cached) in val_sets.items():
         P, T, b = predict(model, loader, manifest, args, device, amp_ctx, cached)
-        terms = compute_losses(T, b, args.mode, weights, pose_in_objective=args.strategy == 'finetune')
+        terms = compute_losses(T, b, args.mode, weights, pose_in_objective=args.strategy == 'finetune',
+                               pose_supervision=args.pose_supervision)
         res[name] = (P, evaluate(P, args.mode), {k: float(v) for k, v in terms.items()})
     return res
 
@@ -423,8 +494,7 @@ def main(argv=None):
     ckpt = None
     if args.resume:
         ckpt = torch.load(args.resume, map_location='cpu', weights_only=True)
-        diff = {k: (ckpt['config'].get(k), getattr(args, k)) for k in RESUME_KEYS
-                if json.dumps(ckpt['config'].get(k)) != json.dumps(getattr(args, k))}
+        diff = resume_config_diff(ckpt['config'], args)
         if diff:
             raise ValueError(f'--resume: configuration differs from the checkpoint: {diff}')
     os.makedirs(args.out, exist_ok=True)
@@ -486,7 +556,8 @@ def main(argv=None):
     n_train = sum(p.numel() for p in shared + detector)
     groups = [dict(name=g['name'], lr=g['lr'], weight_decay=g['weight_decay'], tensors=len(g['params']),
                    parameters=sum(p.numel() for p in g['params'])) for g in optimizer.param_groups]
-    print(f'mode {args.mode}  strategy {args.strategy}  device {device}  amp {amp}  cached features {cached}')
+    print(f'mode {args.mode}  strategy {args.strategy}  device {device}  amp {amp}  cached features {cached}  '
+          f'pose supervision {args.pose_supervision}  detector shared gradients {args.detector_shared_grad}')
     print(f'parameters: total {n_total:,}  trainable {n_train:,}  checkpoint keys initialized fresh: {missing}')
     for g in groups:
         print(f'  optimizer group {g["name"]}: {g["tensors"]} tensors, {g["parameters"]:,} parameters, '

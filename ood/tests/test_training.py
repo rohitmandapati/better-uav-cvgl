@@ -489,3 +489,184 @@ def test_adaptive_cli_strict_reload_and_extended_eval(released, synth_run_inputs
     assert 'fifth_valid_logit' not in E
     want = V[V['sample'] == 0].sort_values('index').adaptive_fifth_valid_logit.to_numpy()
     assert np.allclose(E.adaptive_fifth_valid_logit.to_numpy(), want, atol=1e-4)
+
+
+# ---------------------------------------------------------------------------------- E9 / E10 training policies
+from losses import compute_losses, fifth_logit_loss, masked_pose_losses  # noqa: E402
+
+AF = 'adaptive_fifth_logit'
+E9 = ('--pose-supervision', 'case1', '--detector-shared-grad', 'all')
+E10 = ('--pose-supervision', 'case1', '--detector-shared-grad', 'case1')
+
+
+def case_batch(cases, seed=0):
+    b = make_batch(seed, inside=tuple(float(c <= 2) for c in cases))
+    b['case'] = torch.tensor(cases)
+    return b
+
+
+def ft_setup(released, *extra):
+    model, args = make_model(AF, released), args_for(AF, 'finetune', *extra)
+    shared, det = tc.configure_trainable(model, 'finetune')
+    opt = tc.build_optimizer(shared, det, args)
+    tc.set_train_mode(model, 'finetune', training=True)
+    return model, args, opt
+
+
+def inherited_params(model):
+    return [(n, p) for n, p in model.named_parameters() if n.split('.', 1)[0] not in DETECTOR_MODULES]
+
+
+def head_state(model):
+    return {k: v.clone() for k, v in model.state_dict().items() if k.startswith(AF + '.')}
+
+
+def test_default_policies_reproduce_e8_step(released):
+    batch = case_batch((1, 2, 3, 4))
+    m_new, args, opt_new = ft_setup(released)                                       # defaults: inside / all
+    assert (args.pose_supervision, args.detector_shared_grad) == ('inside', 'all')
+    terms_new, _ = tc.train_step(m_new, opt_new, scaler(), batch, args, NULL, LossWeights())
+    m_old, _, opt_old = ft_setup(released)                                           # E8 step, pre-policy code
+    out = tc.model_outputs(m_old, batch, 'finetune', False)
+    terms_old = compute_losses(out, batch, AF, LossWeights(), pose_in_objective=True)
+    opt_old.zero_grad(set_to_none=True)
+    terms_old['total'].backward()
+    opt_old.step()
+    assert all(torch.equal(terms_new[k], terms_old[k]) for k in terms_old)
+    new, old = m_new.state_dict(), m_old.state_dict()
+    assert all(torch.equal(new[k], old[k]) for k in new)
+
+
+def test_e9_detector_gradients_reach_inherited_network_from_cases_2_to_4(released):
+    model, args, _ = ft_setup(released, *E9)
+    batch = case_batch((2, 3, 4, 3))
+    out = tc.model_outputs(model, batch, 'finetune', False)
+    L = compute_losses(out, batch, AF, LossWeights(), pose_supervision='case1')
+    assert L['n_valid'] == 0 and L['position'].item() == 0
+    L['total'].backward()
+    for prefix in ('csmg.', 'neighbors_cross_attn.', 'coord_encoder.', AF + '.'):
+        assert sum(p.grad.abs().sum().item() for n, p in model.named_parameters()
+                   if n.startswith(prefix) and p.grad is not None) > 0, prefix
+
+
+@pytest.mark.parametrize('case', [1, 2, 3, 4])
+def test_e10_updates_the_adaptive_head_on_every_case(released, case):
+    model, args, opt = ft_setup(released, *E10)
+    before = head_state(model)
+    terms, stepped = tc.train_step(model, opt, scaler(), case_batch((case,) * 4), args, NULL, LossWeights())
+    after = model.state_dict()
+    assert stepped and torch.isfinite(terms['total']) and all(not torch.equal(before[k], after[k]) for k in before)
+
+
+def test_e10_batch_without_case1_leaves_inherited_state_bit_identical(released):
+    model, args, opt = ft_setup(released, *E10)
+    tc.train_step(model, opt, scaler(), case_batch((1, 2, 3, 1)), args, NULL, LossWeights())      # fills AdamW state
+    inh = inherited_params(model)
+    assert all(opt.state[p] for n, p in inh if p.requires_grad and n.startswith('csmg.'))
+    snap = {k: v.clone() for k, v in model.state_dict().items() if not k.startswith(AF + '.')}
+    opt_snap = {id(p): {k: v.clone() for k, v in opt.state[p].items()} for _, p in inh if opt.state[p]}
+    head0 = head_state(model)
+    terms, stepped = tc.train_step(model, opt, scaler(), case_batch((2, 3, 4, 2), seed=1), args, NULL, LossWeights())
+    assert stepped and terms['n_valid'] == 0 and torch.isfinite(terms['total'])
+    after = model.state_dict()
+    assert all(torch.equal(v, after[k]) for k, v in snap.items())        # params, BN running stats, batch counts
+    assert all(p.grad is None for _, p in inh)                            # no zero tensors -> no AdamW decay / moments
+    for _, p in inh:
+        if id(p) in opt_snap:
+            assert all(torch.equal(v, opt.state[p][k]) for k, v in opt_snap[id(p)].items())
+    assert all(not torch.equal(head0[k], after[k]) for k in head0)
+    assert all(m.training for m in model.modules())                       # training states restored
+
+
+def shared_grads(model):
+    return {n: p.grad.clone() for n, p in inherited_params(model) if p.grad is not None}
+
+
+def reference_grads(released, batch, live=()):
+    """Shared-network gradients when Cases 2-4 send rejection gradients only through the paths in `live`
+    ('uav', 'ctx', 'denominator'); live=() is the intended E10 routing (Case 1 rows only)."""
+    model, _, _ = ft_setup(released, *E10)
+    c1 = batch['case'] == 1
+    o1 = model(batch['patches'][c1], return_aux=True)                     # Case 1: trainable forward
+    model.eval()                                                         # Cases 2-4: eval mode, with grad
+    o0 = model(batch['patches'][~c1], return_aux=True)
+    model.train()
+    sims, uav, ctx = (o0[k] for k in ('similarities', 'uav_descriptor', 'context_descriptor'))
+    s5 = model.adaptive_fifth_logit.rejection_logit(uav if 'uav' in live else uav.detach(),
+                                                    ctx if 'ctx' in live else ctx.detach(), sims.detach())
+    l5 = torch.cat([sims if 'denominator' in live else sims.detach(), s5], dim=1)
+    pos, head, _ = masked_pose_losses(o1['pos_pred'], o1['dir_pred'], batch['position'][c1], batch['heading'][c1],
+                                      torch.ones(int(c1.sum())))
+    rejection = fifth_logit_loss(torch.cat([o1['logits5'], l5]), torch.cat([batch['inside'][c1], batch['inside'][~c1]]))
+    (0.8 * pos + 0.2 * head + rejection).backward()
+    return shared_grads(model)
+
+
+def test_e10_mixed_batch_shared_gradients_come_only_from_case1(released):
+    batch = case_batch((1, 2, 3, 1), seed=2)
+    model, _, _ = ft_setup(released, *E10)
+    out = tc.routed_outputs(model, batch)
+    compute_losses(out, batch, AF, LossWeights(), pose_supervision='case1')['total'].backward()
+    got, ref = shared_grads(model), reference_grads(released, batch)
+    assert got.keys() == ref.keys() and len(got) > 0
+    for k in ref:
+        assert torch.allclose(got[k], ref[k], rtol=1e-5, atol=1e-8), k
+    for leak in ('uav', 'ctx', 'denominator'):                           # each undetached path would leak
+        leaky = reference_grads(released, batch, live=(leak,))
+        assert any(not torch.allclose(leaky[k], ref[k], rtol=1e-5, atol=1e-8) for k in ref), leak
+
+
+@pytest.mark.parametrize('cases', [(2, 3, 4, 4), (1, 2, 3, 4), (1,)])
+@pytest.mark.parametrize('policy', [E9, E10])
+def test_zero_and_singleton_case1_batches(released, cases, policy):
+    model, args, opt = ft_setup(released, *policy)
+    terms, stepped = tc.train_step(model, opt, scaler(), case_batch(cases, seed=3), args, NULL, LossWeights())
+    assert stepped and terms['n_valid'] == sum(c == 1 for c in cases)
+    assert all(torch.isfinite(terms[k]) for k in ('position', 'heading', 'none', 'total'))
+    assert all(torch.isfinite(p).all() for p in model.parameters())
+
+
+def test_e10_training_keeps_inference_and_checkpoints_compatible(released):
+    model, args, opt = ft_setup(released, *E10)
+    x = make_batch(9)['patches']
+    tc.train_step(model, opt, scaler(), case_batch((1, 2, 3, 4)), args, NULL, LossWeights())
+    again = CoverageBearingUAV(mode=AF)
+    again.load_state_dict(model.state_dict(), strict=True)
+    model.eval(); again.eval()
+    with torch.no_grad():
+        a, b = model(x, return_aux=True), again(x, return_aux=True)
+    assert all(torch.equal(a[k], b[k]) for k in a)
+
+
+def test_policy_cli_validation_and_resume_defaults():
+    for bad in (['--mode', 'fifth_logit', '--strategy', 'finetune', '--pose-supervision', 'case1'],
+                ['--mode', AF, '--strategy', 'frozen', '--pose-supervision', 'case1'],
+                ['--mode', AF, '--strategy', 'finetune', '--detector-shared-grad', 'case1']):     # E10 needs case1 pose
+        with pytest.raises(SystemExit):
+            tc.parse_args(bad + ['--out', 'x'])
+    e8 = vars(args_for(AF, 'finetune'))
+    old = {k: v for k, v in e8.items() if k not in ('pose_supervision', 'detector_shared_grad')}   # pre-E9 checkpoint
+    assert tc.resume_config_diff(old, args_for(AF, 'finetune')) == {}
+    assert set(tc.resume_config_diff(old, args_for(AF, 'finetune', *E9))) == {'pose_supervision'}
+    e10 = vars(args_for(AF, 'finetune', *E10))
+    assert set(tc.resume_config_diff(e10, args_for(AF, 'finetune', *E9))) == {'detector_shared_grad'}
+
+
+def test_e10_cli_records_policies_and_rejects_policy_change_on_resume(released, synth_run_inputs, tmp_path):
+    root, man = synth_run_inputs
+    out = tmp_path / 'e10'
+    args = cli(released, root, man, out, '--epochs', '1', *E10)
+    args[args.index('coverage')], args[args.index('frozen')] = AF, 'finetune'
+    tc.main(args)
+    cfg = json.load(open(out / 'config.json'))
+    ck = torch.load(out / 'last_model.pth', weights_only=True)
+    for c in (cfg, ck['config']):
+        assert (c['pose_supervision'], c['detector_shared_grad']) == ('case1', 'case1')
+    pol = json.load(open(out / 'validation_metrics.json'))['checkpoint_policies']
+    assert set(pol) == {'unconstrained', 'pose_constrained'}
+    H = pd.read_csv(out / 'history.csv')
+    assert {'val_grid_none', 'val_grid_position', 'val_grid_case12_pos_err_mean_m'} <= set(H)
+    with pytest.raises(ValueError, match='detector_shared_grad'):
+        resume = cli(released, root, man, out, '--epochs', '2', '--resume', str(out / 'last_model.pth'), *E9)
+        resume[resume.index('coverage')], resume[resume.index('frozen')] = AF, 'finetune'
+        tc.main(resume)

@@ -1,4 +1,4 @@
-# Training and evaluating the coverage architectures (E1–E8)
+# Training and evaluating the coverage architectures (E1–E10)
 
 Files: `ood/train_coverage.py` (trainer), `ood/losses.py`, `ood/coverage_metrics.py`,
 `ood/feature_cache.py` (optional frozen-feature cache), `ood/analyze_coverage.py` (test comparison),
@@ -24,6 +24,30 @@ loss weights 0.8 / 0.2 / 1 / 1 / 1, fp16 autocast on CUDA, seed 0.
 | E6 | `combined` | `finetune` | same, with b and the coverage MLP |
 | E7 | `adaptive_fifth_logit` | `frozen` | adaptive fifth-logit MLP only |
 | E8 | `adaptive_fifth_logit` | `finetune` | same as E3, with the adaptive fifth-logit MLP instead of b |
+| E9 | `adaptive_fifth_logit` | `finetune` | E8 with pose supervision on Case 1 only (`--pose-supervision case1`) |
+| E10 | `adaptive_fifth_logit` | `finetune` | E9, and only Case 1 sends rejection gradients into the shared network (`--detector-shared-grad case1`) |
+
+**E9/E10: training-policy ablations of E8** (localization degradation). Architecture, inference,
+labels and every other setting are E8's: the released checkpoint, the same manifests, seed 0,
+10 epochs, batch 16, learning rates 1e-5 / 1e-3, AdamW, AMP, frozen VGG, no feature cache.
+
+| | pose supervision | rejection supervision | rejection gradients into the shared network |
+|---|---|---|---|
+| E8 | Cases 1–2 | all cases | all cases |
+| E9 | Case 1 | all cases | all cases |
+| E10 | Case 1 | all cases | Case 1 only |
+
+- **Case 2 stays a valid rejection target.** Only the pose mask changes; `n_valid` and the logged
+  pose terms count the pose-supervised rows.
+- **How E10 routes gradients.** It splits each training batch. Case 1 rows take the ordinary
+  trainable forward. Cases 2–4 run through the inherited network under `no_grad`, in eval mode, so
+  BatchNorm statistics are not updated. The adaptive head is then recomputed on their detached
+  similarities, UAV descriptors and context descriptors. The outputs are merged in the original
+  order, the rejection loss is averaged over the whole batch, and there is one optimizer step.
+- **E10 batches with no Case 1 row** leave every inherited parameter's gradient `None`. AdamW then
+  applies no decay or moment update to them, while the head still trains.
+- **Validation and selection are unchanged.** The validation objective uses the run's pose policy,
+  but all metrics, Case 1–2 localization, both checkpoint policies and the thresholds are as for E8.
 
 **Scalar vs. adaptive fifth logit.** E1/E3 append one learned scalar b to the four raw tile
 similarities. E7/E8 append an observation-dependent rejection logit
@@ -51,7 +75,7 @@ Acceptance thresholds (risk = error > 64 m, budget 10%) are calibrated on the se
 validation predictions and stored in `validation_metrics.json` (per set and pooled). The test
 split is read only by `eval_shift.py`.
 
-**Pose-constrained checkpoint (E3, E4, E6, E8).** Besides the unconstrained `best_model.pth`, these runs
+**Pose-constrained checkpoint (E3, E4, E6, E8, E9, E10).** Besides the unconstrained `best_model.pth`, these runs
 save `best_pose_constrained.pth`. It is selected by the same ranking, restricted to trained epochs
 whose unshifted validation position and heading errors are at most 110% of the epoch-0
 (pretrained) values (`--pose-max-position-ratio`, `--pose-max-heading-ratio`).
@@ -86,6 +110,10 @@ python ood/train_coverage.py --mode baseline    --strategy finetune --out output
 python ood/train_coverage.py --mode combined    --strategy finetune --out outputs/training/E6
 python ood/train_coverage.py --mode adaptive_fifth_logit --strategy frozen   --out outputs/training/E7
 python ood/train_coverage.py --mode adaptive_fifth_logit --strategy finetune --out outputs/training/E8
+python ood/train_coverage.py --mode adaptive_fifth_logit --strategy finetune --pose-supervision case1 \
+    --detector-shared-grad all   --out outputs/training/E9
+python ood/train_coverage.py --mode adaptive_fifth_logit --strategy finetune --pose-supervision case1 \
+    --detector-shared-grad case1 --out outputs/training/E10
 #    E1/E2/E7 on cached features instead of images (same heads, same selection; needs step 2):
 python ood/train_coverage.py --mode fifth_logit --strategy frozen --feature-cache outputs/feature_cache --out outputs/training/E1_cached
 python ood/train_coverage.py --mode coverage    --strategy frozen --feature-cache outputs/feature_cache --out outputs/training/E2_cached
@@ -167,6 +195,14 @@ qsub -N E8 -v EXP=E8 ood/train_coverage.qsub                                   #
 qsub -N ev8 -v EXP=eval,CKPT=outputs/training/E8_<job>/best_model.pth ood/train_coverage.qsub
 qsub -N ev8c -v EXP=eval,CKPT=outputs/training/E8_<job>/best_pose_constrained.pth ood/train_coverage.qsub
 qsub -N ev7 -v EXP=eval,CKPT=outputs/training/E7_cached_<job>/best_model.pth ood/train_coverage.qsub
+
+# E9/E10: training-policy ablations of E8 (images, released checkpoint, no cache)
+qsub -N E9 -v EXP=E9 ood/train_coverage.qsub
+qsub -N E10 -v EXP=E10 ood/train_coverage.qsub
+qsub -N ev9  -v EXP=eval,CKPT=outputs/training/E9_<job>/best_model.pth ood/train_coverage.qsub
+qsub -N ev9c -v EXP=eval,CKPT=outputs/training/E9_<job>/best_pose_constrained.pth ood/train_coverage.qsub
+qsub -N ev10  -v EXP=eval,CKPT=outputs/training/E10_<job>/best_model.pth ood/train_coverage.qsub
+qsub -N ev10c -v EXP=eval,CKPT=outputs/training/E10_<job>/best_pose_constrained.pth ood/train_coverage.qsub
 ```
 
 Runs go to `outputs/training/<EXP>[_cached]_<job>/`, evaluations to
@@ -179,7 +215,7 @@ Another SCC project: `qsub -P <project> ...`.
 checkpoint SHA-256, metadata SHA-256, git revision, parameter counts and optimizer groups. The run
 also writes `history.csv` (per-epoch train and validation terms and metrics; epoch 0 = initialized
 model) and `validation_metrics.json` (selection, selected-epoch metrics, thresholds, localization vs
-epoch 0). The checkpoints are `last_model.pth`, `best_model.pth` and, for E3/E4/E6/E8, `best_pose_constrained.pth`
+epoch 0). The checkpoints are `last_model.pth`, `best_model.pth` and, for E3/E4/E6/E8/E9/E10, `best_pose_constrained.pth`
 (only if an epoch satisfied the constraints): model, arch, optimizer, scaler, scheduler, RNG, epoch and step. They are written atomically and load with
 `weights_only=True`. Finally there are `predictions/<set>_{initial,last,best,best_pose_constrained}.csv.gz`
 (eval_shift-compatible columns) and `fig_training.png/.pdf`.
