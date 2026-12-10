@@ -1,0 +1,158 @@
+{
+  "mode": "coverage",
+  "strategy": "frozen",
+  "checkpoint": "external/bearinguav/Bearing_UAV/cross_view/best_model.pth",
+  "resume": "",
+  "data": "data/Bearing_UAV_90K",
+  "dset": "c4m_254k_96bc_b15_s100_v3d",
+  "train_manifest": [
+    "outputs/shift_dataset/train_seed0_epoch0.csv.gz"
+  ],
+  "val_manifest": [
+    "grid=outputs/shift_dataset/val_grid.csv.gz",
+    "continuous=outputs/shift_dataset/val_continuous.csv.gz"
+  ],
+  "feature_cache": "outputs/feature_cache",
+  "out": "outputs/training/E2_cached_9189223",
+  "seed": 0,
+  "epochs": 10,
+  "batch_size": 16,
+  "workers": 8,
+  "shared_lr": 1e-05,
+  "detector_lr": 0.001,
+  "weight_decay": 0.0001,
+  "scheduler": "none",
+  "position_weight": 0.8,
+  "heading_weight": 0.2,
+  "lambda_none": 1.0,
+  "lambda_containment": 1.0,
+  "lambda_overlap": 1.0,
+  "none_logit_init": 0.0,
+  "unfreeze_backbone": false,
+  "amp": "auto",
+  "device": "cuda",
+  "grad_clip": null,
+  "train_limit": 0,
+  "val_limit": 0,
+  "log_every": 50,
+  "pose_max_position_ratio": 1.1,
+  "pose_max_heading_ratio": 1.1,
+  "arch": {
+    "mode": "coverage",
+    "none_logit_init": 0.0,
+    "coverage_hidden_dims": [
+      256,
+      64
+    ]
+  },
+  "manifests": {
+    "train": [
+      {
+        "path": "outputs/shift_dataset/train_seed0_epoch0.csv.gz",
+        "split": "train",
+        "rows": 76500,
+        "content_sha256": "cf2816975e5216e10c98768a381dcecd5575bee8c331a1f5f16c4498d6531855",
+        "sidecar": {
+          "config": {
+            "seed": 0,
+            "pairs": 0,
+            "case_probs": [
+              0.25,
+              0.25,
+              0.25,
+              0.25
+            ],
+            "unshifted_frac": 0.5,
+            "grid_frac": 0.5,
+            "shift_range_m": [
+              0.0,
+              192.0
+            ],
+            "grid_tiles": [
+              1,
+              2,
+              3
+            ],
+            "max_tries": 1000,
+            "max_redraws": 50
+          },
+          "epoch": 0,
+          "seed": null,
+          "grid": null,
+          "git": "5a2b79887f8bf641985c31c4f6258c17347edc6b-dirty",
+          "created": "2026-12-09 13:13:40",
+          "source": null
+        }
+      }
+    ],
+    "val": {
+      "grid": {
+        "path": "outputs/shift_dataset/val_grid.csv.gz",
+        "split": "val",
+        "rows": 18000,
+        "content_sha256": "15f41c391f5912553e7614e71d4171fd60cfa6c07261237b9ea47eca67141e16",
+        "sidecar": {
+          "config": null,
+          "epoch": null,
+          "seed": 0,
+          "grid": true,
+          "git": "5a2b79887f8bf641985c31c4f6258c17347edc6b-dirty",
+          "created": "2026-12-09 13:13:43",
+          "source": "shift_geometry.plan (Test 1 configuration)"
+        }
+      },
+      "continuous": {
+        "path": "outputs/shift_dataset/val_continuous.csv.gz",
+        "split": "val",
+        "rows": 49500,
+        "content_sha256": "c82b03e5189d87b5df176211eb7cb3dac9361b3243a591ee483667ec19f66bd8",
+        "sidecar": {
+          "config": null,
+          "epoch": null,
+          "seed": 0,
+          "grid": false,
+          "git": "5a2b79887f8bf641985c31c4f6258c17347edc6b-dirty",
+          "created": "2026-12-09 13:13:52",
+          "source": "shift_geometry.plan (Test 1 configuration)"
+        }
+      }
+    }
+  },
+  "amp_resolved": "fp16",
+  "checkpoint_sha256": "31dc15f9fa48cfcd5e58c22387ea5509ba932bb6f70be0d2dfc3c9bac7c45644",
+  "metadata_csv": "data/Bearing_UAV_90K/c4m_254k_96bc_b15_s100_v3d/metadata/metadata.csv",
+  "metadata_sha256": "f5e3f1ac3943793da33e7dffee4ff81b3eab05c1a32a5c057c3b79767052c3fa",
+  "git": "5a2b79887f8bf641985c31c4f6258c17347edc6b-dirty",
+  "torch": "2.7.1+cu128",
+  "cuda": "12.8",
+  "gpu": "NVIDIA L40S",
+  "parameters": {
+    "total": 17676746,
+    "trainable": 542146
+  },
+  "optimizer_groups": [
+    {
+      "name": "detector",
+      "lr": 0.001,
+      "weight_decay": 0.0001,
+      "tensors": 6,
+      "parameters": 542146
+    }
+  ],
+  "fresh_checkpoint_keys": [
+    "coverage_head.mlp.0.bias",
+    "coverage_head.mlp.0.weight",
+    "coverage_head.mlp.2.bias",
+    "coverage_head.mlp.2.weight",
+    "coverage_head.mlp.4.bias",
+    "coverage_head.mlp.4.weight"
+  ],
+  "loss_weights": {
+    "position": 0.8,
+    "heading": 0.2,
+    "none": 1.0,
+    "containment": 1.0,
+    "overlap": 1.0
+  },
+  "selection": "mean validation AUROC (Cases 1-2 vs 3-4) of the enabled detectors over the validation sets; ties -> lower mean validation detector loss"
+}

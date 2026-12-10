@@ -29,20 +29,14 @@ Run from better-uav-cvgl/:
   python ood/eval_shift.py --dry-run --limit 200   # labels only, no model
   python ood/eval_shift.py --split val --grid      # validation split (output tagged _val)
 """
-import argparse, json, math, os, sys, time
+import argparse, contextlib, json, os, sys, time
 import numpy as np, pandas as pd
-from PIL import Image
 
-TILE, BLOCK, UNIT, M_PER_PX = 256, 512, 128, 0.25
-M_PER_UNIT = UNIT * M_PER_PX                      # 32 m
-CITY_PX = 4096
-RSI = {
-    '34bc': '35.67091338738739_139.69289911300856_1791.95_1024_1024_4326_city',
-    '36bc': '25.030947387387386_121.51462868800057_1791.95_1024_1024_4326_city',
-    '37bc': '1.2897673873873876_103.84197619336068_1791.95_1024_1024_4326_city',
-    '38bc': '37.75538738738739_-122.4533351740761_1791.95_1024_1024_4326_city',
-}
-DEFAULT_D = [0, 16, 32, 48, 64, 80, 96, 112, 128, 160, 192]
+# Geometry, case labels and split live in shift_geometry.py (shared with the training dataset,
+# shift_dataset.py); re-exported here so `from eval_shift import label` etc. keep working.
+from shift_geometry import (TILE, BLOCK, UNIT, M_PER_PX, M_PER_UNIT, CITY_PX, RSI, DEFAULT_D,  # noqa: F401
+                            DIRS8, N_BLOCKS, split_indices, city_of, shifted_origin, overlap_ratio,
+                            label, grid_origin, plan)
 
 
 def parse_args():
@@ -63,154 +57,96 @@ def parse_args():
     ap.add_argument('--dry-run', action='store_true', help='compute labels only, no model')
     ap.add_argument('--grid', action='store_true', help='grid-aligned shifts by whole tiles')
     ap.add_argument('--tiles', type=int, nargs='+', default=[0, 1, 2, 3], help='grid mode: shifts in tiles')
+    ap.add_argument('--extended', default='',
+                    help='checkpoint from ood/train_coverage.py (CoverageBearingUAV, architecture read from it; '
+                         'replaces --weights) -> adds detector columns')
+    ap.add_argument('--precision', choices=['run', 'fp32', 'fp16', 'bf16'], default='run',
+                    help="--extended only: inference precision; 'run' = the precision the training run validated "
+                         "with (amp_resolved in its config.json), so test scores match the validation-calibrated "
+                         "thresholds. The released model is always evaluated in fp32, as before.")
     return ap.parse_args()
 
 
-# ---------------------------------------------------------------- data split
-def split_indices(n, split='test'):
-    """Same split as Bearing-UAV's par_dataloader (85/5/10, torch seed 42)."""
-    import torch
-    from torch.utils.data import random_split
-    tr, va = int(0.85 * n), int(0.05 * n)
-    parts = random_split(range(n), [tr, va, n - tr - va], generator=torch.Generator().manual_seed(42))
-    return list(dict(zip(['train', 'val', 'test'], parts))[split].indices)
+PRECISION = {'off': 'fp32', 'fp32': 'fp32', 'fp16': 'fp16', 'bf16': 'bf16'}
 
 
-# ---------------------------------------------------------------- geometry
-def city_of(p):          # './Bearing_UAV_90K/citya/sat_254k_34bc_b15_s100/...' -> '34bc'
-    return p.split('/')[3].split('_')[2]
-
-
-def shifted_origin(bx, by, d_m, phi):
-    """Top-left pixel of the shifted block. An axis that would leave the image is reflected."""
-    s = d_m / M_PER_PX
-    ox, oy = bx * TILE, by * TILE
-    sx, sy = s * math.cos(phi), s * math.sin(phi)
-    nx, ny = ox + sx, oy + sy
-    lim = CITY_PX - BLOCK
-    if not 0 <= nx <= lim:
-        nx = ox - sx
-    if not 0 <= ny <= lim:
-        ny = oy - sy
-    return int(round(nx)), int(round(ny))
-
-
-_U, _V = np.meshgrid(np.linspace(-1, 1, 41), np.linspace(-1, 1, 41))   # footprint sample grid (units)
-
-
-def overlap_ratio(x, y, theta_deg):
-    """Fraction of the 2x2-unit footprint (64 m square, rotated by theta) inside the block [-2,2]^2.
-    Approximation: square footprint, theta counter-clockwise in a y-up frame."""
-    t = math.radians(theta_deg)
-    c, s = math.cos(t), math.sin(t)
-    px = x + c * _U - s * _V
-    py_up = -y + s * _U + c * _V          # work in y-up, then flip back
-    inside = (np.abs(px) <= 2) & (np.abs(py_up) <= 2)
-    return float(inside.mean())
-
-
-def label(x, y, theta):
-    ov = overlap_ratio(x, y, theta)
-    inside = abs(x) <= 2 and abs(y) <= 2
-    if abs(x) <= 1 and abs(y) <= 1:
-        case = 1
-    elif inside:
-        case = 2
-    elif ov > 0:
-        case = 3
+def eval_precision(args, ckpt_config=None, cuda=True):
+    """Inference precision: fp32 for the released model (unchanged evaluator); for --extended the
+    requested one, by default the training run's validation precision."""
+    if not args.extended:
+        if args.precision not in ('run', 'fp32'):
+            raise SystemExit('--precision applies to --extended checkpoints; the released model is evaluated in fp32')
+        return 'fp32'
+    if args.precision != 'run':
+        prec = args.precision
     else:
-        case = 4
-    dist_out = math.hypot(max(abs(x) - 2, 0), max(abs(y) - 2, 0)) * M_PER_UNIT
-    return case, inside, ov, dist_out
-
-
-DIRS8 = [(1, 0), (1, 1), (0, 1), (-1, 1), (-1, 0), (-1, -1), (0, -1), (1, -1)]
-N_BLOCKS = CITY_PX // TILE - 1                       # 15 block positions per axis (0..14)
-
-
-def grid_origin(bx, by, k, dx, dy):
-    """Top-left pixel of the block k tiles away in direction (dx, dy); an axis leaving the grid is reflected."""
-    nbx, nby = bx + dx * k, by + dy * k
-    if not 0 <= nbx < N_BLOCKS:
-        nbx = bx - dx * k
-    if not 0 <= nby < N_BLOCKS:
-        nby = by - dy * k
-    return nbx * TILE, nby * TILE
-
-
-def plan(df, idx, ds, seed, grid=False, tiles=(0, 1, 2, 3)):
-    """One row per (test sample, shift): shifted block origin, new target, labels."""
-    rng = np.random.default_rng(seed)
-    phis = rng.uniform(0, 2 * math.pi, len(idx))
-    dirs = rng.integers(0, 8, len(idx))
-    out = []
-    for k, (i, phi, di) in enumerate(zip(idx, phis, dirs)):
-        r = df.iloc[i]
-        bx, by = int(r.block_x), int(r.block_y)
-        px = (bx + 1) * TILE + r.x_norm * UNIT          # UAV center, city-image pixels
-        py = (by + 1) * TILE + r.y_norm * UNIT
-        for t, d in enumerate(tiles if grid else ds):
-            if grid:
-                nx, ny = grid_origin(bx, by, d, *DIRS8[di])
-            else:
-                nx, ny = shifted_origin(bx, by, d, phi)
-            x, y = (px - (nx + TILE)) / UNIT, (py - (ny + TILE)) / UNIT
-            case, inside, ov, dist_out = label(x, y, r.theta)
-            dxm, dym = (nx - bx * TILE) * M_PER_PX, (ny - by * TILE) * M_PER_PX
-            out.append(dict(sample=k, row=i, city=city_of(r.p1_path), block_x=bx, block_y=by,
-                            theta=r.theta, d_m=round(math.hypot(dxm, dym), 1) if grid else d,
-                            shift_tiles=d if grid else np.nan, shift_x_m=dxm, shift_y_m=dym,
-                            phi_deg=math.degrees(math.atan2(dym, dxm)) % 360 if (dxm or dym) else 0.0,
-                            x_orig=r.x_norm, y_orig=r.y_norm, x_new=x, y_new=y,
-                            case=case, inside=inside, overlap=ov, dist_out_m=dist_out,
-                            origin_x=nx, origin_y=ny, target_path=r.target_path,
-                            cos_t=r.x_cosa, sin_t=r.y_sina))
-    return pd.DataFrame(out)
+        cfg = os.path.join(os.path.dirname(os.path.abspath(args.extended)), 'config.json')
+        if os.path.exists(cfg):
+            prec = PRECISION[json.load(open(cfg))['amp_resolved']]
+        elif (ckpt_config or {}).get('amp') in PRECISION:
+            prec = PRECISION[ckpt_config['amp']]
+        else:
+            raise SystemExit(f'cannot tell the validation precision of {args.extended} (no config.json next to it); '
+                             'pass --precision')
+    if prec != 'fp32' and not cuda:
+        raise SystemExit(f'{prec} inference needs CUDA (the run validated in {prec}); pass --precision fp32 to '
+                         'override, knowing the validation thresholds were calibrated in another precision')
+    return prec
 
 
 # ---------------------------------------------------------------- model run
 def run_model(P, args, n_d):
     import torch
-    from torch.utils.data import Dataset, DataLoader
+    from torch.utils.data import DataLoader
     sys.path.insert(0, os.path.abspath(args.bearing))
     from cvphr.models.posaglreg.models import MODEL_CLASS_DICT, model_kwargs_par_ca_sgm_v5a
     from cvphr.utils.utils_transform import transform_pipeline3
+    from shift_dataset import ShiftedBlockDataset, ShiftGroups
 
     tf = transform_pipeline3()                                       # ToTensor + ImageNet Normalize
-    city_img = {c: np.asarray(Image.open(f'{args.data}/city_rsi/{RSI[c]}.jpg').convert('RGB'))
-                for c in P.city.unique()}
-
-    class ShiftSet(Dataset):                 # one item = one test sample with all its shifted blocks
-        def __len__(self):
-            return len(P) // n_d
-
-        def __getitem__(self, k):
-            rows = P.iloc[k * n_d:(k + 1) * n_d]
-            uav = tf(Image.open(os.path.join(os.path.dirname(args.data), rows.target_path.iloc[0][2:])).convert('RGB'))
-            img = city_img[rows.city.iloc[0]]
-            blocks = []
-            for nx, ny in zip(rows.origin_x, rows.origin_y):
-                b = img[ny:ny + BLOCK, nx:nx + BLOCK]
-                tiles = [b[:TILE, :TILE], b[:TILE, TILE:], b[TILE:, :TILE], b[TILE:, TILE:]]   # p1..p4
-                blocks.append(torch.stack([tf(Image.fromarray(t)) for t in tiles] + [uav]))
-            return torch.stack(blocks)                                 # [n_d, 5, 3, 256, 256]
+    # one item = one test sample with all its shifted blocks, [n_d, 5, 3, 256, 256] (city images
+    # decoded once here; tiles p1..p4 cropped per block, UAV image as patch 5)
+    shift_set = ShiftGroups(ShiftedBlockDataset(P, args.data, transform=tf), n_d)
 
     dev = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
-    model = MODEL_CLASS_DICT['PARCASGM_v5a'](**model_kwargs_par_ca_sgm_v5a).to(dev)
-    ckpt = torch.load(args.weights, map_location=dev)
-    model.load_state_dict(ckpt['model_state_dict'])
+    if args.extended:            # trained variant: its own architecture, strictly loaded
+        from models import CoverageBearingUAV
+        ckpt = torch.load(args.extended, map_location='cpu')
+        if 'arch' not in ckpt:
+            raise SystemExit(f'{args.extended} is not an ood/train_coverage.py checkpoint (no arch)')
+        model = CoverageBearingUAV(**ckpt['arch'])
+        model.load_state_dict(ckpt['model_state_dict'], strict=True)
+        model.to(dev)
+        args.precision_resolved = eval_precision(args, ckpt.get('config'), cuda=dev.type == 'cuda')
+    else:
+        model = MODEL_CLASS_DICT['PARCASGM_v5a'](**model_kwargs_par_ca_sgm_v5a).to(dev)
+        ckpt = torch.load(args.weights, map_location=dev)
+        if 'arch' in ckpt:
+            raise SystemExit(f'{args.weights} is an ood/train_coverage.py checkpoint; pass it with --extended')
+        model.load_state_dict(ckpt['model_state_dict'])
+        args.precision_resolved = eval_precision(args)
     model.eval()
+    dtype = {'fp16': torch.float16, 'bf16': torch.bfloat16}.get(args.precision_resolved)
+    autocast = (lambda: torch.autocast(dev.type, dtype=dtype)) if dtype else contextlib.nullcontext
 
     sims = []                                                          # pre-softmax tile similarities
     model.sim_pos_prior.cos.register_forward_hook(lambda m, i, o: sims.append(o.detach().float().cpu()))
 
-    loader = DataLoader(ShiftSet(), batch_size=args.batch, num_workers=args.workers, pin_memory=True)
-    pos, dirs = [], []
+    loader = DataLoader(shift_set, batch_size=args.batch, num_workers=args.workers, pin_memory=True)
+    pos, dirs, det = [], [], {}
     t0 = time.time()
     with torch.no_grad():
         for j, x in enumerate(loader):
             x = x.flatten(0, 1).to(dev, non_blocking=True)            # [B*n_d, 5, 3, H, W]
-            p, d = model(x)
+            if args.extended:
+                with autocast():
+                    out = model(x, return_aux=True)
+                p, d = out['pos_pred'], out['dir_pred']
+                for k in ('logits5', 'containment_logit', 'overlap_ratio'):
+                    if k in out:
+                        det.setdefault(k, []).append(out[k].double().cpu())
+            else:
+                p, d = model(x)
             pos.append(p.float().cpu()); dirs.append(d.float().cpu())
             if j % 50 == 0:
                 print(f'  batch {j + 1}/{len(loader)}  {time.time() - t0:.0f}s', flush=True)
@@ -226,6 +162,15 @@ def run_model(P, args, n_d):
         P[f'sim{t + 1}'] = sim[:, t]
     e = np.exp(sim - sim.max(1, keepdims=True))
     P['max_prob'] = (e / e.sum(1, keepdims=True)).max(1)
+    if 'logits5' in det:          # fifth logit: validity log-odds log((1 - p_invalid) / p_invalid);
+        l5 = torch.cat(det['logits5'])          # adaptive_ prefix for the adaptive fifth logit
+        pre = 'adaptive_' if model.mode == 'adaptive_fifth_logit' else ''
+        P[f'{pre}fifth_valid_logit'] = (torch.logsumexp(l5[:, :4], 1) - l5[:, 4]).numpy()
+        P[f'{pre}p_invalid'] = torch.softmax(l5, 1)[:, 4].numpy()
+    if 'containment_logit' in det:   # coverage head: containment logit, P(contained), overlap ratio
+        c = torch.cat(det['containment_logit'])
+        P['containment_logit'], P['p_contained'] = c.numpy(), torch.sigmoid(c).numpy()
+        P['overlap_pred'] = torch.cat(det['overlap_ratio']).numpy()
     print(f'model run: {len(P)} blocks in {time.time() - t0:.0f}s on {dev}')
     return P
 

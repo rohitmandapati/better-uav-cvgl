@@ -2,7 +2,7 @@
 # Downloaded and generated files
 downloads/
 data/
-models/
+/models/
 #outputs/
 
 # Python environments
