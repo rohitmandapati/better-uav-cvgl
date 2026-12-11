@@ -4,6 +4,12 @@ Out-of-distribution detection for reliable cross-view UAV geo-localization, buil
 
 This project investigates localization failures when the UAV's true position falls outside its selected satellite reference tiles. We aim to detect invalid reference blocks and improve localization robustness.
 
+## Boston-CVGL dataset
+
+[Boston-CVGL](datasets/boston_cvgl/README.md) is an architecture-independent geographic localization
+dataset built from MassGIS 2019 / 2021 / 2023 orthophotography of central Boston, with the Boston-SY
+(SameYear) and Boston-CY (CrossYear) benchmarks. It installs separately, without PyTorch.
+
 ## Baseline Results
 
 Evaluation on the full 9,000-sample test split across four cities:

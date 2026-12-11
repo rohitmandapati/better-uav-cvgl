@@ -1,0 +1,44 @@
+{
+  "name": "Boston-CVGL",
+  "schema_version": "1.0.0",
+  "crs": "EPSG:6491",
+  "study_area": {"left": 231104, "bottom": 896384, "right": 237248, "top": 902528},
+  "gsd_m": 0.25,
+  "years": [2019, 2021, 2023],
+  "source": {
+    "provider": "MassGIS (Bureau of Geographic Information), Commonwealth of Massachusetts",
+    "base_url": "https://s3.us-east-1.amazonaws.com/download.massgis.digital.mass.gov/",
+    "prefixes": {"2019": "images/coq2019_15cm_jp2/",
+                 "2021": "images/coq2021_15cm_jp2/",
+                 "2023": "images/coq2023_15cm_jp2/"},
+    "pages": {"2019": "https://www.mass.gov/info-details/massgis-data-2019-aerial-imagery",
+              "2021": "https://www.mass.gov/info-details/massgis-data-2021-aerial-imagery",
+              "2023": "https://www.mass.gov/info-details/massgis-data-2023-aerial-imagery"},
+    "tile_m": 1500,
+    "margin_m": 16
+  },
+  "mosaic": {"resampling": "average", "chunk_px": 4096, "block_px": 512, "overviews": [2, 4, 8, 16, 32, 64]},
+  "tiles": {"size_m": 64, "size_px": 256},
+  "observations": {
+    "count": 20000,
+    "seed": 20260512,
+    "footprint_m": [64, 64],
+    "size_px": [256, 256],
+    "split_fractions": {"dev": 0.2, "val": 0.2, "test": 0.6},
+    "bounds": null,
+    "query_years": [2021, 2023]
+  },
+  "partitions": {
+    "region_tiles": 24,
+    "buffer_m": 64,
+    "assignment_seed": 0,
+    "regions": [["val",  "test", "dev",  "dev"],
+                ["val",  "test", "test", "test"],
+                ["test", "test", "val",  "dev"],
+                ["test", "test", "test", "test"]]
+  },
+  "benchmarks": {
+    "sameyear":  {"name": "Boston-SY", "reference_year": 2021, "query_year": 2021},
+    "crossyear": {"name": "Boston-CY", "reference_year": 2019, "query_year": 2023}
+  }
+}
