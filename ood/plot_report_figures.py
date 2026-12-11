@@ -571,20 +571,103 @@ def map_background(ax, city):
     print(f"Warning: no map background found for {city}")
 
 
-def plot_line(ax, df, true=True, **kwargs):
 
+def plot_line(
+    ax,
+    df,
+    true=True,
+    arrows=False,
+    endpoints=False,
+    **kwargs
+):
     df = df.sort_values("step")
 
     if true:
-        x, y = "gt_x_m", "gt_y_m"
+        xcol, ycol = "gt_x_m", "gt_y_m"
     else:
-        x, y = "estimate_x_m", "estimate_y_m"
+        xcol, ycol = "estimate_x_m", "estimate_y_m"
+
+    xy = df[[xcol, ycol]].to_numpy(dtype=float)
+    xy = xy[np.isfinite(xy).all(axis=1)]
+
+    if len(xy) == 0:
+        return
+
+    color = kwargs.get("color", "#111827")
 
     ax.plot(
-        df[x],
-        df[y],
-        **kwargs,
+        xy[:, 0],
+        xy[:, 1],
+        solid_capstyle="butt",
+        dash_capstyle="butt",
+        solid_joinstyle="round",
+        dash_joinstyle="round",
+        **kwargs
     )
+
+    if arrows and len(xy) > 2:
+
+        delta = np.diff(xy, axis=0)
+        lengths = np.linalg.norm(delta, axis=1)
+        valid = np.flatnonzero(lengths > 1e-6)
+
+        if len(valid):
+
+            indices = valid[
+                np.linspace(
+                    0,
+                    len(valid) - 1,
+                    min(5, len(valid)),
+                    dtype=int
+                )
+            ]
+
+            for i in indices:
+
+                p = xy[i]
+                q = xy[i + 1]
+
+                tail = p + 0.20 * (q - p)
+                tip = p + 0.80 * (q - p)
+
+                ax.annotate(
+                    "",
+                    xy=tip,
+                    xytext=tail,
+                    arrowprops={
+                        "arrowstyle": "-|>",
+                        "color": color,
+                        "lw": 1.3,
+                        "mutation_scale": 9,
+                        "shrinkA": 0,
+                        "shrinkB": 0,
+                    },
+                    zorder=6,
+                )
+
+    if endpoints:
+
+        ax.scatter(
+            xy[0, 0],
+            xy[0, 1],
+            marker="o",
+            s=30,
+            facecolor=color,
+            edgecolor="white",
+            linewidth=0.7,
+            zorder=7,
+        )
+
+        ax.scatter(
+            xy[-1, 0],
+            xy[-1, 1],
+            marker="s",
+            s=30,
+            facecolor=color,
+            edgecolor="white",
+            linewidth=0.7,
+            zorder=7,
+        )
 
 
 def trajectory_axes(ax):
@@ -618,6 +701,7 @@ def fit_bounds(ax, frames, margin=35):
     )
 
 
+
 def figure_navigation():
 
     seq = pd.read_csv(
@@ -644,14 +728,17 @@ def figure_navigation():
 
     fig, axes = plt.subplots(
         1, 3,
-        figsize=(7.0, 2.85),
+        figsize=(12.5, 5.0),
     )
 
-    # Use the first predefined route, consistently in (a) and (b).
+    BLACK = "#111827"
+    RED = "#dc2626"
+    BLUE = "#2563eb"
+    GREEN = "#059669"
+    ORANGE = "#d97706"
+
     route = sorted(seq["route_id"].unique())[0]
-
     r = seq[seq["route_id"] == route]
-
     city = r["city"].iloc[0]
 
     oracle = r[r["mode"] == "oracle"]
@@ -659,82 +746,87 @@ def figure_navigation():
     heading = r[r["mode"] == "closed-loop-heading"]
     gated = r[r["mode"] == "gated-heading@0.5562"]
 
-    # ---- Panel A: Uncompensated sequential localization ----
+    # Panel A: Uncompensated localization
     ax = axes[0]
 
     map_background(ax, city)
 
     plot_line(
-        ax, oracle,
-        color="#111827",
-        linewidth=1.6,
+        ax,
+        oracle,
+        color=BLACK,
+        linewidth=2.0,
         label="Ground truth",
+        arrows=True,
+        endpoints=True,
     )
 
     plot_line(
-        ax, raw,
+        ax,
+        raw,
         true=False,
-        color="#dc2626",
-        linewidth=1.5,
+        color=RED,
+        linewidth=1.8,
         linestyle="--",
         label="Uncompensated estimate",
+        endpoints=True,
     )
 
     trajectory_axes(ax)
-    fit_bounds(ax, [raw, oracle])
+    fit_bounds(ax, [raw, oracle], margin=45)
 
-    ax.set_title("(a) Uncompensated")
-
-    ax.legend(
-        loc="best",
-        frameon=True,
-        fontsize=6.5,
+    ax.set_title(
+        "(a) Uncompensated",
+        fontsize=12,
+        pad=12,
     )
 
-    # ---- Panel B: Motion compensated ----
+    # Panel B: Motion-compensated localization
     ax = axes[1]
 
     map_background(ax, city)
 
     plot_line(
-        ax, oracle,
-        color="#111827",
-        linewidth=1.7,
+        ax,
+        oracle,
+        color=BLACK,
+        linewidth=2.0,
         label="Ground truth",
+        arrows=True,
+        endpoints=True,
     )
 
     plot_line(
-        ax, heading,
+        ax,
+        heading,
         true=False,
-        color="#2563eb",
+        color=BLUE,
+        linewidth=1.6,
         linestyle="--",
-        linewidth=1.0,
         label="Heading prior",
     )
 
     plot_line(
-        ax, gated,
+        ax,
+        gated,
         true=False,
-        color="#059669",
-        linewidth=1.0,
+        color=GREEN,
+        linewidth=1.6,
         label="Gated heading prior",
     )
 
     trajectory_axes(ax)
 
-    ax.set_title("(b) Motion compensated")
-
-    # Match the coordinate limits of panel A.
     ax.set_xlim(axes[0].get_xlim())
     ax.set_ylim(axes[0].get_ylim())
 
-    ax.legend(
-        loc="best",
-        frameon=True,
-        fontsize=6.5,
+    ax.set_title(
+        "(b) Motion compensated",
+        fontsize=12,
+        pad=12,
     )
 
-    # ---- Panel C: Closed-loop navigation ----
+    # Panel C: Closed-loop navigation
     ax = axes[2]
 
     g = goal[
@@ -749,7 +841,6 @@ def figure_navigation():
         & (episodes["termination"] == "arrived")
     ]
 
-    # First successful gated episode in lexicographic order.
     task_id = sorted(e["task_id"].unique())[0]
 
     g = g[g["task_id"] == task_id]
@@ -757,46 +848,39 @@ def figure_navigation():
 
     map_background(ax, task["city"])
 
-    for mode, color, label in [
-        (
-            "closed-loop",
-            "#dc2626",
-            "Uncompensated",
-        ),
-        (
-            "dead-reckoning",
-            "#d97706",
-            "Dead reckoning",
-        ),
-        (
-            "gated-heading@0.5008",
-            "#059669",
-            "Gated localization",
-        ),
-    ]:
+    modes = [
+        ("closed-loop", RED, "Uncompensated"),
+        ("dead-reckoning", ORANGE, "Dead reckoning"),
+        ("gated-heading@0.5008", GREEN, "Gated localization"),
+    ]
+
+    for mode, color, label in modes:
 
         subset = g[g["mode"] == mode]
 
-        # Actual vehicle trajectory, not predicted positions.
         plot_line(
             ax,
             subset,
             true=True,
             color=color,
+            linewidth=1.9,
             label=label,
-            linewidth=1.4,
+            arrows=True,
         )
 
         if len(subset):
+
             last = subset.sort_values("step").iloc[-1]
 
             ax.scatter(
                 last["gt_x_m"],
                 last["gt_y_m"],
                 color=color,
-                marker="x",
-                s=22,
-                zorder=5,
+                marker="s",
+                edgecolor="white",
+                linewidth=0.6,
+                s=35,
+                zorder=7,
             )
 
     start = (
@@ -811,70 +895,94 @@ def figure_navigation():
 
     ax.scatter(
         *start,
-        color="black",
+        color=BLACK,
         marker="o",
-        s=20,
-        zorder=6,
+        s=40,
+        zorder=8,
     )
 
     ax.scatter(
         *destination,
-        color="black",
+        color=BLACK,
         marker="*",
-        s=55,
-        zorder=6,
+        s=90,
+        zorder=8,
     )
 
     ax.add_patch(
         Circle(
             destination,
             radius=20,
-            edgecolor="black",
+            edgecolor=BLACK,
             fill=False,
             linestyle=":",
-            linewidth=0.8,
+            linewidth=1.2,
         )
     )
 
-    ax.set_title("(c) Closed-loop navigation")
-
-    trajectory_axes(ax)
-
     selected = g[
-        g["mode"].isin([
-            "closed-loop",
-            "dead-reckoning",
-            "gated-heading@0.5008",
-        ])
+        g["mode"].isin([m[0] for m in modes])
     ]
 
     x = np.r_[
         selected["gt_x_m"],
-        destination[0],
         start[0],
+        destination[0],
     ]
 
     y = np.r_[
         selected["gt_y_m"],
-        destination[1],
         start[1],
+        destination[1],
     ]
 
-    ax.set_xlim(x.min() - 30, x.max() + 30)
-    ax.set_ylim(y.min() - 30, y.max() + 30)
+    ax.set_xlim(x.min() - 45, x.max() + 45)
+    ax.set_ylim(y.min() - 45, y.max() + 45)
 
-    ax.legend(
-        loc="best",
-        frameon=True,
-        fontsize=6.5,
+    trajectory_axes(ax)
+
+    ax.set_title(
+        "(c) Closed-loop navigation",
+        fontsize=12,
+        pad=12,
+    )
+
+    # Shared formatting
+    for ax in axes:
+
+        ax.set_aspect("equal", adjustable="box")
+        ax.set_anchor("N")
+
+        ax.tick_params(labelsize=9)
+
+        ax.xaxis.label.set_size(11)
+        ax.yaxis.label.set_size(11)
+
+        ax.grid(alpha=0.12)
+
+        ax.legend(
+            loc="upper center",
+            bbox_to_anchor=(0.5, -0.24),
+            frameon=False,
+            fontsize=8.5,
+            ncol=1,
+            handlelength=2.5,
+            labelspacing=0.6,
+        )
+
+    fig.subplots_adjust(
+        left=0.065,
+        right=0.985,
+        top=0.90,
+        bottom=0.26,
+        wspace=0.32,
     )
 
     print(f"Sequential route: {route}")
     print(f"Closed-loop task: {task_id}")
 
-    fig.tight_layout(w_pad=0.8)
-
     save(fig, "fig_navigation")
+
 
 
 # ==========================================================
