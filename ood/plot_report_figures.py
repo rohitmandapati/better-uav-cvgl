@@ -134,7 +134,7 @@ def max_softmax(df):
 
 def figure_architecture():
 
-    fig, ax = plt.subplots(figsize=(4.8, 3.1))
+    fig, ax = plt.subplots(figsize=(5.6, 3.6))
 
     validation = {
         exp: load_validation(exp)
@@ -164,15 +164,15 @@ def figure_architecture():
 
     offsets = {
         "E1": (5, -2),
-        "E2": (-15, 9),
+        "E2": (-35, 22),
         "E3": (5, -2),
         "E4": (-20, 6),
         "E6": (6, -8),
-        "E7": (-15, -13),
+        "E7": (-35, -25),
         "E8": (5, 4),
-        "E9": (8, 10),
+        "E9": (12, 16),
         "E10": (5, 4),
-        "E9-C": (8, -14),
+        "E9-C": (12, -18),
     }
 
     categories = [
@@ -184,7 +184,7 @@ def figure_architecture():
         ("E7", "frozen"),
         ("E8", "finetune"),
         ("E9", "selective"),
-        ("E10", "finetune"),
+        ("E10", "selective"),
         ("E9-C", "selective"),
     ]
 
@@ -204,7 +204,8 @@ def figure_architecture():
 
         ax.scatter(
             x, y,
-            s=35,
+            s=24 if exp in ("E2", "E7") else 35,
+            marker="X" if exp == "E10" else "o",
             color=COLORS[category],
             edgecolor="white",
             linewidth=0.5,
@@ -219,6 +220,13 @@ def figure_architecture():
             fontsize=8,
             color=COLORS[category],
             fontweight="medium",
+            arrowprops=dict(
+                arrowstyle="-",
+                color=COLORS[category],
+                linewidth=0.6,
+                shrinkA=2,
+                shrinkB=3,
+            ) if exp in ("E2", "E7", "E9", "E9-C") else None,
         )
 
     for category, label in [
@@ -239,7 +247,19 @@ def figure_architecture():
     ax.set_ylim(0.64, 0.96)
 
     ax.grid(alpha=0.15)
-    ax.legend(loc="lower left", frameon=False)
+    ax.scatter(
+        [], [],
+        marker="X",
+        s=35,
+        color=COLORS["selective"],
+        label="Selective gradients (E10)",
+    )
+
+    ax.legend(
+        loc="lower left",
+        frameon=False,
+        fontsize=7,
+    )
 
     fig.tight_layout()
     save(fig, "fig_architecture_tradeoff")
@@ -728,7 +748,7 @@ def figure_navigation():
 
     fig, axes = plt.subplots(
         1, 3,
-        figsize=(12.5, 5.0),
+        figsize=(12.5, 4.8),
     )
 
     BLACK = "#111827"
@@ -947,36 +967,75 @@ def figure_navigation():
         pad=12,
     )
 
-    # Shared formatting
+
+    # Shared formatting.
+    # Expand coordinate limits rather than distort geographic scale.
+    # This keeps all three physical plotting areas equally sized.
+
+    target_ratio = 1.65
+
     for ax in axes:
 
+        xmin, xmax = ax.get_xlim()
+        ymin, ymax = ax.get_ylim()
+
+        dx = xmax - xmin
+        dy = ymax - ymin
+
+        cx = (xmin + xmax) / 2
+        cy = (ymin + ymax) / 2
+
+        if dx / dy > target_ratio:
+            dy = dx / target_ratio
+        else:
+            dx = dy * target_ratio
+
+        ax.set_xlim(cx - dx / 2, cx + dx / 2)
+        ax.set_ylim(cy - dy / 2, cy + dy / 2)
+
         ax.set_aspect("equal", adjustable="box")
+        ax.set_box_aspect(1 / target_ratio)
         ax.set_anchor("N")
 
-        ax.tick_params(labelsize=9)
+        ax.tick_params(labelsize=10)
 
         ax.xaxis.label.set_size(11)
         ax.yaxis.label.set_size(11)
 
         ax.grid(alpha=0.12)
 
-        ax.legend(
-            loc="upper center",
-            bbox_to_anchor=(0.5, -0.24),
-            frameon=False,
-            fontsize=8.5,
-            ncol=1,
-            handlelength=2.5,
-            labelspacing=0.6,
-        )
-
     fig.subplots_adjust(
         left=0.065,
         right=0.985,
-        top=0.90,
-        bottom=0.26,
+        top=0.88,
+        bottom=0.33,
         wspace=0.32,
     )
+
+    # Draw first so the final axis positions are known.
+    fig.canvas.draw()
+
+    # Legends use figure coordinates, not individual axes
+    # coordinates. All legends therefore share the same height.
+    for ax in axes:
+
+        handles, labels = ax.get_legend_handles_labels()
+        bounds = ax.get_position()
+
+        center_x = (bounds.x0 + bounds.x1) / 2
+
+        fig.legend(
+            handles,
+            labels,
+            loc="upper center",
+            bbox_to_anchor=(center_x, 0.18),
+            bbox_transform=fig.transFigure,
+            frameon=False,
+            fontsize=10,
+            ncol=1,
+            handlelength=2.5,
+            labelspacing=0.55,
+        )
 
     print(f"Sequential route: {route}")
     print(f"Closed-loop task: {task_id}")
