@@ -1,0 +1,183 @@
+Thu Dec 10 18:00:33 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 610.57.04              KMD Version: 610.57.04     CUDA UMD Version: 13.3     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA L40S                    On  |   00000000:4A:00.0 Off |                    0 |
+| N/A   31C    P8             33W /  350W |       0MiB /  46068MiB |      0%   E. Process |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+|   1  NVIDIA L40S                    On  |   00000000:61:00.0 Off |                    0 |
+| N/A   59C    P0            279W /  350W |   42979MiB /  46068MiB |     97%   E. Process |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+|   2  NVIDIA L40S                    On  |   00000000:CA:00.0 Off |                    0 |
+| N/A   61C    P0            291W /  350W |   42979MiB /  46068MiB |     97%   E. Process |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+|   3  NVIDIA L40S                    On  |   00000000:E1:00.0 Off |                    0 |
+| N/A   33C    P8             33W /  350W |       0MiB /  46068MiB |      0%   E. Process |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|    1   N/A  N/A         3547028      C   VLLM::Worker_TP0                      42970MiB |
+|    2   N/A  N/A         3547029      C   VLLM::Worker_TP1                      42970MiB |
++-----------------------------------------------------------------------------------------+
+/projectnb/ec500wc/students/rohitm06/better-uav-cvgl/external/bearinguav/cvphr/utils/utils_transform.py:8: FutureWarning: In the future `np.bool` will be defined as the corresponding NumPy scalar.
+  if not hasattr(np, "bool"):
+/projectnb/ec500wc/students/rohitm06/better-uav-cvgl/.venv-bearing/lib/python3.10/site-packages/torchvision/models/_utils.py:208: UserWarning: The parameter 'pretrained' is deprecated since 0.13 and may be removed in the future, please use 'weights' instead.
+  warnings.warn(
+/projectnb/ec500wc/students/rohitm06/better-uav-cvgl/.venv-bearing/lib/python3.10/site-packages/torchvision/models/_utils.py:223: UserWarning: Arguments other than a weight enum or `None` for 'weights' are deprecated since 0.13 and may be removed in the future. The current behavior is equivalent to passing `weights=VGG16_Weights.IMAGENET1K_V1`. You can also use `weights=VGG16_Weights.DEFAULT` to get the most up-to-date weights.
+  warnings.warn(msg)
+test samples: 9000   shifts (m): [0, 16, 32, 48, 64, 80, 96, 112, 128, 160, 192]
+  batch 1/2250  4s
+  batch 51/2250  12s
+  batch 101/2250  19s
+  batch 151/2250  26s
+  batch 201/2250  34s
+  batch 251/2250  41s
+  batch 301/2250  48s
+  batch 351/2250  56s
+  batch 401/2250  63s
+  batch 451/2250  70s
+  batch 501/2250  78s
+  batch 551/2250  85s
+  batch 601/2250  92s
+  batch 651/2250  100s
+  batch 701/2250  107s
+  batch 751/2250  114s
+  batch 801/2250  122s
+  batch 851/2250  129s
+  batch 901/2250  137s
+  batch 951/2250  144s
+  batch 1001/2250  151s
+  batch 1051/2250  159s
+  batch 1101/2250  166s
+  batch 1151/2250  173s
+  batch 1201/2250  181s
+  batch 1251/2250  188s
+  batch 1301/2250  196s
+  batch 1351/2250  203s
+  batch 1401/2250  210s
+  batch 1451/2250  218s
+  batch 1501/2250  225s
+  batch 1551/2250  233s
+  batch 1601/2250  240s
+  batch 1651/2250  247s
+  batch 1701/2250  255s
+  batch 1751/2250  262s
+  batch 1801/2250  270s
+  batch 1851/2250  277s
+  batch 1901/2250  284s
+  batch 1951/2250  292s
+  batch 2001/2250  299s
+  batch 2051/2250  306s
+  batch 2101/2250  314s
+  batch 2151/2250  321s
+  batch 2201/2250  329s
+model run: 99000 blocks in 336s on cuda
+
+By shift (d_m):
+        n  overlap  case1  case2  case3  case4  pos_err_m  head_err_deg  max_prob
+d_m                                                                              
+0    9000    0.992  1.000  0.000  0.000  0.000      8.893        13.690     0.278
+16   9000    0.962  0.700  0.300  0.000  0.000     16.288        14.330     0.275
+32   9000    0.873  0.440  0.560  0.000  0.000     25.008        14.720     0.276
+48   9000    0.726  0.230  0.591  0.179  0.000     36.807        14.879     0.276
+64   9000    0.530  0.049  0.524  0.427  0.000     51.982        15.313     0.276
+80   9000    0.324  0.002  0.329  0.619  0.050     69.861        15.507     0.273
+96   9000    0.162  0.000  0.104  0.656  0.240     88.567        15.914     0.271
+112  9000    0.060  0.000  0.015  0.492  0.492    107.096        16.339     0.269
+128  9000    0.014  0.000  0.000  0.261  0.739    125.052        16.736     0.268
+160  9000    0.000  0.000  0.000  0.006  0.994    158.151        17.128     0.267
+192  9000    0.000  0.000  0.000  0.000  1.000    190.899        17.455     0.267
+
+By case:
+          n  pos_err_m  head_err_deg  max_prob
+case                                          
+1     21795     12.209        13.870     0.275
+2     21813     36.458        15.003     0.279
+3     23757     83.242        15.793     0.270
+4     31635    153.896        17.175     0.267
+
+saved: outputs/test1_models/E9_9196968_best_pose_constrained/shift_20261210_180659.csv
+/projectnb/ec500wc/students/rohitm06/better-uav-cvgl/external/bearinguav/cvphr/utils/utils_transform.py:8: FutureWarning: In the future `np.bool` will be defined as the corresponding NumPy scalar.
+  if not hasattr(np, "bool"):
+/projectnb/ec500wc/students/rohitm06/better-uav-cvgl/.venv-bearing/lib/python3.10/site-packages/torchvision/models/_utils.py:208: UserWarning: The parameter 'pretrained' is deprecated since 0.13 and may be removed in the future, please use 'weights' instead.
+  warnings.warn(
+/projectnb/ec500wc/students/rohitm06/better-uav-cvgl/.venv-bearing/lib/python3.10/site-packages/torchvision/models/_utils.py:223: UserWarning: Arguments other than a weight enum or `None` for 'weights' are deprecated since 0.13 and may be removed in the future. The current behavior is equivalent to passing `weights=VGG16_Weights.IMAGENET1K_V1`. You can also use `weights=VGG16_Weights.DEFAULT` to get the most up-to-date weights.
+  warnings.warn(msg)
+test samples: 9000   grid shifts (tiles): [0, 1, 2, 3]
+  batch 1/2250  1s
+  batch 51/2250  3s
+  batch 101/2250  6s
+  batch 151/2250  8s
+  batch 201/2250  11s
+  batch 251/2250  13s
+  batch 301/2250  15s
+  batch 351/2250  18s
+  batch 401/2250  20s
+  batch 451/2250  22s
+  batch 501/2250  25s
+  batch 551/2250  27s
+  batch 601/2250  30s
+  batch 651/2250  32s
+  batch 701/2250  34s
+  batch 751/2250  37s
+  batch 801/2250  39s
+  batch 851/2250  42s
+  batch 901/2250  44s
+  batch 951/2250  46s
+  batch 1001/2250  49s
+  batch 1051/2250  51s
+  batch 1101/2250  54s
+  batch 1151/2250  56s
+  batch 1201/2250  58s
+  batch 1251/2250  61s
+  batch 1301/2250  63s
+  batch 1351/2250  65s
+  batch 1401/2250  68s
+  batch 1451/2250  70s
+  batch 1501/2250  73s
+  batch 1551/2250  75s
+  batch 1601/2250  77s
+  batch 1651/2250  80s
+  batch 1701/2250  82s
+  batch 1751/2250  85s
+  batch 1801/2250  87s
+  batch 1851/2250  89s
+  batch 1901/2250  92s
+  batch 1951/2250  94s
+  batch 2001/2250  97s
+  batch 2051/2250  99s
+  batch 2101/2250  101s
+  batch 2151/2250  104s
+  batch 2201/2250  106s
+model run: 36000 blocks in 109s on cuda
+
+By shift (shift_tiles):
+                n  overlap  case1  case2  case3  case4  pos_err_m  head_err_deg  max_prob
+shift_tiles                                                                              
+0            9000    0.992    1.0   0.00  0.000  0.000      8.893        13.690     0.278
+1            9000    0.376    0.0   0.38  0.605  0.016     64.611        15.531     0.276
+2            9000    0.001    0.0   0.00  0.073  0.927    153.250        17.283     0.267
+3            9000    0.000    0.0   0.00  0.000  1.000    230.767        17.748     0.267
+
+By case:
+          n  pos_err_m  head_err_deg  max_prob
+case                                          
+1      9000      8.893        13.690     0.278
+2      3416     34.687        14.863     0.285
+3      6097     83.626        16.013     0.271
+4     17487    194.962        17.537     0.267
+
+saved: outputs/test1_models/E9_9196968_best_pose_constrained/shift_20261210_180903_grid.csv
+done: outputs/test1_models/E9_9196968_best_pose_constrained
