@@ -1,4 +1,4 @@
 [submodule "external/bearinguav"]
 	path = external/bearinguav
-	url = git@github.com:rohitmandapati/bearinguav.git
+	url = https://github.com/rohitmandapati/bearinguav.git
 	branch = ood-development
