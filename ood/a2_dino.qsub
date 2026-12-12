@@ -1,0 +1,30 @@
+#!/bin/bash -l
+#$ -N a2_dino
+#$ -P ec500wc
+#$ -l h_rt=8:00:00
+#$ -pe omp 8
+#$ -l gpus=1
+#$ -l gpu_c=8.0
+#$ -j y
+#$ -m ea
+#$ -o /projectnb/ec500wc/students/clee0625/better-uav-cvgl/outputs/logs/a2_dino_$JOB_ID.log
+# A2: DINOv3 (satellite ViT-L) tile similarities for the Test 1 test pairs and the A1 validation
+# pairs, then the same coverage-head evaluation as A1 (CPU part, about a minute).
+# The model must already be downloaded into $HF_HOME (compute nodes run offline here).
+nvidia-smi
+cd /projectnb/ec500wc/students/clee0625/better-uav-cvgl
+module load miniconda
+conda activate ./.venv-bearing
+export HF_HOME=/projectnb/ec500wc/students/clee0625/hf_cache
+export HF_HUB_OFFLINE=1
+set -e
+python ood/dino_scores.py --split test --grid --csv outputs/test1/shift_20261119_165201_grid.csv
+python ood/dino_scores.py --split test --csv outputs/test1/shift_20261119_151202.csv
+python ood/dino_scores.py --split val --grid --csv outputs/a1/shift_20261206_113831_grid_val.csv
+python ood/dino_scores.py --split val --csv outputs/a1/shift_20261206_114540_val.csv
+python ood/coverage_head.py \
+    --train outputs/a2/dino_shift_20261206_113831_grid_val.csv \
+            outputs/a2/dino_shift_20261206_114540_val.csv \
+    --test grid=outputs/a2/dino_shift_20261119_165201_grid.csv \
+           continuous=outputs/a2/dino_shift_20261119_151202.csv \
+    --out outputs/a2/head

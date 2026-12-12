@@ -1,0 +1,39 @@
+#!/bin/bash -l
+#$ -N a2b_dino
+#$ -P ec500wc
+#$ -l h_rt=8:00:00
+#$ -pe omp 8
+#$ -l gpus=1
+#$ -l gpu_c=8.0
+#$ -j y
+#$ -m ea
+#$ -o /projectnb/ec500wc/students/clee0625/better-uav-cvgl/outputs/logs/a2b_dino_$JOB_ID.log
+# A2 follow-up: the A2 pipeline with another DINOv3 embedding. Submit once per variant, e.g.
+#   qsub -v VARIANT=hplus ood/a2b_dino.qsub   -> outputs/a2_hplus
+# The model must already be downloaded into $HF_HOME (compute nodes run offline here).
+cd /projectnb/ec500wc/students/clee0625/better-uav-cvgl
+module load miniconda
+conda activate ./.venv-bearing
+export HF_HOME=/projectnb/ec500wc/students/clee0625/hf_cache
+export HF_HUB_OFFLINE=1
+set -e
+LVD=facebook/dinov3-vitl16-pretrain-lvd1689m
+HPLUS=facebook/dinov3-vith16plus-pretrain-lvd1689m
+case "$VARIANT" in
+  mean)       OPTS="--pool mean" ;;
+  lvd)        OPTS="--model $LVD" ;;
+  lvd_mean)   OPTS="--model $LVD --pool mean" ;;
+  hplus)      OPTS="--model $HPLUS" ;;
+  hplus_mean) OPTS="--model $HPLUS --pool mean" ;;
+  *)          echo "set VARIANT=mean, lvd, lvd_mean, hplus or hplus_mean"; exit 1 ;;
+esac
+OUT=outputs/a2_$VARIANT
+python ood/dino_scores.py $OPTS --out $OUT --split test --grid --csv outputs/test1/shift_20261119_165201_grid.csv
+python ood/dino_scores.py $OPTS --out $OUT --split test --csv outputs/test1/shift_20261119_151202.csv
+python ood/dino_scores.py $OPTS --out $OUT --split val --grid --csv outputs/a1/shift_20261206_113831_grid_val.csv
+python ood/dino_scores.py $OPTS --out $OUT --split val --csv outputs/a1/shift_20261206_114540_val.csv
+python ood/dino_check.py $OUT/dino_shift_20261119_165201_grid.csv $OUT/dino_shift_20261119_151202.csv | tee $OUT/tile_check.txt
+python ood/coverage_head.py \
+    --train $OUT/dino_shift_20261206_113831_grid_val.csv $OUT/dino_shift_20261206_114540_val.csv \
+    --test grid=$OUT/dino_shift_20261119_165201_grid.csv continuous=$OUT/dino_shift_20261119_151202.csv \
+    --out $OUT/head

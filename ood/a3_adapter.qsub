@@ -1,0 +1,26 @@
+#!/bin/bash -l
+#$ -N a3_adapter
+#$ -P ec500wc
+#$ -l h_rt=6:00:00
+#$ -pe omp 8
+#$ -l gpus=1
+#$ -l gpu_c=8.0
+#$ -j y
+#$ -m ea
+#$ -o /projectnb/ec500wc/students/clee0625/better-uav-cvgl/outputs/logs/a3_adapter_$JOB_ID.log
+# A3: small cross-view adapter on frozen DINOv3 (web ViT-L, CLS), then the A2 evaluation.
+cd /projectnb/ec500wc/students/clee0625/better-uav-cvgl
+module load miniconda
+conda activate ./.venv-bearing
+export HF_HOME=/projectnb/ec500wc/students/clee0625/hf_cache
+export HF_HUB_OFFLINE=1
+set -e
+OUT=outputs/a3_adapter
+python ood/dino_adapter.py --model facebook/dinov3-vitl16-pretrain-lvd1689m --out $OUT
+python ood/dino_check.py $OUT/dino_shift_20261119_165201_grid.csv $OUT/dino_shift_20261119_151202.csv | tee $OUT/tile_check.txt
+for F in sims both; do
+  python ood/coverage_head.py --features $F \
+      --train $OUT/dino_shift_20261206_113831_grid_val.csv $OUT/dino_shift_20261206_114540_val.csv \
+      --test grid=$OUT/dino_shift_20261119_165201_grid.csv continuous=$OUT/dino_shift_20261119_151202.csv \
+      --out $OUT/head_$F
+done

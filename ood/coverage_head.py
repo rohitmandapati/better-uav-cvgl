@@ -9,7 +9,9 @@ Why the validation split: the model was trained on the training split, so its si
 there are likely higher than on unseen images; a head fit on them could be miscalibrated.
 
   features : the four similarities sorted high->low, their mean and standard deviation
-             (order-invariant, so the head cannot memorize which tile is which)
+             (order-invariant, so the head cannot memorize which tile is which);
+             --features both adds the same six for Bearing-UAV's similarities bsim1..bsim4
+             (CSVs from dino_scores.py), and a 'max cosine similarity (Bearing-UAV)' row
   label    : valid block = Case 1-2 (UAV position inside the block), invalid = Case 3-4
   heads    : logistic regression, small MLP (scikit-learn), both on standardized features
 
@@ -51,18 +53,26 @@ def parse_args():
     ap.add_argument('--out', default='outputs/a1/head')
     ap.add_argument('--severe', type=float, default=64.0, help='severe error threshold (m)')
     ap.add_argument('--risk', type=float, default=0.10, help='risk budget for coverage')
+    ap.add_argument('--features', choices=['sims', 'both'], default='sims',
+                    help='sims: sim1..sim4 only; both: also bsim1..bsim4 (dino_scores.py CSVs)')
     return ap.parse_args()
 
 
-def features(P):
-    S = np.sort(P[['sim1', 'sim2', 'sim3', 'sim4']].to_numpy(), axis=1)[:, ::-1]
-    return np.column_stack([S, S.mean(1), S.std(1)])
+def features(P, kind='sims'):
+    groups = ['sim'] + (['bsim'] if kind == 'both' else [])
+    out = []
+    for g in groups:
+        S = np.sort(P[[f'{g}{k}' for k in range(1, 5)]].to_numpy(), axis=1)[:, ::-1]
+        out += [S, S.mean(1), S.std(1)]
+    return np.column_stack(out)
 
 
-def scores(P, heads):
+def scores(P, heads, kind='sims'):
     S = P[['sim1', 'sim2', 'sim3', 'sim4']].to_numpy()
     out = {BASE[0]: P.max_prob.to_numpy(), BASE[1]: S.max(1)}
-    X = features(P)
+    if kind == 'both':
+        out['max cosine similarity (Bearing-UAV)'] = P[['bsim1', 'bsim2', 'bsim3', 'bsim4']].to_numpy().max(1)
+    X = features(P, kind)
     for name, h in heads.items():
         out[name] = h.predict_proba(X)[:, 1]
     return out
@@ -84,7 +94,7 @@ def main():
     args = parse_args()
     os.makedirs(args.out, exist_ok=True)
     tr = pd.concat([pd.read_csv(f) for f in args.train], ignore_index=True)
-    X, y = features(tr), (tr.case.to_numpy() <= 2).astype(int)
+    X, y = features(tr, args.features), (tr.case.to_numpy() <= 2).astype(int)
     heads = {
         HEADS[0]: make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000)),
         HEADS[1]: make_pipeline(StandardScaler(), MLPClassifier(hidden_layer_sizes=(32, 16),
@@ -93,13 +103,15 @@ def main():
     for h in heads.values():
         h.fit(X, y)
 
-    sc_tr = scores(tr, heads)
+    sc_tr = scores(tr, heads, args.features)
     bad_tr = tr.pos_err_m.to_numpy() > args.severe
     thr = {n: calibrated_threshold(s, bad_tr, args.risk) for n, s in sc_tr.items()}
     r = args.risk
     lines = [f'train (validation split): {", ".join(args.train)}   pairs: {len(tr)}   '
              f'valid fraction: {y.mean():.3f}',
-             f'features: sorted raw similarities (4), mean, std   label: valid = Case 1-2', '',
+             f'features: sorted raw similarities (4), mean, std'
+             + (' for sim and for bsim (Bearing-UAV)' if args.features == 'both' else '')
+             + '   label: valid = Case 1-2', '',
              f'risk = accepted predictions with error > {args.severe:g} m; '
              f'cov@risk<={r:g} uses thresholds picked on the test set (as in Table 1);',
              f'val-calibrated uses thresholds picked on the validation pairs, applied to test', '']
@@ -110,7 +122,7 @@ def main():
         case = P.case.to_numpy()
         err = P.pos_err_m.to_numpy()
         bad = err > args.severe
-        sc = scores(P, heads)
+        sc = scores(P, heads, args.features)
         orders = {n: np.argsort(-s, kind='stable') for n, s in sc.items()}
         orders['oracle (sort by true error)'] = np.argsort(err, kind='stable')
         rows = []

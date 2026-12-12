@@ -1,0 +1,19 @@
+#!/bin/bash -l
+#$ -N a2c_combined
+#$ -P ec500wc
+#$ -l h_rt=1:00:00
+#$ -pe omp 4
+#$ -j y
+#$ -o /projectnb/ec500wc/students/clee0625/better-uav-cvgl/outputs/logs/a2c_combined_$JOB_ID.log
+# A2 combined: coverage head on DINOv3 + Bearing-UAV similarities together (CPU), for every
+# finished A2 variant. Results: outputs/<variant>/head_both/summary.txt
+cd /projectnb/ec500wc/students/clee0625/better-uav-cvgl
+module load miniconda
+conda activate ./.venv-bearing
+for OUT in outputs/a2 outputs/a2_mean outputs/a2_lvd outputs/a2_lvd_mean; do
+  if [ ! -f $OUT/dino_shift_20261206_114540_val.csv ]; then echo "skip $OUT (not finished)"; continue; fi
+  python ood/coverage_head.py --features both \
+      --train $OUT/dino_shift_20261206_113831_grid_val.csv $OUT/dino_shift_20261206_114540_val.csv \
+      --test grid=$OUT/dino_shift_20261119_165201_grid.csv continuous=$OUT/dino_shift_20261119_151202.csv \
+      --out $OUT/head_both
+done
