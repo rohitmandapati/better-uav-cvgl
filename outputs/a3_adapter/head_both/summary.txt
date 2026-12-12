@@ -1,0 +1,25 @@
+train (validation split): outputs/a3_adapter/dino_shift_20261206_113831_grid_val.csv, outputs/a3_adapter/dino_shift_20261206_114540_val.csv   pairs: 67500   valid fraction: 0.413
+features: sorted raw similarities (4), mean, std for sim and for bsim (Bearing-UAV)   label: valid = Case 1-2
+
+risk = accepted predictions with error > 64 m; cov@risk<=0.1 uses thresholds picked on the test set (as in Table 1);
+val-calibrated uses thresholds picked on the validation pairs, applied to test
+
+== test: grid (outputs/a3_adapter/dino_shift_20261119_165201_grid.csv)   pairs: 36000   severe rate 0.628   max useful coverage 0.372 ==
+                                     AUROC C1-2 vs C3-4  AUROC C2 vs C3  AUROC C1 vs C4  cov@risk<=0.1   AURC  val-cal coverage  val-cal risk
+score                                                                                                                                        
+max softmax prob (model, T=1)                     0.739           0.789           0.722          0.041  0.417             0.031         0.088
+max cosine similarity                             0.955           0.836           0.989          0.305  0.292             0.262         0.080
+max cosine similarity (Bearing-UAV)               0.913           0.847           0.936          0.224  0.317             0.175         0.065
+coverage head: logistic                           0.974           0.881           0.995          0.364  0.278             0.340         0.079
+coverage head: MLP                                0.975           0.881           0.994          0.364  0.278             0.342         0.080
+oracle (sort by true error)                         NaN             NaN             NaN          0.413  0.260               NaN           NaN
+
+== test: continuous (outputs/a3_adapter/dino_shift_20261119_151202.csv)   pairs: 99000   severe rate 0.527   max useful coverage 0.473 ==
+                                     AUROC C1-2 vs C3-4  AUROC C2 vs C3  AUROC C1 vs C4  cov@risk<=0.1   AURC  val-cal coverage  val-cal risk
+score                                                                                                                                        
+max softmax prob (model, T=1)                     0.671           0.668           0.667          0.038  0.355             0.034         0.092
+max cosine similarity                             0.925           0.844           0.982          0.338  0.223             0.341         0.101
+max cosine similarity (Bearing-UAV)               0.826           0.747           0.885          0.179  0.272             0.195         0.109
+coverage head: logistic                           0.944           0.862           0.989          0.414  0.207             0.423         0.104
+coverage head: MLP                                0.945           0.862           0.989          0.413  0.207             0.425         0.106
+oracle (sort by true error)                         NaN             NaN             NaN          0.525  0.173               NaN           NaN
