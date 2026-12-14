@@ -1,0 +1,25 @@
+train (validation split): outputs/a3_loco_34bc/ref_allcities/dino_shift_20261206_113831_grid_val.csv, outputs/a3_loco_34bc/ref_allcities/dino_shift_20261206_114540_val.csv   pairs: 50100   valid fraction: 0.413
+features: sorted raw similarities (4), mean, std for sim and for bsim (Bearing-UAV)   label: valid = Case 1-2
+
+risk = accepted predictions with error > 64 m; cov@risk<=0.1 uses thresholds picked on the test set (as in Table 1);
+val-calibrated uses thresholds picked on the validation pairs, applied to test
+
+== test: grid (outputs/a3_loco_34bc/ref_allcities/dino_shift_20261119_165201_grid.csv)   pairs: 9004   severe rate 0.629   max useful coverage 0.371 ==
+                                     AUROC C1-2 vs C3-4  AUROC C2 vs C3  AUROC C1 vs C4  cov@risk<=0.1   AURC  val-cal coverage  val-cal risk
+score                                                                                                                                        
+max softmax prob (model, T=1)                     0.705           0.758           0.684          0.013  0.448             0.030         0.158
+max cosine similarity                             0.952           0.821           0.987          0.282  0.297             0.270         0.094
+max cosine similarity (Bearing-UAV)               0.895           0.845           0.912          0.132  0.340             0.132         0.101
+coverage head: logistic                           0.973           0.876           0.994          0.355  0.282             0.330         0.079
+coverage head: MLP                                0.971           0.876           0.993          0.352  0.283             0.336         0.088
+oracle (sort by true error)                         NaN             NaN             NaN          0.412  0.261               NaN           NaN
+
+== test: continuous (outputs/a3_loco_34bc/ref_allcities/dino_shift_20261119_151202.csv)   pairs: 24761   severe rate 0.532   max useful coverage 0.468 ==
+                                     AUROC C1-2 vs C3-4  AUROC C2 vs C3  AUROC C1 vs C4  cov@risk<=0.1   AURC  val-cal coverage  val-cal risk
+score                                                                                                                                        
+max softmax prob (model, T=1)                     0.618           0.610           0.618          0.005  0.399             0.022         0.152
+max cosine similarity                             0.924           0.840           0.981          0.299  0.232             0.347         0.116
+max cosine similarity (Bearing-UAV)               0.794           0.711           0.856          0.037  0.314             0.124         0.164
+coverage head: logistic                           0.943           0.858           0.989          0.400  0.215             0.400         0.100
+coverage head: MLP                                0.940           0.854           0.987          0.393  0.216             0.407         0.108
+oracle (sort by true error)                         NaN             NaN             NaN          0.520  0.176               NaN           NaN

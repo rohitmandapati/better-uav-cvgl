@@ -1,0 +1,32 @@
+#!/bin/bash -l
+#$ -N a3_loco
+#$ -P ec500wc
+#$ -l h_rt=6:00:00
+#$ -pe omp 8
+#$ -l gpus=1
+#$ -l gpu_c=8.0
+#$ -j y
+#$ -m ea
+#$ -o /projectnb/ec500wc/students/clee0625/better-uav-cvgl/outputs/logs/a3_loco_$JOB_ID.log
+# A3 leave-one-city-out: adapter trained on 3 cities, tested on the 4th. Submit once per city:
+#   qsub -v CITY=34bc ood/a3_loco.qsub     (34bc Tokyo, 36bc Taipei, 37bc Singapore, 38bc San Francisco)
+# Also scores the all-cities adapter (outputs/a3_adapter) on the same pairs, for comparison.
+cd /projectnb/ec500wc/students/clee0625/better-uav-cvgl
+module load miniconda
+conda activate ./.venv-bearing
+export HF_HOME=/projectnb/ec500wc/students/clee0625/hf_cache
+export HF_HUB_OFFLINE=1
+set -e
+case "$CITY" in 34bc|36bc|37bc|38bc) ;; *) echo "set CITY=34bc, 36bc, 37bc or 38bc"; exit 1 ;; esac
+OUT=outputs/a3_loco_$CITY
+python ood/dino_adapter.py --model facebook/dinov3-vitl16-pretrain-lvd1689m --holdout $CITY --out $OUT
+python ood/city_subset.py --city $CITY --src outputs/a3_adapter --out $OUT/ref_allcities
+for D in $OUT $OUT/ref_allcities; do
+  python ood/dino_check.py $D/dino_shift_20261119_165201_grid.csv $D/dino_shift_20261119_151202.csv | tee $D/tile_check.txt
+  for F in sims both; do
+    python ood/coverage_head.py --features $F \
+        --train $D/dino_shift_20261206_113831_grid_val.csv $D/dino_shift_20261206_114540_val.csv \
+        --test grid=$D/dino_shift_20261119_165201_grid.csv continuous=$D/dino_shift_20261119_151202.csv \
+        --out $D/head_$F
+  done
+done

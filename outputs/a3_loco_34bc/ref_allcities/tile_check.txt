@@ -1,0 +1,6 @@
+== outputs/a3_loco_34bc/ref_allcities/dino_shift_20261119_165201_grid.csv   in-block pairs: 3125
+  Bearing-UAV (VGG)  top-1 tile = true tile: 81.1%   (Case 1: 78.4%, Case 2: 87.9%)
+  DINOv3             top-1 tile = true tile: 75.6%   (Case 1: 71.0%, Case 2: 87.4%)
+== outputs/a3_loco_34bc/ref_allcities/dino_shift_20261119_151202.csv   in-block pairs: 10896
+  Bearing-UAV (VGG)  top-1 tile = true tile: 68.4%   (Case 1: 66.3%, Case 2: 70.5%)
+  DINOv3             top-1 tile = true tile: 76.3%   (Case 1: 68.0%, Case 2: 84.6%)

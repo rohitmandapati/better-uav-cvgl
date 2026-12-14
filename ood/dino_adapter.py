@@ -15,6 +15,11 @@ Then the A2 evaluation: for each Test 1 / A1 CSV, the adapted similarities repla
 (Bearing-UAV's are kept as bsim1..bsim4), written as <out>/dino_<csv name>, ready for
 dino_check.py and coverage_head.py.
 
+Leave-one-city-out (--holdout CITY): the adapter is trained and its epoch chosen on the other
+three cities only; the evaluation CSVs keep test pairs of the held-out city and validation pairs
+of the other three (the coverage head is fit on those), so the held-out city's maps and UAV
+images are never seen by the adapter or the head. (Bearing-UAV itself saw all four cities.)
+
 Run from better-uav-cvgl/ (GPU):
   python ood/dino_adapter.py --model facebook/dinov3-vitl16-pretrain-lvd1689m --out outputs/a3_adapter
 Outputs: emb_train.pt (frozen embeddings, reused if present), adapter.pt, train_log.txt,
@@ -48,6 +53,8 @@ def parse_args():
     ap.add_argument('--seed', type=int, default=0)
     ap.add_argument('--batch', type=int, default=128, help='images per DINOv3 forward pass')
     ap.add_argument('--workers', type=int, default=8)
+    ap.add_argument('--holdout', choices=['34bc', '36bc', '37bc', '38bc'],
+                    help='leave this city out of training; evaluate on its test pairs only')
     ap.add_argument('--limit', type=int, default=0, help='first N rows / pairs only (smoke test)')
     return ap.parse_args()
 
@@ -154,8 +161,9 @@ def main():
     device = 'cuda' if torch.cuda.is_available() else 'cpu'
     from transformers import AutoModel
     model = AutoModel.from_pretrained(args.model).to(device).eval()
-    log(f'model {args.model}, pool {args.pool}, on {device}')
+    log(f'model {args.model}, pool {args.pool}, on {device}, held-out city: {args.holdout}')
     df = load_metadata()
+    df_city = np.array([city_of(p) for p in df.p1_path])
 
     cache = f'{args.out}/emb_train.pt'
     if os.path.exists(cache):
@@ -165,6 +173,9 @@ def main():
         rng = np.random.default_rng(args.seed)
         rows = split_indices(len(df), 'train')
         vrows = split_indices(len(df), 'val')
+        if args.holdout:
+            rows = [i for i in rows if df_city[i] != args.holdout]
+            vrows = [i for i in vrows if df_city[i] != args.holdout]
         if args.limit:
             rows, vrows = rows[:args.limit], vrows[:args.limit]
         log(f'train UAV images: {len(rows)}   val UAV images: {len(vrows)}')
@@ -187,6 +198,9 @@ def main():
         key = ['row', 'origin_x', 'origin_y', 'case']
         if len(P) != len(M) or not (P[key].to_numpy() == M[key].to_numpy()).all():
             raise SystemExit(f'{csv} does not match the {split} manifest (grid={grid})')
+        if args.holdout:      # test: held-out city only; val (coverage-head training): the others
+            keep = ((P.city == args.holdout) if split == 'test' else (P.city != args.holdout)).to_numpy()
+            P, M = P[keep].reset_index(drop=True), M[keep].reset_index(drop=True)
         if args.limit:
             P, M = P.iloc[:args.limit].copy(), M.iloc[:args.limit]
         log(f'{csv}: {len(P)} pairs')
