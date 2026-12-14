@@ -1,0 +1,23 @@
+train (validation split): outputs/a3_loco_38bc/dino_shift_20261206_113831_grid_val.csv, outputs/a3_loco_38bc/dino_shift_20261206_114540_val.csv   pairs: 51030   valid fraction: 0.413
+features: sorted raw similarities (4), mean, std   label: valid = Case 1-2
+
+risk = accepted predictions with error > 64 m; cov@risk<=0.1 uses thresholds picked on the test set (as in Table 1);
+val-calibrated uses thresholds picked on the validation pairs, applied to test
+
+== test: grid (outputs/a3_loco_38bc/dino_shift_20261119_165201_grid.csv)   pairs: 8756   severe rate 0.624   max useful coverage 0.376 ==
+                               AUROC C1-2 vs C3-4  AUROC C2 vs C3  AUROC C1 vs C4  cov@risk<=0.1   AURC  val-cal coverage  val-cal risk
+score                                                                                                                                  
+max softmax prob (model, T=1)               0.704           0.756           0.685          0.033  0.435             0.037         0.108
+max cosine similarity                       0.695           0.584           0.735          0.000  0.477             0.016         0.153
+coverage head: logistic                     0.697           0.581           0.738          0.000  0.480             0.057         0.311
+coverage head: MLP                          0.695           0.579           0.735          0.000  0.481             0.071         0.335
+oracle (sort by true error)                   NaN             NaN             NaN          0.417  0.257               NaN           NaN
+
+== test: continuous (outputs/a3_loco_38bc/dino_shift_20261119_151202.csv)   pairs: 24079   severe rate 0.523   max useful coverage 0.477 ==
+                               AUROC C1-2 vs C3-4  AUROC C2 vs C3  AUROC C1 vs C4  cov@risk<=0.1   AURC  val-cal coverage  val-cal risk
+score                                                                                                                                  
+max softmax prob (model, T=1)               0.657           0.663           0.645          0.023  0.364             0.046         0.146
+max cosine similarity                       0.658           0.596           0.707          0.001  0.403             0.023         0.203
+coverage head: logistic                     0.658           0.593           0.711          0.001  0.409             0.077         0.298
+coverage head: MLP                          0.657           0.592           0.708          0.000  0.412             0.096         0.325
+oracle (sort by true error)                   NaN             NaN             NaN          0.530  0.170               NaN           NaN

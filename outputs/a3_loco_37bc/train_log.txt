@@ -1,0 +1,68 @@
+model facebook/dinov3-vitl16-pretrain-lvd1689m, pool cls, on cuda, held-out city: 37bc
+train UAV images: 57464   val UAV images: 3358
+saved frozen embeddings to outputs/a3_loco_37bc/emb_train.pt
+frozen DINOv3, val within-block top-1 (raw cosine): 0.656
+epoch 0: val within-block top-1 0.245 (untrained)
+epoch 1: train loss 5.3813   val within-block top-1 0.633
+epoch 2: train loss 3.5195   val within-block top-1 0.725
+epoch 3: train loss 2.9667   val within-block top-1 0.764
+epoch 4: train loss 2.6938   val within-block top-1 0.779
+epoch 5: train loss 2.5526   val within-block top-1 0.777
+epoch 6: train loss 2.4643   val within-block top-1 0.764
+epoch 7: train loss 2.4037   val within-block top-1 0.767
+epoch 8: train loss 2.3500   val within-block top-1 0.775
+epoch 9: train loss 2.2809   val within-block top-1 0.789
+epoch 10: train loss 2.2073   val within-block top-1 0.796
+epoch 11: train loss 2.1588   val within-block top-1 0.797
+epoch 12: train loss 2.0890   val within-block top-1 0.789
+epoch 13: train loss 2.0364   val within-block top-1 0.800
+epoch 14: train loss 1.9990   val within-block top-1 0.801
+epoch 15: train loss 1.9509   val within-block top-1 0.799
+epoch 16: train loss 1.8911   val within-block top-1 0.811
+epoch 17: train loss 1.8465   val within-block top-1 0.809
+epoch 18: train loss 1.7865   val within-block top-1 0.815
+epoch 19: train loss 1.7444   val within-block top-1 0.815
+epoch 20: train loss 1.6820   val within-block top-1 0.810
+epoch 21: train loss 1.6202   val within-block top-1 0.817
+epoch 22: train loss 1.5719   val within-block top-1 0.810
+epoch 23: train loss 1.5106   val within-block top-1 0.819
+epoch 24: train loss 1.4519   val within-block top-1 0.821
+epoch 25: train loss 1.4114   val within-block top-1 0.821
+epoch 26: train loss 1.3515   val within-block top-1 0.816
+epoch 27: train loss 1.3139   val within-block top-1 0.820
+epoch 28: train loss 1.2857   val within-block top-1 0.817
+epoch 29: train loss 1.2689   val within-block top-1 0.820
+epoch 30: train loss 1.2540   val within-block top-1 0.821
+best val within-block top-1 0.821
+outputs/test1/shift_20261119_165201_grid.csv: 9288 pairs
+saved outputs/a3_loco_37bc/dino_shift_20261119_165201_grid.csv
+      bsim1   sim1
+case              
+1     0.393  0.133
+2     0.367  0.115
+3     0.318  0.091
+4     0.284  0.067
+outputs/test1/shift_20261119_151202.csv: 25542 pairs
+saved outputs/a3_loco_37bc/dino_shift_20261119_151202.csv
+      bsim1   sim1
+case              
+1     0.389  0.134
+2     0.364  0.122
+3     0.323  0.098
+4     0.299  0.072
+outputs/a1/shift_20261206_113831_grid_val.csv: 13432 pairs
+saved outputs/a3_loco_37bc/dino_shift_20261206_113831_grid_val.csv
+      bsim1   sim1
+case              
+1     0.426  0.365
+2     0.399  0.308
+3     0.354  0.224
+4     0.315  0.111
+outputs/a1/shift_20261206_114540_val.csv: 36938 pairs
+saved outputs/a3_loco_37bc/dino_shift_20261206_114540_val.csv
+      bsim1   sim1
+case              
+1     0.425  0.365
+2     0.404  0.310
+3     0.361  0.225
+4     0.332  0.141
