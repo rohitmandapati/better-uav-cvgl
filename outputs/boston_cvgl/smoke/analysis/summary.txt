@@ -1,0 +1,50 @@
+Boston-CVGL zero-shot evaluation, test split: 60 observations per benchmark.
+SMALL SAMPLE: pipeline check only. Do not compare models or draw conclusions from these numbers.
+transfer = thresholds from Bearing-UAV-90K validation; recal = from Boston validation; cov10 = retrospective coverage at 10 % risk (picked on test); B90K = Bearing-UAV-90K test split.
+
+== localization (unshifted) ==
+                    unshifted_pos_err_m  unshifted_head_err_deg  B90K_pos_err_m  B90K_head_err_deg
+benchmark model                                                                                   
+SY        original               15.157                  43.003           8.549              12.63
+          E2                     15.157                  42.999           8.549              12.63
+          E9                     15.166                  57.820           9.464              14.88
+CY        original               20.293                  63.259           8.549              12.63
+          E2                     20.297                  63.179           8.549              12.63
+          E9                     20.757                  62.982           9.464              14.88
+
+== detection, grid shifts (primary score) ==
+                                   score  grid_AUROC  grid_C2_vs_C3  grid_AUPR  grid_AURC  grid_cov10  grid_transfer_cov  grid_transfer_risk  grid_recal_cov  grid_recal_risk  B90K_grid_AUROC
+benchmark model                                                                                                                                                                               
+SY        original            max_cosine       0.883          0.799      0.924      0.342       0.171              0.704               0.497           0.138            0.061            0.913
+          E2               coverage_head       0.792          0.668      0.881      0.451       0.008              0.875               0.590           0.000              NaN            0.953
+          E9        adaptive_fifth_logit       0.786          0.667      0.876      0.443       0.017              0.858               0.583           0.038            0.111            0.957
+CY        original            max_cosine       0.742          0.654      0.832      0.474       0.004              0.442               0.462           0.079            0.158            0.913
+          E2               coverage_head       0.709          0.626      0.808      0.512       0.004              0.796               0.597           0.033            0.250            0.953
+          E9        adaptive_fifth_logit       0.681          0.545      0.785      0.562       0.000              0.775               0.613           0.021            0.600            0.957
+
+== detection, continuous shifts (primary score) ==
+                                   score  continuous_AUROC  continuous_C2_vs_C3  continuous_AUPR  continuous_AURC  continuous_cov10  continuous_transfer_cov  continuous_transfer_risk  continuous_recal_cov  continuous_recal_risk  B90K_continuous_AUROC
+benchmark model                                                                                                                                                                                                                                           
+SY        original            max_cosine             0.874                0.821            0.894            0.215             0.289                    0.679                     0.283                 0.195                  0.078                  0.826
+          E2               coverage_head             0.775                0.681            0.804            0.310             0.008                    0.891                     0.423                 0.017                  0.364                  0.895
+          E9        adaptive_fifth_logit             0.792                0.707            0.823            0.299             0.011                    0.911                     0.438                 0.056                  0.243                  0.899
+CY        original            max_cosine             0.722                0.673            0.726            0.349             0.002                    0.377                     0.297                 0.077                  0.118                  0.826
+          E2               coverage_head             0.679                0.605            0.686            0.396             0.003                    0.829                     0.484                 0.055                  0.278                  0.895
+          E9        adaptive_fifth_logit             0.681                0.616            0.686            0.398             0.000                    0.792                     0.476                 0.041                  0.370                  0.899
+
+== mean errors by case ==
+                              pos_err_mean_m                              head_err_mean_deg                            
+group                              unshifted  case1  case2  case3   case4         unshifted  case1  case2  case3  case4
+benchmark dist       model                                                                                             
+SY        grid       original          15.16  15.16  45.17  89.10  202.02             43.00  43.00  47.19  41.98  47.46
+                     E2                15.16  15.16  45.18  89.10  202.02             43.00  43.00  47.25  42.00  47.46
+                     E9                15.17  15.17  45.30  90.19  202.23             57.82  57.82  58.28  51.42  55.85
+          continuous original          15.16  15.44  36.31  82.86  152.06             43.00  43.56  42.39  44.40  47.33
+                     E2                15.16  15.44  36.32  82.89  152.06             43.00  43.57  42.42  44.42  47.35
+                     E9                15.17  16.15  37.30  83.78  152.59             57.82  56.11  53.45  55.28  56.57
+CY        grid       original          20.29  20.29  51.15  92.78  203.12             63.26  63.26  59.00  66.06  64.09
+                     E2                20.30  20.30  51.14  92.78  203.11             63.18  63.18  58.97  66.04  64.02
+                     E9                20.76  20.76  51.40  93.28  202.86             62.98  62.98  67.66  66.18  68.75
+          continuous original          20.29  20.59  45.75  86.53  152.58             63.26  69.01  68.03  64.12  65.49
+                     E2                20.30  20.59  45.75  86.54  152.58             63.18  68.93  67.99  64.09  65.47
+                     E9                20.76  20.52  46.10  86.91  152.98             62.98  69.01  68.89  65.35  68.84

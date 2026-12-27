@@ -1,0 +1,92 @@
+{
+  "signature": {
+    "model": "original",
+    "checkpoint_sha256": "31dc15f9fa48cfcd5e58c22387ea5509ba932bb6f70be0d2dfc3c9bac7c45644",
+    "precision": "fp32",
+    "benchmark": "SY",
+    "years": [
+      2021,
+      2021
+    ],
+    "split": "test",
+    "limit": 0,
+    "batch": 4,
+    "save_every": 50,
+    "grid_sha256": "a0cea9dc0d1760e87074353794884bdf109e8670b21a7c79c64e65d24a26e82d",
+    "continuous_sha256": "1675be3f4d5be851646dca7a6e11b724f9281ddce0f3768cc3da7ef386f0df4f",
+    "mosaic_sha256": {
+      "2021": "e4804f668008b6163a83219b9234df61b061152309cc4ea772d342eadb476d8b"
+    }
+  },
+  "model_info": {
+    "checkpoint": "external/bearinguav/Bearing_UAV/cross_view/best_model.pth",
+    "checkpoint_sha256": "31dc15f9fa48cfcd5e58c22387ea5509ba932bb6f70be0d2dfc3c9bac7c45644",
+    "arch": null,
+    "precision": "fp32",
+    "tensors": 105,
+    "parameters": 17134600
+  },
+  "stats": {
+    "seconds": 15.4,
+    "pairs_run": 840,
+    "pairs_per_s": 54.4,
+    "resumed_from_observation": 0,
+    "device": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+    "peak_gpu_allocated_gib": 3.834,
+    "peak_gpu_reserved_gib": 5.592
+  },
+  "args": {
+    "root": "data/Boston_CVGL",
+    "npy": "data/Boston_CVGL_npy",
+    "released": "models/released",
+    "weights": "external/bearinguav/Bearing_UAV/cross_view/best_model.pth",
+    "models": [
+      "original",
+      "E2",
+      "E9"
+    ],
+    "benchmarks": [
+      "SY",
+      "CY"
+    ],
+    "splits": [
+      "val",
+      "test"
+    ],
+    "batch": 4,
+    "workers": 4,
+    "limit": 0,
+    "save_every": 50,
+    "overwrite": false,
+    "verify_only": false,
+    "require_full": false,
+    "out": "outputs/boston_cvgl/smoke"
+  },
+  "git": "6949971d6c221a3139d4c228954efd785131cc94",
+  "manifests": {
+    "grid": {
+      "path": "outputs/boston_cvgl/smoke/manifests/test_grid.csv",
+      "sha256": "a0cea9dc0d1760e87074353794884bdf109e8670b21a7c79c64e65d24a26e82d",
+      "pairs": 240,
+      "observations": 60,
+      "dropped": 0
+    },
+    "continuous": {
+      "path": "outputs/boston_cvgl/smoke/manifests/test_continuous.csv",
+      "sha256": "1675be3f4d5be851646dca7a6e11b724f9281ddce0f3768cc3da7ef386f0df4f",
+      "pairs": 660,
+      "observations": 60,
+      "dropped": 0
+    }
+  },
+  "command": [
+    "ood/eval_boston.py",
+    "--models",
+    "original",
+    "E2",
+    "E9",
+    "--out",
+    "outputs/boston_cvgl/smoke"
+  ],
+  "finished": "2026-12-26 12:49:54"
+}

@@ -1,0 +1,54 @@
+original  strict load OK  105 tensors  17,134,600 parameters  fp32  PARCASGM_v5a  external/bearinguav/Bearing_UAV/cross_view/best_model.pth
+E2        strict load OK  111 tensors  17,676,746 parameters  fp16  coverage  models/released/E2/best_model.pth
+E9        strict load OK  111 tensors  17,676,681 parameters  fp16  adaptive_fifth_logit  models/released/E9/best_model.pth
+== original Boston-SY val: 20 observations x 14 blocks
+  20/20 observations  7s  eta 0.0 min
+  unshifted error 16.81 m / 51.20 deg   {'seconds': 6.5, 'pairs_run': 280, 'pairs_per_s': 42.8, 'resumed_from_observation': 0, 'device': 'NVIDIA GeForce RTX 5070 Ti Laptop GPU', 'peak_gpu_allocated_gib': 3.834, 'peak_gpu_reserved_gib': 5.592}
+== original Boston-SY test: 60 observations x 14 blocks
+  60/60 observations  15s  eta 0.0 min
+  unshifted error 15.16 m / 43.00 deg   {'seconds': 15.4, 'pairs_run': 840, 'pairs_per_s': 54.4, 'resumed_from_observation': 0, 'device': 'NVIDIA GeForce RTX 5070 Ti Laptop GPU', 'peak_gpu_allocated_gib': 3.834, 'peak_gpu_reserved_gib': 5.592}
+== original Boston-CY val: 20 observations x 14 blocks
+  20/20 observations  5s  eta 0.0 min
+  unshifted error 21.24 m / 72.36 deg   {'seconds': 5.5, 'pairs_run': 280, 'pairs_per_s': 51.1, 'resumed_from_observation': 0, 'device': 'NVIDIA GeForce RTX 5070 Ti Laptop GPU', 'peak_gpu_allocated_gib': 3.834, 'peak_gpu_reserved_gib': 5.592}
+== original Boston-CY test: 60 observations x 14 blocks
+  60/60 observations  15s  eta 0.0 min
+  unshifted error 20.29 m / 63.26 deg   {'seconds': 15.0, 'pairs_run': 840, 'pairs_per_s': 56.0, 'resumed_from_observation': 0, 'device': 'NVIDIA GeForce RTX 5070 Ti Laptop GPU', 'peak_gpu_allocated_gib': 3.834, 'peak_gpu_reserved_gib': 5.592}
+== E2 Boston-SY val: 20 observations x 14 blocks
+  20/20 observations  4s  eta 0.0 min
+  unshifted error 16.80 m / 51.14 deg   {'seconds': 3.6, 'pairs_run': 280, 'pairs_per_s': 78.1, 'resumed_from_observation': 0, 'device': 'NVIDIA GeForce RTX 5070 Ti Laptop GPU', 'peak_gpu_allocated_gib': 2.033, 'peak_gpu_reserved_gib': 3.102}
+== E2 Boston-SY test: 60 observations x 14 blocks
+  60/60 observations  10s  eta 0.0 min
+  unshifted error 15.16 m / 43.00 deg   {'seconds': 9.9, 'pairs_run': 840, 'pairs_per_s': 84.6, 'resumed_from_observation': 0, 'device': 'NVIDIA GeForce RTX 5070 Ti Laptop GPU', 'peak_gpu_allocated_gib': 2.033, 'peak_gpu_reserved_gib': 3.102}
+== E2 Boston-CY val: 20 observations x 14 blocks
+  20/20 observations  4s  eta 0.0 min
+  unshifted error 21.24 m / 72.34 deg   {'seconds': 3.7, 'pairs_run': 280, 'pairs_per_s': 76.2, 'resumed_from_observation': 0, 'device': 'NVIDIA GeForce RTX 5070 Ti Laptop GPU', 'peak_gpu_allocated_gib': 2.033, 'peak_gpu_reserved_gib': 3.102}
+== E2 Boston-CY test: 60 observations x 14 blocks
+  60/60 observations  10s  eta 0.0 min
+  unshifted error 20.30 m / 63.18 deg   {'seconds': 9.6, 'pairs_run': 840, 'pairs_per_s': 87.3, 'resumed_from_observation': 0, 'device': 'NVIDIA GeForce RTX 5070 Ti Laptop GPU', 'peak_gpu_allocated_gib': 2.033, 'peak_gpu_reserved_gib': 3.102}
+== E9 Boston-SY val: 20 observations x 14 blocks
+  20/20 observations  4s  eta 0.0 min
+  unshifted error 17.21 m / 55.79 deg   {'seconds': 3.6, 'pairs_run': 280, 'pairs_per_s': 77.9, 'resumed_from_observation': 0, 'device': 'NVIDIA GeForce RTX 5070 Ti Laptop GPU', 'peak_gpu_allocated_gib': 2.033, 'peak_gpu_reserved_gib': 3.102}
+== E9 Boston-SY test: 60 observations x 14 blocks
+  60/60 observations  9s  eta 0.0 min
+  unshifted error 15.17 m / 57.82 deg   {'seconds': 9.5, 'pairs_run': 840, 'pairs_per_s': 88.7, 'resumed_from_observation': 0, 'device': 'NVIDIA GeForce RTX 5070 Ti Laptop GPU', 'peak_gpu_allocated_gib': 2.033, 'peak_gpu_reserved_gib': 3.102}
+== E9 Boston-CY val: 20 observations x 14 blocks
+  20/20 observations  4s  eta 0.0 min
+  unshifted error 20.47 m / 82.48 deg   {'seconds': 3.5, 'pairs_run': 280, 'pairs_per_s': 79.0, 'resumed_from_observation': 0, 'device': 'NVIDIA GeForce RTX 5070 Ti Laptop GPU', 'peak_gpu_allocated_gib': 2.033, 'peak_gpu_reserved_gib': 3.102}
+== E9 Boston-CY test: 60 observations x 14 blocks
+  60/60 observations  10s  eta 0.0 min
+  unshifted error 20.76 m / 62.98 deg   {'seconds': 9.7, 'pairs_run': 840, 'pairs_per_s': 86.5, 'resumed_from_observation': 0, 'device': 'NVIDIA GeForce RTX 5070 Ti Laptop GPU', 'peak_gpu_allocated_gib': 2.033, 'peak_gpu_reserved_gib': 3.102}
+original  strict load OK  105 tensors  17,134,600 parameters  fp32  PARCASGM_v5a  external/bearinguav/Bearing_UAV/cross_view/best_model.pth
+E2        strict load OK  111 tensors  17,676,746 parameters  fp16  coverage  models/released/E2/best_model.pth
+E9        strict load OK  111 tensors  17,676,681 parameters  fp16  adaptive_fifth_logit  models/released/E9/best_model.pth
+== original Boston-SY val: done, skipped
+== original Boston-SY test: done, skipped
+== original Boston-CY val: done, skipped
+== original Boston-CY test: done, skipped
+== E2 Boston-SY val: done, skipped
+== E2 Boston-SY test: done, skipped
+== E2 Boston-CY val: done, skipped
+== E2 Boston-CY test: done, skipped
+== E9 Boston-SY val: done, skipped
+== E9 Boston-SY test: done, skipped
+== E9 Boston-CY val: done, skipped
+== E9 Boston-CY test: done, skipped
