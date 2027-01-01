@@ -1,0 +1,2390 @@
+{
+  "SY/grid/original": {
+    "transfer": {
+      "max_softmax": {
+        "threshold": 0.29687856222970205,
+        "coverage": 0.031166666666666665,
+        "risk": 0.09982174688057041,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E2/validation_metrics.json [unconstrained, grid]"
+      },
+      "max_cosine": {
+        "threshold": 0.5028867125511169,
+        "coverage": 0.22205555555555556,
+        "risk": 0.09982486865148861,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E2/validation_metrics.json [unconstrained, grid]"
+      }
+    },
+    "recalibrated_on_boston_val": {
+      "max_softmax": {
+        "threshold": Infinity,
+        "coverage": 0.0,
+        "risk": NaN,
+        "attainable": false,
+        "risk_budget": 0.1
+      },
+      "max_cosine": {
+        "threshold": 0.9806433,
+        "coverage": 0.000125,
+        "risk": 0.0,
+        "attainable": true,
+        "risk_budget": 0.1
+      }
+    }
+  },
+  "SY/grid/E1": {
+    "transfer": {
+      "max_softmax": {
+        "threshold": 0.29687856222970205,
+        "coverage": 0.031166666666666665,
+        "risk": 0.09982174688057041,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E1/validation_metrics.json [unconstrained, grid]"
+      },
+      "max_cosine": {
+        "threshold": 0.5028867125511169,
+        "coverage": 0.22205555555555556,
+        "risk": 0.09982486865148861,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E1/validation_metrics.json [unconstrained, grid]"
+      },
+      "fifth_logit": {
+        "threshold": 0.07140401060504864,
+        "coverage": 0.08377777777777778,
+        "risk": 0.09946949602122016,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E1/validation_metrics.json [unconstrained, grid]"
+      }
+    },
+    "recalibrated_on_boston_val": {
+      "max_softmax": {
+        "threshold": Infinity,
+        "coverage": 0.0,
+        "risk": NaN,
+        "attainable": false,
+        "risk_budget": 0.1
+      },
+      "max_cosine": {
+        "threshold": 0.97988963,
+        "coverage": 0.000125,
+        "risk": 0.0,
+        "attainable": true,
+        "risk_budget": 0.1
+      },
+      "fifth_logit": {
+        "threshold": Infinity,
+        "coverage": 0.0,
+        "risk": NaN,
+        "attainable": false,
+        "risk_budget": 0.1
+      }
+    }
+  },
+  "SY/grid/E2": {
+    "transfer": {
+      "max_softmax": {
+        "threshold": 0.29687856222970205,
+        "coverage": 0.031166666666666665,
+        "risk": 0.09982174688057041,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E2/validation_metrics.json [unconstrained, grid]"
+      },
+      "max_cosine": {
+        "threshold": 0.5028867125511169,
+        "coverage": 0.22205555555555556,
+        "risk": 0.09982486865148861,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E2/validation_metrics.json [unconstrained, grid]"
+      },
+      "coverage_head": {
+        "threshold": 1.7919921875,
+        "coverage": 0.2828888888888889,
+        "risk": 0.09996072270227808,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E2/validation_metrics.json [unconstrained, grid]"
+      }
+    },
+    "recalibrated_on_boston_val": {
+      "max_softmax": {
+        "threshold": Infinity,
+        "coverage": 0.0,
+        "risk": NaN,
+        "attainable": false,
+        "risk_budget": 0.1
+      },
+      "max_cosine": {
+        "threshold": 0.97988963,
+        "coverage": 0.000125,
+        "risk": 0.0,
+        "attainable": true,
+        "risk_budget": 0.1
+      },
+      "coverage_head": {
+        "threshold": Infinity,
+        "coverage": 0.0,
+        "risk": NaN,
+        "attainable": false,
+        "risk_budget": 0.1
+      }
+    }
+  },
+  "SY/grid/E3": {
+    "transfer": {
+      "max_softmax": {
+        "threshold": 0.3093574356159938,
+        "coverage": 0.021777777777777778,
+        "risk": 0.09948979591836735,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E3/validation_metrics.json [unconstrained, grid]"
+      },
+      "max_cosine": {
+        "threshold": 0.42830750346183777,
+        "coverage": 0.2862222222222222,
+        "risk": 0.0999611801242236,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E3/validation_metrics.json [unconstrained, grid]"
+      },
+      "fifth_logit": {
+        "threshold": 0.10198035352831392,
+        "coverage": 0.17305555555555555,
+        "risk": 0.0998394863563403,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E3/validation_metrics.json [unconstrained, grid]"
+      }
+    },
+    "recalibrated_on_boston_val": {
+      "max_softmax": {
+        "threshold": Infinity,
+        "coverage": 0.0,
+        "risk": NaN,
+        "attainable": false,
+        "risk_budget": 0.1
+      },
+      "max_cosine": {
+        "threshold": 0.9821857,
+        "coverage": 6.25e-05,
+        "risk": 0.0,
+        "attainable": true,
+        "risk_budget": 0.1
+      },
+      "fifth_logit": {
+        "threshold": 0.6139455137362848,
+        "coverage": 0.001,
+        "risk": 0.0625,
+        "attainable": true,
+        "risk_budget": 0.1
+      }
+    }
+  },
+  "SY/grid/E4": {
+    "transfer": {
+      "max_softmax": {
+        "threshold": 0.2890809667674827,
+        "coverage": 0.094,
+        "risk": 0.09988179669030733,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E4/validation_metrics.json [unconstrained, grid]"
+      },
+      "max_cosine": {
+        "threshold": 0.41927969455718994,
+        "coverage": 0.3165,
+        "risk": 0.09987712831314727,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E4/validation_metrics.json [unconstrained, grid]"
+      },
+      "coverage_head": {
+        "threshold": 1.5009765625,
+        "coverage": 0.3273888888888889,
+        "risk": 0.09994909214322077,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E4/validation_metrics.json [unconstrained, grid]"
+      }
+    },
+    "recalibrated_on_boston_val": {
+      "max_softmax": {
+        "threshold": Infinity,
+        "coverage": 0.0,
+        "risk": NaN,
+        "attainable": false,
+        "risk_budget": 0.1
+      },
+      "max_cosine": {
+        "threshold": 0.9532316,
+        "coverage": 0.000625,
+        "risk": 0.1,
+        "attainable": true,
+        "risk_budget": 0.1
+      },
+      "coverage_head": {
+        "threshold": 33.40625,
+        "coverage": 0.00125,
+        "risk": 0.1,
+        "attainable": true,
+        "risk_budget": 0.1
+      }
+    }
+  },
+  "SY/grid/E5": {
+    "transfer": {
+      "max_softmax": {
+        "threshold": 0.29234447731863483,
+        "coverage": 0.049055555555555554,
+        "risk": 0.09966024915062288,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E5/validation_metrics.json [unconstrained, grid]"
+      },
+      "max_cosine": {
+        "threshold": 0.5136539936065674,
+        "coverage": 0.24661111111111111,
+        "risk": 0.09979725163325073,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E5/validation_metrics.json [unconstrained, grid]"
+      }
+    },
+    "recalibrated_on_boston_val": {
+      "max_softmax": {
+        "threshold": Infinity,
+        "coverage": 0.0,
+        "risk": NaN,
+        "attainable": false,
+        "risk_budget": 0.1
+      },
+      "max_cosine": {
+        "threshold": 0.70370317,
+        "coverage": 0.113125,
+        "risk": 0.1,
+        "attainable": true,
+        "risk_budget": 0.1
+      }
+    }
+  },
+  "SY/grid/E6": {
+    "transfer": {
+      "max_softmax": {
+        "threshold": 0.29070379312911393,
+        "coverage": 0.0895,
+        "risk": 0.09993792675356922,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E6/validation_metrics.json [unconstrained, grid]"
+      },
+      "max_cosine": {
+        "threshold": 0.3838757276535034,
+        "coverage": 0.32033333333333336,
+        "risk": 0.09989594172736732,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E6/validation_metrics.json [unconstrained, grid]"
+      },
+      "fifth_logit": {
+        "threshold": 0.0379867845972488,
+        "coverage": 0.2623888888888889,
+        "risk": 0.09993648105017996,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E6/validation_metrics.json [unconstrained, grid]"
+      },
+      "coverage_head": {
+        "threshold": 1.23828125,
+        "coverage": 0.3258333333333333,
+        "risk": 0.0999147485080989,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E6/validation_metrics.json [unconstrained, grid]"
+      }
+    },
+    "recalibrated_on_boston_val": {
+      "max_softmax": {
+        "threshold": Infinity,
+        "coverage": 0.0,
+        "risk": NaN,
+        "attainable": false,
+        "risk_budget": 0.1
+      },
+      "max_cosine": {
+        "threshold": 0.9560553,
+        "coverage": 0.0004375,
+        "risk": 0.0,
+        "attainable": true,
+        "risk_budget": 0.1
+      },
+      "fifth_logit": {
+        "threshold": 0.5365404535944664,
+        "coverage": 0.0009375,
+        "risk": 0.06666666666666667,
+        "attainable": true,
+        "risk_budget": 0.1
+      },
+      "coverage_head": {
+        "threshold": 58.0625,
+        "coverage": 0.0003125,
+        "risk": 0.0,
+        "attainable": true,
+        "risk_budget": 0.1
+      }
+    }
+  },
+  "SY/grid/E7": {
+    "transfer": {
+      "max_softmax": {
+        "threshold": 0.29687856222970205,
+        "coverage": 0.031166666666666665,
+        "risk": 0.09982174688057041,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E7/validation_metrics.json [unconstrained, grid]"
+      },
+      "max_cosine": {
+        "threshold": 0.5028867125511169,
+        "coverage": 0.22205555555555556,
+        "risk": 0.09982486865148861,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E7/validation_metrics.json [unconstrained, grid]"
+      },
+      "adaptive_fifth_logit": {
+        "threshold": 2.004282675527353,
+        "coverage": 0.2801666666666667,
+        "risk": 0.09994051160023795,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E7/validation_metrics.json [unconstrained, grid]"
+      }
+    },
+    "recalibrated_on_boston_val": {
+      "max_softmax": {
+        "threshold": Infinity,
+        "coverage": 0.0,
+        "risk": NaN,
+        "attainable": false,
+        "risk_budget": 0.1
+      },
+      "max_cosine": {
+        "threshold": 0.97988963,
+        "coverage": 0.000125,
+        "risk": 0.0,
+        "attainable": true,
+        "risk_budget": 0.1
+      },
+      "adaptive_fifth_logit": {
+        "threshold": 17.147685175950198,
+        "coverage": 0.0003125,
+        "risk": 0.0,
+        "attainable": true,
+        "risk_budget": 0.1
+      }
+    }
+  },
+  "SY/grid/E8": {
+    "transfer": {
+      "max_softmax": {
+        "threshold": 0.2908152088205341,
+        "coverage": 0.08016666666666666,
+        "risk": 0.0997920997920998,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E8/validation_metrics.json [unconstrained, grid]"
+      },
+      "max_cosine": {
+        "threshold": 0.41569942235946655,
+        "coverage": 0.31194444444444447,
+        "risk": 0.09991095280498664,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E8/validation_metrics.json [unconstrained, grid]"
+      },
+      "adaptive_fifth_logit": {
+        "threshold": 0.35249748323907704,
+        "coverage": 0.31955555555555554,
+        "risk": 0.09996522948539638,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E8/validation_metrics.json [unconstrained, grid]"
+      }
+    },
+    "recalibrated_on_boston_val": {
+      "max_softmax": {
+        "threshold": Infinity,
+        "coverage": 0.0,
+        "risk": NaN,
+        "attainable": false,
+        "risk_budget": 0.1
+      },
+      "max_cosine": {
+        "threshold": 0.9547109,
+        "coverage": 0.0006875,
+        "risk": 0.09090909090909091,
+        "attainable": true,
+        "risk_budget": 0.1
+      },
+      "adaptive_fifth_logit": {
+        "threshold": 9.997614857101174,
+        "coverage": 0.00625,
+        "risk": 0.1,
+        "attainable": true,
+        "risk_budget": 0.1
+      }
+    }
+  },
+  "SY/grid/E9": {
+    "transfer": {
+      "max_softmax": {
+        "threshold": 0.2919401449479319,
+        "coverage": 0.07305555555555555,
+        "risk": 0.09961977186311786,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E9/validation_metrics.json [unconstrained, grid]"
+      },
+      "max_cosine": {
+        "threshold": 0.41552430391311646,
+        "coverage": 0.2853333333333333,
+        "risk": 0.09988317757009346,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E9/validation_metrics.json [unconstrained, grid]"
+      },
+      "adaptive_fifth_logit": {
+        "threshold": 0.40979598249093985,
+        "coverage": 0.3013888888888889,
+        "risk": 0.09990783410138249,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E9/validation_metrics.json [unconstrained, grid]"
+      }
+    },
+    "recalibrated_on_boston_val": {
+      "max_softmax": {
+        "threshold": Infinity,
+        "coverage": 0.0,
+        "risk": NaN,
+        "attainable": false,
+        "risk_budget": 0.1
+      },
+      "max_cosine": {
+        "threshold": 0.933687,
+        "coverage": 0.001,
+        "risk": 0.0625,
+        "attainable": true,
+        "risk_budget": 0.1
+      },
+      "adaptive_fifth_logit": {
+        "threshold": 12.66831981186991,
+        "coverage": 0.0006875,
+        "risk": 0.09090909090909091,
+        "attainable": true,
+        "risk_budget": 0.1
+      }
+    }
+  },
+  "SY/grid/E9-C": {
+    "transfer": {
+      "max_softmax": {
+        "threshold": 0.29587905568714395,
+        "coverage": 0.05311111111111111,
+        "risk": 0.09937238493723849,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E9-C/validation_metrics.json [pose_constrained, grid]"
+      },
+      "max_cosine": {
+        "threshold": 0.4649863839149475,
+        "coverage": 0.2763333333333333,
+        "risk": 0.09991958182549256,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E9-C/validation_metrics.json [pose_constrained, grid]"
+      },
+      "adaptive_fifth_logit": {
+        "threshold": 2.1749814713540387,
+        "coverage": 0.2667777777777778,
+        "risk": 0.09995835068721366,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E9-C/validation_metrics.json [pose_constrained, grid]"
+      }
+    },
+    "recalibrated_on_boston_val": {
+      "max_softmax": {
+        "threshold": Infinity,
+        "coverage": 0.0,
+        "risk": NaN,
+        "attainable": false,
+        "risk_budget": 0.1
+      },
+      "max_cosine": {
+        "threshold": 0.97319937,
+        "coverage": 0.000125,
+        "risk": 0.0,
+        "attainable": true,
+        "risk_budget": 0.1
+      },
+      "adaptive_fifth_logit": {
+        "threshold": 6.603360450028932,
+        "coverage": 0.00275,
+        "risk": 0.09090909090909091,
+        "attainable": true,
+        "risk_budget": 0.1
+      }
+    }
+  },
+  "SY/grid/E10": {
+    "transfer": {
+      "max_softmax": {
+        "threshold": 0.26287655562164536,
+        "coverage": 5.555555555555556e-05,
+        "risk": 0.0,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E10/validation_metrics.json [unconstrained, grid]"
+      },
+      "max_cosine": {
+        "threshold": 0.9658536911010742,
+        "coverage": 0.05466666666666667,
+        "risk": 0.09857723577235772,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E10/validation_metrics.json [unconstrained, grid]"
+      },
+      "adaptive_fifth_logit": {
+        "threshold": 0.2122712028520639,
+        "coverage": 0.013944444444444445,
+        "risk": 0.099601593625498,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E10/validation_metrics.json [unconstrained, grid]"
+      }
+    },
+    "recalibrated_on_boston_val": {
+      "max_softmax": {
+        "threshold": 0.30918441547174197,
+        "coverage": 6.25e-05,
+        "risk": 0.0,
+        "attainable": true,
+        "risk_budget": 0.1
+      },
+      "max_cosine": {
+        "threshold": 0.97093576,
+        "coverage": 0.02025,
+        "risk": 0.09876543209876543,
+        "attainable": true,
+        "risk_budget": 0.1
+      },
+      "adaptive_fifth_logit": {
+        "threshold": 0.2131604868185497,
+        "coverage": 0.0073125,
+        "risk": 0.09401709401709402,
+        "attainable": true,
+        "risk_budget": 0.1
+      }
+    }
+  },
+  "SY/continuous/original": {
+    "transfer": {
+      "max_softmax": {
+        "threshold": 0.29736039850252377,
+        "coverage": 0.03278787878787879,
+        "risk": 0.09981515711645102,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E2/validation_metrics.json [unconstrained, continuous]"
+      },
+      "max_cosine": {
+        "threshold": 0.5270919799804688,
+        "coverage": 0.1746868686868687,
+        "risk": 0.09991904706834741,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E2/validation_metrics.json [unconstrained, continuous]"
+      }
+    },
+    "recalibrated_on_boston_val": {
+      "max_softmax": {
+        "threshold": 0.4022106124829796,
+        "coverage": 4.545454545454545e-05,
+        "risk": 0.0,
+        "attainable": true,
+        "risk_budget": 0.1
+      },
+      "max_cosine": {
+        "threshold": 0.6546193,
+        "coverage": 0.18334090909090908,
+        "risk": 0.09991322672616834,
+        "attainable": true,
+        "risk_budget": 0.1
+      }
+    }
+  },
+  "SY/continuous/E1": {
+    "transfer": {
+      "max_softmax": {
+        "threshold": 0.29736039850252377,
+        "coverage": 0.03278787878787879,
+        "risk": 0.09981515711645102,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E1/validation_metrics.json [unconstrained, continuous]"
+      },
+      "max_cosine": {
+        "threshold": 0.5270919799804688,
+        "coverage": 0.1746868686868687,
+        "risk": 0.09991904706834741,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E1/validation_metrics.json [unconstrained, continuous]"
+      },
+      "fifth_logit": {
+        "threshold": 0.1108500738939624,
+        "coverage": 0.034606060606060605,
+        "risk": 0.09982486865148861,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E1/validation_metrics.json [unconstrained, continuous]"
+      }
+    },
+    "recalibrated_on_boston_val": {
+      "max_softmax": {
+        "threshold": 0.40220758120841676,
+        "coverage": 4.545454545454545e-05,
+        "risk": 0.0,
+        "attainable": true,
+        "risk_budget": 0.1
+      },
+      "max_cosine": {
+        "threshold": 0.65462255,
+        "coverage": 0.18329545454545454,
+        "risk": 0.09993800371977682,
+        "attainable": true,
+        "risk_budget": 0.1
+      },
+      "fifth_logit": {
+        "threshold": 0.35038169491813864,
+        "coverage": 0.002340909090909091,
+        "risk": 0.0970873786407767,
+        "attainable": true,
+        "risk_budget": 0.1
+      }
+    }
+  },
+  "SY/continuous/E2": {
+    "transfer": {
+      "max_softmax": {
+        "threshold": 0.29736039850252377,
+        "coverage": 0.03278787878787879,
+        "risk": 0.09981515711645102,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E2/validation_metrics.json [unconstrained, continuous]"
+      },
+      "max_cosine": {
+        "threshold": 0.5270919799804688,
+        "coverage": 0.1746868686868687,
+        "risk": 0.09991904706834741,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E2/validation_metrics.json [unconstrained, continuous]"
+      },
+      "coverage_head": {
+        "threshold": 2.306640625,
+        "coverage": 0.26654545454545453,
+        "risk": 0.09989389116264968,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E2/validation_metrics.json [unconstrained, continuous]"
+      }
+    },
+    "recalibrated_on_boston_val": {
+      "max_softmax": {
+        "threshold": 0.40220758120841676,
+        "coverage": 4.545454545454545e-05,
+        "risk": 0.0,
+        "attainable": true,
+        "risk_budget": 0.1
+      },
+      "max_cosine": {
+        "threshold": 0.65462255,
+        "coverage": 0.18329545454545454,
+        "risk": 0.09993800371977682,
+        "attainable": true,
+        "risk_budget": 0.1
+      },
+      "coverage_head": {
+        "threshold": 39.4375,
+        "coverage": 9.09090909090909e-05,
+        "risk": 0.0,
+        "attainable": true,
+        "risk_budget": 0.1
+      }
+    }
+  },
+  "SY/continuous/E3": {
+    "transfer": {
+      "max_softmax": {
+        "threshold": 0.30805226695749244,
+        "coverage": 0.03333333333333333,
+        "risk": 0.1,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E3/validation_metrics.json [unconstrained, continuous]"
+      },
+      "max_cosine": {
+        "threshold": 0.4396849572658539,
+        "coverage": 0.28569696969696967,
+        "risk": 0.09998585772875124,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E3/validation_metrics.json [unconstrained, continuous]"
+      },
+      "fifth_logit": {
+        "threshold": 0.11786743497325358,
+        "coverage": 0.1440808080808081,
+        "risk": 0.09997195737521032,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E3/validation_metrics.json [unconstrained, continuous]"
+      }
+    },
+    "recalibrated_on_boston_val": {
+      "max_softmax": {
+        "threshold": 0.39396057359023956,
+        "coverage": 4.545454545454545e-05,
+        "risk": 0.0,
+        "attainable": true,
+        "risk_budget": 0.1
+      },
+      "max_cosine": {
+        "threshold": 0.9903587,
+        "coverage": 9.09090909090909e-05,
+        "risk": 0.0,
+        "attainable": true,
+        "risk_budget": 0.1
+      },
+      "fifth_logit": {
+        "threshold": 0.5278293726183145,
+        "coverage": 0.0025,
+        "risk": 0.1,
+        "attainable": true,
+        "risk_budget": 0.1
+      }
+    }
+  },
+  "SY/continuous/E4": {
+    "transfer": {
+      "max_softmax": {
+        "threshold": 0.28900357913644154,
+        "coverage": 0.0968080808080808,
+        "risk": 0.09995826377295493,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E4/validation_metrics.json [unconstrained, continuous]"
+      },
+      "max_cosine": {
+        "threshold": 0.43082961440086365,
+        "coverage": 0.317050505050505,
+        "risk": 0.09997451255256785,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E4/validation_metrics.json [unconstrained, continuous]"
+      },
+      "coverage_head": {
+        "threshold": 2.162109375,
+        "coverage": 0.3285050505050505,
+        "risk": 0.0999938503167087,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E4/validation_metrics.json [unconstrained, continuous]"
+      }
+    },
+    "recalibrated_on_boston_val": {
+      "max_softmax": {
+        "threshold": 0.3986967206885889,
+        "coverage": 2.2727272727272726e-05,
+        "risk": 0.0,
+        "attainable": true,
+        "risk_budget": 0.1
+      },
+      "max_cosine": {
+        "threshold": 0.64725685,
+        "coverage": 0.18431818181818183,
+        "risk": 0.1,
+        "attainable": true,
+        "risk_budget": 0.1
+      },
+      "coverage_head": {
+        "threshold": 30.140625,
+        "coverage": 0.002318181818181818,
+        "risk": 0.09803921568627451,
+        "attainable": true,
+        "risk_budget": 0.1
+      }
+    }
+  },
+  "SY/continuous/E5": {
+    "transfer": {
+      "max_softmax": {
+        "threshold": 0.2924544844745805,
+        "coverage": 0.05298989898989899,
+        "risk": 0.09988562714449103,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E5/validation_metrics.json [unconstrained, continuous]"
+      },
+      "max_cosine": {
+        "threshold": 0.5312012434005737,
+        "coverage": 0.22385858585858587,
+        "risk": 0.09999097554372349,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E5/validation_metrics.json [unconstrained, continuous]"
+      }
+    },
+    "recalibrated_on_boston_val": {
+      "max_softmax": {
+        "threshold": 0.39533974151443,
+        "coverage": 2.2727272727272726e-05,
+        "risk": 0.0,
+        "attainable": true,
+        "risk_budget": 0.1
+      },
+      "max_cosine": {
+        "threshold": 0.6822974,
+        "coverage": 0.20913636363636365,
+        "risk": 0.099978265594436,
+        "attainable": true,
+        "risk_budget": 0.1
+      }
+    }
+  },
+  "SY/continuous/E6": {
+    "transfer": {
+      "max_softmax": {
+        "threshold": 0.28921050438701834,
+        "coverage": 0.1030909090909091,
+        "risk": 0.09994121105232216,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E6/validation_metrics.json [unconstrained, continuous]"
+      },
+      "max_cosine": {
+        "threshold": 0.3941010534763336,
+        "coverage": 0.3231111111111111,
+        "risk": 0.09997499062148306,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E6/validation_metrics.json [unconstrained, continuous]"
+      },
+      "fifth_logit": {
+        "threshold": 0.056240576066653114,
+        "coverage": 0.21525252525252525,
+        "risk": 0.0999530736743313,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E6/validation_metrics.json [unconstrained, continuous]"
+      },
+      "coverage_head": {
+        "threshold": 2.40625,
+        "coverage": 0.3288888888888889,
+        "risk": 0.09993857493857494,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E6/validation_metrics.json [unconstrained, continuous]"
+      }
+    },
+    "recalibrated_on_boston_val": {
+      "max_softmax": {
+        "threshold": 0.3945573552363821,
+        "coverage": 2.2727272727272726e-05,
+        "risk": 0.0,
+        "attainable": true,
+        "risk_budget": 0.1
+      },
+      "max_cosine": {
+        "threshold": 0.9906895,
+        "coverage": 2.2727272727272726e-05,
+        "risk": 0.0,
+        "attainable": true,
+        "risk_budget": 0.1
+      },
+      "fifth_logit": {
+        "threshold": 0.47779892184606076,
+        "coverage": 0.0023636363636363638,
+        "risk": 0.09615384615384616,
+        "attainable": true,
+        "risk_budget": 0.1
+      },
+      "coverage_head": {
+        "threshold": 47.90625,
+        "coverage": 0.002181818181818182,
+        "risk": 0.09375,
+        "attainable": true,
+        "risk_budget": 0.1
+      }
+    }
+  },
+  "SY/continuous/E7": {
+    "transfer": {
+      "max_softmax": {
+        "threshold": 0.29736039850252377,
+        "coverage": 0.03278787878787879,
+        "risk": 0.09981515711645102,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E7/validation_metrics.json [unconstrained, continuous]"
+      },
+      "max_cosine": {
+        "threshold": 0.5270919799804688,
+        "coverage": 0.1746868686868687,
+        "risk": 0.09991904706834741,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E7/validation_metrics.json [unconstrained, continuous]"
+      },
+      "adaptive_fifth_logit": {
+        "threshold": 2.9322373459588813,
+        "coverage": 0.2528080808080808,
+        "risk": 0.09996803579990411,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E7/validation_metrics.json [unconstrained, continuous]"
+      }
+    },
+    "recalibrated_on_boston_val": {
+      "max_softmax": {
+        "threshold": 0.40220758120841676,
+        "coverage": 4.545454545454545e-05,
+        "risk": 0.0,
+        "attainable": true,
+        "risk_budget": 0.1
+      },
+      "max_cosine": {
+        "threshold": 0.65462255,
+        "coverage": 0.18329545454545454,
+        "risk": 0.09993800371977682,
+        "attainable": true,
+        "risk_budget": 0.1
+      },
+      "adaptive_fifth_logit": {
+        "threshold": 15.3410348107912,
+        "coverage": 0.0012727272727272728,
+        "risk": 0.08928571428571429,
+        "attainable": true,
+        "risk_budget": 0.1
+      }
+    }
+  },
+  "SY/continuous/E8": {
+    "transfer": {
+      "max_softmax": {
+        "threshold": 0.2894944122776278,
+        "coverage": 0.09294949494949495,
+        "risk": 0.099978265594436,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E8/validation_metrics.json [unconstrained, continuous]"
+      },
+      "max_cosine": {
+        "threshold": 0.42772620916366577,
+        "coverage": 0.3037575757575758,
+        "risk": 0.09996009577015164,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E8/validation_metrics.json [unconstrained, continuous]"
+      },
+      "adaptive_fifth_logit": {
+        "threshold": 1.1452209294145468,
+        "coverage": 0.3122020202020202,
+        "risk": 0.09997411673353176,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E8/validation_metrics.json [unconstrained, continuous]"
+      }
+    },
+    "recalibrated_on_boston_val": {
+      "max_softmax": {
+        "threshold": 0.39243178138863577,
+        "coverage": 2.2727272727272726e-05,
+        "risk": 0.0,
+        "attainable": true,
+        "risk_budget": 0.1
+      },
+      "max_cosine": {
+        "threshold": 0.6382911,
+        "coverage": 0.17909090909090908,
+        "risk": 0.1,
+        "attainable": true,
+        "risk_budget": 0.1
+      },
+      "adaptive_fifth_logit": {
+        "threshold": 10.008014837139363,
+        "coverage": 0.005931818181818182,
+        "risk": 0.09961685823754789,
+        "attainable": true,
+        "risk_budget": 0.1
+      }
+    }
+  },
+  "SY/continuous/E9": {
+    "transfer": {
+      "max_softmax": {
+        "threshold": 0.2928741211308734,
+        "coverage": 0.06802020202020202,
+        "risk": 0.0997920997920998,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E9/validation_metrics.json [unconstrained, continuous]"
+      },
+      "max_cosine": {
+        "threshold": 0.4308467507362366,
+        "coverage": 0.2582424242424242,
+        "risk": 0.09997653133067355,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E9/validation_metrics.json [unconstrained, continuous]"
+      },
+      "adaptive_fifth_logit": {
+        "threshold": 1.3805406500466637,
+        "coverage": 0.2693333333333333,
+        "risk": 0.09998499849984999,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E9/validation_metrics.json [unconstrained, continuous]"
+      }
+    },
+    "recalibrated_on_boston_val": {
+      "max_softmax": {
+        "threshold": Infinity,
+        "coverage": 0.0,
+        "risk": NaN,
+        "attainable": false,
+        "risk_budget": 0.1
+      },
+      "max_cosine": {
+        "threshold": 0.98493296,
+        "coverage": 6.818181818181818e-05,
+        "risk": 0.0,
+        "attainable": true,
+        "risk_budget": 0.1
+      },
+      "adaptive_fifth_logit": {
+        "threshold": 11.853193361488294,
+        "coverage": 0.0020454545454545456,
+        "risk": 0.1,
+        "attainable": true,
+        "risk_budget": 0.1
+      }
+    }
+  },
+  "SY/continuous/E9-C": {
+    "transfer": {
+      "max_softmax": {
+        "threshold": 0.29699398159995,
+        "coverage": 0.05052525252525253,
+        "risk": 0.09996001599360256,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E9-C/validation_metrics.json [pose_constrained, continuous]"
+      },
+      "max_cosine": {
+        "threshold": 0.4838588237762451,
+        "coverage": 0.24434343434343433,
+        "risk": 0.09995866060355518,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E9-C/validation_metrics.json [pose_constrained, continuous]"
+      },
+      "adaptive_fifth_logit": {
+        "threshold": 2.7080163867035822,
+        "coverage": 0.23054545454545455,
+        "risk": 0.09998247458815282,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E9-C/validation_metrics.json [pose_constrained, continuous]"
+      }
+    },
+    "recalibrated_on_boston_val": {
+      "max_softmax": {
+        "threshold": 0.3995824964758322,
+        "coverage": 2.2727272727272726e-05,
+        "risk": 0.0,
+        "attainable": true,
+        "risk_budget": 0.1
+      },
+      "max_cosine": {
+        "threshold": 0.6839028,
+        "coverage": 0.14275,
+        "risk": 0.09998407896831715,
+        "attainable": true,
+        "risk_budget": 0.1
+      },
+      "adaptive_fifth_logit": {
+        "threshold": 6.3672539951881095,
+        "coverage": 0.010045454545454545,
+        "risk": 0.09954751131221719,
+        "attainable": true,
+        "risk_budget": 0.1
+      }
+    }
+  },
+  "SY/continuous/E10": {
+    "transfer": {
+      "max_softmax": {
+        "threshold": 0.25995041898897636,
+        "coverage": 0.0004646464646464646,
+        "risk": 0.08695652173913043,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E10/validation_metrics.json [unconstrained, continuous]"
+      },
+      "max_cosine": {
+        "threshold": 0.9686606526374817,
+        "coverage": 0.036686868686868684,
+        "risk": 0.09966960352422907,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E10/validation_metrics.json [unconstrained, continuous]"
+      },
+      "adaptive_fifth_logit": {
+        "threshold": 0.21796991409201727,
+        "coverage": 0.0016363636363636363,
+        "risk": 0.09876543209876543,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E10/validation_metrics.json [unconstrained, continuous]"
+      }
+    },
+    "recalibrated_on_boston_val": {
+      "max_softmax": {
+        "threshold": 0.3178855663805871,
+        "coverage": 2.2727272727272726e-05,
+        "risk": 0.0,
+        "attainable": true,
+        "risk_budget": 0.1
+      },
+      "max_cosine": {
+        "threshold": 0.9690794,
+        "coverage": 0.038431818181818185,
+        "risk": 0.09994086339444117,
+        "attainable": true,
+        "risk_budget": 0.1
+      },
+      "adaptive_fifth_logit": {
+        "threshold": 0.22227575335633265,
+        "coverage": 9.09090909090909e-05,
+        "risk": 0.0,
+        "attainable": true,
+        "risk_budget": 0.1
+      }
+    }
+  },
+  "CY/grid/original": {
+    "transfer": {
+      "max_softmax": {
+        "threshold": 0.29687856222970205,
+        "coverage": 0.031166666666666665,
+        "risk": 0.09982174688057041,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E2/validation_metrics.json [unconstrained, grid]"
+      },
+      "max_cosine": {
+        "threshold": 0.5028867125511169,
+        "coverage": 0.22205555555555556,
+        "risk": 0.09982486865148861,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E2/validation_metrics.json [unconstrained, grid]"
+      }
+    },
+    "recalibrated_on_boston_val": {
+      "max_softmax": {
+        "threshold": Infinity,
+        "coverage": 0.0,
+        "risk": NaN,
+        "attainable": false,
+        "risk_budget": 0.1
+      },
+      "max_cosine": {
+        "threshold": 0.87300515,
+        "coverage": 0.0004375,
+        "risk": 0.0,
+        "attainable": true,
+        "risk_budget": 0.1
+      }
+    }
+  },
+  "CY/grid/E1": {
+    "transfer": {
+      "max_softmax": {
+        "threshold": 0.29687856222970205,
+        "coverage": 0.031166666666666665,
+        "risk": 0.09982174688057041,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E1/validation_metrics.json [unconstrained, grid]"
+      },
+      "max_cosine": {
+        "threshold": 0.5028867125511169,
+        "coverage": 0.22205555555555556,
+        "risk": 0.09982486865148861,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E1/validation_metrics.json [unconstrained, grid]"
+      },
+      "fifth_logit": {
+        "threshold": 0.07140401060504864,
+        "coverage": 0.08377777777777778,
+        "risk": 0.09946949602122016,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E1/validation_metrics.json [unconstrained, grid]"
+      }
+    },
+    "recalibrated_on_boston_val": {
+      "max_softmax": {
+        "threshold": Infinity,
+        "coverage": 0.0,
+        "risk": NaN,
+        "attainable": false,
+        "risk_budget": 0.1
+      },
+      "max_cosine": {
+        "threshold": 0.8730464,
+        "coverage": 0.0004375,
+        "risk": 0.0,
+        "attainable": true,
+        "risk_budget": 0.1
+      },
+      "fifth_logit": {
+        "threshold": 0.36736501539698097,
+        "coverage": 0.000125,
+        "risk": 0.0,
+        "attainable": true,
+        "risk_budget": 0.1
+      }
+    }
+  },
+  "CY/grid/E2": {
+    "transfer": {
+      "max_softmax": {
+        "threshold": 0.29687856222970205,
+        "coverage": 0.031166666666666665,
+        "risk": 0.09982174688057041,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E2/validation_metrics.json [unconstrained, grid]"
+      },
+      "max_cosine": {
+        "threshold": 0.5028867125511169,
+        "coverage": 0.22205555555555556,
+        "risk": 0.09982486865148861,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E2/validation_metrics.json [unconstrained, grid]"
+      },
+      "coverage_head": {
+        "threshold": 1.7919921875,
+        "coverage": 0.2828888888888889,
+        "risk": 0.09996072270227808,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E2/validation_metrics.json [unconstrained, grid]"
+      }
+    },
+    "recalibrated_on_boston_val": {
+      "max_softmax": {
+        "threshold": Infinity,
+        "coverage": 0.0,
+        "risk": NaN,
+        "attainable": false,
+        "risk_budget": 0.1
+      },
+      "max_cosine": {
+        "threshold": 0.8730464,
+        "coverage": 0.0004375,
+        "risk": 0.0,
+        "attainable": true,
+        "risk_budget": 0.1
+      },
+      "coverage_head": {
+        "threshold": Infinity,
+        "coverage": 0.0,
+        "risk": NaN,
+        "attainable": false,
+        "risk_budget": 0.1
+      }
+    }
+  },
+  "CY/grid/E3": {
+    "transfer": {
+      "max_softmax": {
+        "threshold": 0.3093574356159938,
+        "coverage": 0.021777777777777778,
+        "risk": 0.09948979591836735,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E3/validation_metrics.json [unconstrained, grid]"
+      },
+      "max_cosine": {
+        "threshold": 0.42830750346183777,
+        "coverage": 0.2862222222222222,
+        "risk": 0.0999611801242236,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E3/validation_metrics.json [unconstrained, grid]"
+      },
+      "fifth_logit": {
+        "threshold": 0.10198035352831392,
+        "coverage": 0.17305555555555555,
+        "risk": 0.0998394863563403,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E3/validation_metrics.json [unconstrained, grid]"
+      }
+    },
+    "recalibrated_on_boston_val": {
+      "max_softmax": {
+        "threshold": Infinity,
+        "coverage": 0.0,
+        "risk": NaN,
+        "attainable": false,
+        "risk_budget": 0.1
+      },
+      "max_cosine": {
+        "threshold": 0.8925147,
+        "coverage": 0.00075,
+        "risk": 0.08333333333333333,
+        "attainable": true,
+        "risk_budget": 0.1
+      },
+      "fifth_logit": {
+        "threshold": Infinity,
+        "coverage": 0.0,
+        "risk": NaN,
+        "attainable": false,
+        "risk_budget": 0.1
+      }
+    }
+  },
+  "CY/grid/E4": {
+    "transfer": {
+      "max_softmax": {
+        "threshold": 0.2890809667674827,
+        "coverage": 0.094,
+        "risk": 0.09988179669030733,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E4/validation_metrics.json [unconstrained, grid]"
+      },
+      "max_cosine": {
+        "threshold": 0.41927969455718994,
+        "coverage": 0.3165,
+        "risk": 0.09987712831314727,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E4/validation_metrics.json [unconstrained, grid]"
+      },
+      "coverage_head": {
+        "threshold": 1.5009765625,
+        "coverage": 0.3273888888888889,
+        "risk": 0.09994909214322077,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E4/validation_metrics.json [unconstrained, grid]"
+      }
+    },
+    "recalibrated_on_boston_val": {
+      "max_softmax": {
+        "threshold": Infinity,
+        "coverage": 0.0,
+        "risk": NaN,
+        "attainable": false,
+        "risk_budget": 0.1
+      },
+      "max_cosine": {
+        "threshold": 0.85790265,
+        "coverage": 0.000875,
+        "risk": 0.07142857142857142,
+        "attainable": true,
+        "risk_budget": 0.1
+      },
+      "coverage_head": {
+        "threshold": 28.96875,
+        "coverage": 0.000125,
+        "risk": 0.0,
+        "attainable": true,
+        "risk_budget": 0.1
+      }
+    }
+  },
+  "CY/grid/E5": {
+    "transfer": {
+      "max_softmax": {
+        "threshold": 0.29234447731863483,
+        "coverage": 0.049055555555555554,
+        "risk": 0.09966024915062288,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E5/validation_metrics.json [unconstrained, grid]"
+      },
+      "max_cosine": {
+        "threshold": 0.5136539936065674,
+        "coverage": 0.24661111111111111,
+        "risk": 0.09979725163325073,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E5/validation_metrics.json [unconstrained, grid]"
+      }
+    },
+    "recalibrated_on_boston_val": {
+      "max_softmax": {
+        "threshold": Infinity,
+        "coverage": 0.0,
+        "risk": NaN,
+        "attainable": false,
+        "risk_budget": 0.1
+      },
+      "max_cosine": {
+        "threshold": 0.8730882,
+        "coverage": 0.000625,
+        "risk": 0.1,
+        "attainable": true,
+        "risk_budget": 0.1
+      }
+    }
+  },
+  "CY/grid/E6": {
+    "transfer": {
+      "max_softmax": {
+        "threshold": 0.29070379312911393,
+        "coverage": 0.0895,
+        "risk": 0.09993792675356922,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E6/validation_metrics.json [unconstrained, grid]"
+      },
+      "max_cosine": {
+        "threshold": 0.3838757276535034,
+        "coverage": 0.32033333333333336,
+        "risk": 0.09989594172736732,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E6/validation_metrics.json [unconstrained, grid]"
+      },
+      "fifth_logit": {
+        "threshold": 0.0379867845972488,
+        "coverage": 0.2623888888888889,
+        "risk": 0.09993648105017996,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E6/validation_metrics.json [unconstrained, grid]"
+      },
+      "coverage_head": {
+        "threshold": 1.23828125,
+        "coverage": 0.3258333333333333,
+        "risk": 0.0999147485080989,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E6/validation_metrics.json [unconstrained, grid]"
+      }
+    },
+    "recalibrated_on_boston_val": {
+      "max_softmax": {
+        "threshold": Infinity,
+        "coverage": 0.0,
+        "risk": NaN,
+        "attainable": false,
+        "risk_budget": 0.1
+      },
+      "max_cosine": {
+        "threshold": 0.8585124,
+        "coverage": 0.00075,
+        "risk": 0.08333333333333333,
+        "attainable": true,
+        "risk_budget": 0.1
+      },
+      "fifth_logit": {
+        "threshold": 0.4802332903804629,
+        "coverage": 0.0001875,
+        "risk": 0.0,
+        "attainable": true,
+        "risk_budget": 0.1
+      },
+      "coverage_head": {
+        "threshold": 47.9375,
+        "coverage": 0.000125,
+        "risk": 0.0,
+        "attainable": true,
+        "risk_budget": 0.1
+      }
+    }
+  },
+  "CY/grid/E7": {
+    "transfer": {
+      "max_softmax": {
+        "threshold": 0.29687856222970205,
+        "coverage": 0.031166666666666665,
+        "risk": 0.09982174688057041,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E7/validation_metrics.json [unconstrained, grid]"
+      },
+      "max_cosine": {
+        "threshold": 0.5028867125511169,
+        "coverage": 0.22205555555555556,
+        "risk": 0.09982486865148861,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E7/validation_metrics.json [unconstrained, grid]"
+      },
+      "adaptive_fifth_logit": {
+        "threshold": 2.004282675527353,
+        "coverage": 0.2801666666666667,
+        "risk": 0.09994051160023795,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E7/validation_metrics.json [unconstrained, grid]"
+      }
+    },
+    "recalibrated_on_boston_val": {
+      "max_softmax": {
+        "threshold": Infinity,
+        "coverage": 0.0,
+        "risk": NaN,
+        "attainable": false,
+        "risk_budget": 0.1
+      },
+      "max_cosine": {
+        "threshold": 0.8730464,
+        "coverage": 0.0004375,
+        "risk": 0.0,
+        "attainable": true,
+        "risk_budget": 0.1
+      },
+      "adaptive_fifth_logit": {
+        "threshold": 16.392479611824356,
+        "coverage": 0.000125,
+        "risk": 0.0,
+        "attainable": true,
+        "risk_budget": 0.1
+      }
+    }
+  },
+  "CY/grid/E8": {
+    "transfer": {
+      "max_softmax": {
+        "threshold": 0.2908152088205341,
+        "coverage": 0.08016666666666666,
+        "risk": 0.0997920997920998,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E8/validation_metrics.json [unconstrained, grid]"
+      },
+      "max_cosine": {
+        "threshold": 0.41569942235946655,
+        "coverage": 0.31194444444444447,
+        "risk": 0.09991095280498664,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E8/validation_metrics.json [unconstrained, grid]"
+      },
+      "adaptive_fifth_logit": {
+        "threshold": 0.35249748323907704,
+        "coverage": 0.31955555555555554,
+        "risk": 0.09996522948539638,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E8/validation_metrics.json [unconstrained, grid]"
+      }
+    },
+    "recalibrated_on_boston_val": {
+      "max_softmax": {
+        "threshold": Infinity,
+        "coverage": 0.0,
+        "risk": NaN,
+        "attainable": false,
+        "risk_budget": 0.1
+      },
+      "max_cosine": {
+        "threshold": 0.8642015,
+        "coverage": 0.0006875,
+        "risk": 0.09090909090909091,
+        "attainable": true,
+        "risk_budget": 0.1
+      },
+      "adaptive_fifth_logit": {
+        "threshold": 10.761966536202426,
+        "coverage": 0.0001875,
+        "risk": 0.0,
+        "attainable": true,
+        "risk_budget": 0.1
+      }
+    }
+  },
+  "CY/grid/E9": {
+    "transfer": {
+      "max_softmax": {
+        "threshold": 0.2919401449479319,
+        "coverage": 0.07305555555555555,
+        "risk": 0.09961977186311786,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E9/validation_metrics.json [unconstrained, grid]"
+      },
+      "max_cosine": {
+        "threshold": 0.41552430391311646,
+        "coverage": 0.2853333333333333,
+        "risk": 0.09988317757009346,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E9/validation_metrics.json [unconstrained, grid]"
+      },
+      "adaptive_fifth_logit": {
+        "threshold": 0.40979598249093985,
+        "coverage": 0.3013888888888889,
+        "risk": 0.09990783410138249,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E9/validation_metrics.json [unconstrained, grid]"
+      }
+    },
+    "recalibrated_on_boston_val": {
+      "max_softmax": {
+        "threshold": Infinity,
+        "coverage": 0.0,
+        "risk": NaN,
+        "attainable": false,
+        "risk_budget": 0.1
+      },
+      "max_cosine": {
+        "threshold": 0.8492161,
+        "coverage": 0.000875,
+        "risk": 0.07142857142857142,
+        "attainable": true,
+        "risk_budget": 0.1
+      },
+      "adaptive_fifth_logit": {
+        "threshold": Infinity,
+        "coverage": 0.0,
+        "risk": NaN,
+        "attainable": false,
+        "risk_budget": 0.1
+      }
+    }
+  },
+  "CY/grid/E9-C": {
+    "transfer": {
+      "max_softmax": {
+        "threshold": 0.29587905568714395,
+        "coverage": 0.05311111111111111,
+        "risk": 0.09937238493723849,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E9-C/validation_metrics.json [pose_constrained, grid]"
+      },
+      "max_cosine": {
+        "threshold": 0.4649863839149475,
+        "coverage": 0.2763333333333333,
+        "risk": 0.09991958182549256,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E9-C/validation_metrics.json [pose_constrained, grid]"
+      },
+      "adaptive_fifth_logit": {
+        "threshold": 2.1749814713540387,
+        "coverage": 0.2667777777777778,
+        "risk": 0.09995835068721366,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E9-C/validation_metrics.json [pose_constrained, grid]"
+      }
+    },
+    "recalibrated_on_boston_val": {
+      "max_softmax": {
+        "threshold": Infinity,
+        "coverage": 0.0,
+        "risk": NaN,
+        "attainable": false,
+        "risk_budget": 0.1
+      },
+      "max_cosine": {
+        "threshold": 0.8657572,
+        "coverage": 0.00075,
+        "risk": 0.08333333333333333,
+        "attainable": true,
+        "risk_budget": 0.1
+      },
+      "adaptive_fifth_logit": {
+        "threshold": Infinity,
+        "coverage": 0.0,
+        "risk": NaN,
+        "attainable": false,
+        "risk_budget": 0.1
+      }
+    }
+  },
+  "CY/grid/E10": {
+    "transfer": {
+      "max_softmax": {
+        "threshold": 0.26287655562164536,
+        "coverage": 5.555555555555556e-05,
+        "risk": 0.0,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E10/validation_metrics.json [unconstrained, grid]"
+      },
+      "max_cosine": {
+        "threshold": 0.9658536911010742,
+        "coverage": 0.05466666666666667,
+        "risk": 0.09857723577235772,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E10/validation_metrics.json [unconstrained, grid]"
+      },
+      "adaptive_fifth_logit": {
+        "threshold": 0.2122712028520639,
+        "coverage": 0.013944444444444445,
+        "risk": 0.099601593625498,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E10/validation_metrics.json [unconstrained, grid]"
+      }
+    },
+    "recalibrated_on_boston_val": {
+      "max_softmax": {
+        "threshold": Infinity,
+        "coverage": 0.0,
+        "risk": NaN,
+        "attainable": false,
+        "risk_budget": 0.1
+      },
+      "max_cosine": {
+        "threshold": 0.9695426,
+        "coverage": 0.0035,
+        "risk": 0.08928571428571429,
+        "attainable": true,
+        "risk_budget": 0.1
+      },
+      "adaptive_fifth_logit": {
+        "threshold": Infinity,
+        "coverage": 0.0,
+        "risk": NaN,
+        "attainable": false,
+        "risk_budget": 0.1
+      }
+    }
+  },
+  "CY/continuous/original": {
+    "transfer": {
+      "max_softmax": {
+        "threshold": 0.29736039850252377,
+        "coverage": 0.03278787878787879,
+        "risk": 0.09981515711645102,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E2/validation_metrics.json [unconstrained, continuous]"
+      },
+      "max_cosine": {
+        "threshold": 0.5270919799804688,
+        "coverage": 0.1746868686868687,
+        "risk": 0.09991904706834741,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E2/validation_metrics.json [unconstrained, continuous]"
+      }
+    },
+    "recalibrated_on_boston_val": {
+      "max_softmax": {
+        "threshold": Infinity,
+        "coverage": 0.0,
+        "risk": NaN,
+        "attainable": false,
+        "risk_budget": 0.1
+      },
+      "max_cosine": {
+        "threshold": 0.8617698,
+        "coverage": 0.0006818181818181819,
+        "risk": 0.1,
+        "attainable": true,
+        "risk_budget": 0.1
+      }
+    }
+  },
+  "CY/continuous/E1": {
+    "transfer": {
+      "max_softmax": {
+        "threshold": 0.29736039850252377,
+        "coverage": 0.03278787878787879,
+        "risk": 0.09981515711645102,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E1/validation_metrics.json [unconstrained, continuous]"
+      },
+      "max_cosine": {
+        "threshold": 0.5270919799804688,
+        "coverage": 0.1746868686868687,
+        "risk": 0.09991904706834741,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E1/validation_metrics.json [unconstrained, continuous]"
+      },
+      "fifth_logit": {
+        "threshold": 0.1108500738939624,
+        "coverage": 0.034606060606060605,
+        "risk": 0.09982486865148861,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E1/validation_metrics.json [unconstrained, continuous]"
+      }
+    },
+    "recalibrated_on_boston_val": {
+      "max_softmax": {
+        "threshold": Infinity,
+        "coverage": 0.0,
+        "risk": NaN,
+        "attainable": false,
+        "risk_budget": 0.1
+      },
+      "max_cosine": {
+        "threshold": 0.86006117,
+        "coverage": 0.0007045454545454546,
+        "risk": 0.0967741935483871,
+        "attainable": true,
+        "risk_budget": 0.1
+      },
+      "fifth_logit": {
+        "threshold": 0.3052420115815204,
+        "coverage": 0.0009090909090909091,
+        "risk": 0.1,
+        "attainable": true,
+        "risk_budget": 0.1
+      }
+    }
+  },
+  "CY/continuous/E2": {
+    "transfer": {
+      "max_softmax": {
+        "threshold": 0.29736039850252377,
+        "coverage": 0.03278787878787879,
+        "risk": 0.09981515711645102,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E2/validation_metrics.json [unconstrained, continuous]"
+      },
+      "max_cosine": {
+        "threshold": 0.5270919799804688,
+        "coverage": 0.1746868686868687,
+        "risk": 0.09991904706834741,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E2/validation_metrics.json [unconstrained, continuous]"
+      },
+      "coverage_head": {
+        "threshold": 2.306640625,
+        "coverage": 0.26654545454545453,
+        "risk": 0.09989389116264968,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E2/validation_metrics.json [unconstrained, continuous]"
+      }
+    },
+    "recalibrated_on_boston_val": {
+      "max_softmax": {
+        "threshold": Infinity,
+        "coverage": 0.0,
+        "risk": NaN,
+        "attainable": false,
+        "risk_budget": 0.1
+      },
+      "max_cosine": {
+        "threshold": 0.86006117,
+        "coverage": 0.0007045454545454546,
+        "risk": 0.0967741935483871,
+        "attainable": true,
+        "risk_budget": 0.1
+      },
+      "coverage_head": {
+        "threshold": 29.59375,
+        "coverage": 0.0003181818181818182,
+        "risk": 0.07142857142857142,
+        "attainable": true,
+        "risk_budget": 0.1
+      }
+    }
+  },
+  "CY/continuous/E3": {
+    "transfer": {
+      "max_softmax": {
+        "threshold": 0.30805226695749244,
+        "coverage": 0.03333333333333333,
+        "risk": 0.1,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E3/validation_metrics.json [unconstrained, continuous]"
+      },
+      "max_cosine": {
+        "threshold": 0.4396849572658539,
+        "coverage": 0.28569696969696967,
+        "risk": 0.09998585772875124,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E3/validation_metrics.json [unconstrained, continuous]"
+      },
+      "fifth_logit": {
+        "threshold": 0.11786743497325358,
+        "coverage": 0.1440808080808081,
+        "risk": 0.09997195737521032,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E3/validation_metrics.json [unconstrained, continuous]"
+      }
+    },
+    "recalibrated_on_boston_val": {
+      "max_softmax": {
+        "threshold": 0.36604381960953786,
+        "coverage": 0.00027272727272727274,
+        "risk": 0.08333333333333333,
+        "attainable": true,
+        "risk_budget": 0.1
+      },
+      "max_cosine": {
+        "threshold": 0.8979931,
+        "coverage": 0.0007045454545454546,
+        "risk": 0.0967741935483871,
+        "attainable": true,
+        "risk_budget": 0.1
+      },
+      "fifth_logit": {
+        "threshold": 0.49091893333386727,
+        "coverage": 0.00125,
+        "risk": 0.09090909090909091,
+        "attainable": true,
+        "risk_budget": 0.1
+      }
+    }
+  },
+  "CY/continuous/E4": {
+    "transfer": {
+      "max_softmax": {
+        "threshold": 0.28900357913644154,
+        "coverage": 0.0968080808080808,
+        "risk": 0.09995826377295493,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E4/validation_metrics.json [unconstrained, continuous]"
+      },
+      "max_cosine": {
+        "threshold": 0.43082961440086365,
+        "coverage": 0.317050505050505,
+        "risk": 0.09997451255256785,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E4/validation_metrics.json [unconstrained, continuous]"
+      },
+      "coverage_head": {
+        "threshold": 2.162109375,
+        "coverage": 0.3285050505050505,
+        "risk": 0.0999938503167087,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E4/validation_metrics.json [unconstrained, continuous]"
+      }
+    },
+    "recalibrated_on_boston_val": {
+      "max_softmax": {
+        "threshold": 0.3722596184153892,
+        "coverage": 9.09090909090909e-05,
+        "risk": 0.0,
+        "attainable": true,
+        "risk_budget": 0.1
+      },
+      "max_cosine": {
+        "threshold": 0.8717702,
+        "coverage": 0.0005227272727272727,
+        "risk": 0.08695652173913043,
+        "attainable": true,
+        "risk_budget": 0.1
+      },
+      "coverage_head": {
+        "threshold": 26.578125,
+        "coverage": 0.0005454545454545455,
+        "risk": 0.08333333333333333,
+        "attainable": true,
+        "risk_budget": 0.1
+      }
+    }
+  },
+  "CY/continuous/E5": {
+    "transfer": {
+      "max_softmax": {
+        "threshold": 0.2924544844745805,
+        "coverage": 0.05298989898989899,
+        "risk": 0.09988562714449103,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E5/validation_metrics.json [unconstrained, continuous]"
+      },
+      "max_cosine": {
+        "threshold": 0.5312012434005737,
+        "coverage": 0.22385858585858587,
+        "risk": 0.09999097554372349,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E5/validation_metrics.json [unconstrained, continuous]"
+      }
+    },
+    "recalibrated_on_boston_val": {
+      "max_softmax": {
+        "threshold": Infinity,
+        "coverage": 0.0,
+        "risk": NaN,
+        "attainable": false,
+        "risk_budget": 0.1
+      },
+      "max_cosine": {
+        "threshold": 0.88184774,
+        "coverage": 0.0006363636363636364,
+        "risk": 0.07142857142857142,
+        "attainable": true,
+        "risk_budget": 0.1
+      }
+    }
+  },
+  "CY/continuous/E6": {
+    "transfer": {
+      "max_softmax": {
+        "threshold": 0.28921050438701834,
+        "coverage": 0.1030909090909091,
+        "risk": 0.09994121105232216,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E6/validation_metrics.json [unconstrained, continuous]"
+      },
+      "max_cosine": {
+        "threshold": 0.3941010534763336,
+        "coverage": 0.3231111111111111,
+        "risk": 0.09997499062148306,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E6/validation_metrics.json [unconstrained, continuous]"
+      },
+      "fifth_logit": {
+        "threshold": 0.056240576066653114,
+        "coverage": 0.21525252525252525,
+        "risk": 0.0999530736743313,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E6/validation_metrics.json [unconstrained, continuous]"
+      },
+      "coverage_head": {
+        "threshold": 2.40625,
+        "coverage": 0.3288888888888889,
+        "risk": 0.09993857493857494,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E6/validation_metrics.json [unconstrained, continuous]"
+      }
+    },
+    "recalibrated_on_boston_val": {
+      "max_softmax": {
+        "threshold": 0.3647486918900873,
+        "coverage": 0.00022727272727272727,
+        "risk": 0.1,
+        "attainable": true,
+        "risk_budget": 0.1
+      },
+      "max_cosine": {
+        "threshold": 0.86701816,
+        "coverage": 0.0007045454545454546,
+        "risk": 0.0967741935483871,
+        "attainable": true,
+        "risk_budget": 0.1
+      },
+      "fifth_logit": {
+        "threshold": 0.4319035308263306,
+        "coverage": 0.0007272727272727272,
+        "risk": 0.09375,
+        "attainable": true,
+        "risk_budget": 0.1
+      },
+      "coverage_head": {
+        "threshold": 48.4375,
+        "coverage": 0.00022727272727272727,
+        "risk": 0.1,
+        "attainable": true,
+        "risk_budget": 0.1
+      }
+    }
+  },
+  "CY/continuous/E7": {
+    "transfer": {
+      "max_softmax": {
+        "threshold": 0.29736039850252377,
+        "coverage": 0.03278787878787879,
+        "risk": 0.09981515711645102,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E7/validation_metrics.json [unconstrained, continuous]"
+      },
+      "max_cosine": {
+        "threshold": 0.5270919799804688,
+        "coverage": 0.1746868686868687,
+        "risk": 0.09991904706834741,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E7/validation_metrics.json [unconstrained, continuous]"
+      },
+      "adaptive_fifth_logit": {
+        "threshold": 2.9322373459588813,
+        "coverage": 0.2528080808080808,
+        "risk": 0.09996803579990411,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E7/validation_metrics.json [unconstrained, continuous]"
+      }
+    },
+    "recalibrated_on_boston_val": {
+      "max_softmax": {
+        "threshold": Infinity,
+        "coverage": 0.0,
+        "risk": NaN,
+        "attainable": false,
+        "risk_budget": 0.1
+      },
+      "max_cosine": {
+        "threshold": 0.86006117,
+        "coverage": 0.0007045454545454546,
+        "risk": 0.0967741935483871,
+        "attainable": true,
+        "risk_budget": 0.1
+      },
+      "adaptive_fifth_logit": {
+        "threshold": 14.805602944610367,
+        "coverage": 0.0007045454545454546,
+        "risk": 0.0967741935483871,
+        "attainable": true,
+        "risk_budget": 0.1
+      }
+    }
+  },
+  "CY/continuous/E8": {
+    "transfer": {
+      "max_softmax": {
+        "threshold": 0.2894944122776278,
+        "coverage": 0.09294949494949495,
+        "risk": 0.099978265594436,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E8/validation_metrics.json [unconstrained, continuous]"
+      },
+      "max_cosine": {
+        "threshold": 0.42772620916366577,
+        "coverage": 0.3037575757575758,
+        "risk": 0.09996009577015164,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E8/validation_metrics.json [unconstrained, continuous]"
+      },
+      "adaptive_fifth_logit": {
+        "threshold": 1.1452209294145468,
+        "coverage": 0.3122020202020202,
+        "risk": 0.09997411673353176,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E8/validation_metrics.json [unconstrained, continuous]"
+      }
+    },
+    "recalibrated_on_boston_val": {
+      "max_softmax": {
+        "threshold": 0.3689337235203785,
+        "coverage": 6.818181818181818e-05,
+        "risk": 0.0,
+        "attainable": true,
+        "risk_budget": 0.1
+      },
+      "max_cosine": {
+        "threshold": 0.8890855,
+        "coverage": 0.00034090909090909094,
+        "risk": 0.06666666666666667,
+        "attainable": true,
+        "risk_budget": 0.1
+      },
+      "adaptive_fifth_logit": {
+        "threshold": 10.210884508059323,
+        "coverage": 0.0009090909090909091,
+        "risk": 0.1,
+        "attainable": true,
+        "risk_budget": 0.1
+      }
+    }
+  },
+  "CY/continuous/E9": {
+    "transfer": {
+      "max_softmax": {
+        "threshold": 0.2928741211308734,
+        "coverage": 0.06802020202020202,
+        "risk": 0.0997920997920998,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E9/validation_metrics.json [unconstrained, continuous]"
+      },
+      "max_cosine": {
+        "threshold": 0.4308467507362366,
+        "coverage": 0.2582424242424242,
+        "risk": 0.09997653133067355,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E9/validation_metrics.json [unconstrained, continuous]"
+      },
+      "adaptive_fifth_logit": {
+        "threshold": 1.3805406500466637,
+        "coverage": 0.2693333333333333,
+        "risk": 0.09998499849984999,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E9/validation_metrics.json [unconstrained, continuous]"
+      }
+    },
+    "recalibrated_on_boston_val": {
+      "max_softmax": {
+        "threshold": 0.36691601159956866,
+        "coverage": 0.00013636363636363637,
+        "risk": 0.0,
+        "attainable": true,
+        "risk_budget": 0.1
+      },
+      "max_cosine": {
+        "threshold": 0.8621644,
+        "coverage": 0.00075,
+        "risk": 0.09090909090909091,
+        "attainable": true,
+        "risk_budget": 0.1
+      },
+      "adaptive_fifth_logit": {
+        "threshold": 11.936324962179793,
+        "coverage": 0.00025,
+        "risk": 0.09090909090909091,
+        "attainable": true,
+        "risk_budget": 0.1
+      }
+    }
+  },
+  "CY/continuous/E9-C": {
+    "transfer": {
+      "max_softmax": {
+        "threshold": 0.29699398159995,
+        "coverage": 0.05052525252525253,
+        "risk": 0.09996001599360256,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E9-C/validation_metrics.json [pose_constrained, continuous]"
+      },
+      "max_cosine": {
+        "threshold": 0.4838588237762451,
+        "coverage": 0.24434343434343433,
+        "risk": 0.09995866060355518,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E9-C/validation_metrics.json [pose_constrained, continuous]"
+      },
+      "adaptive_fifth_logit": {
+        "threshold": 2.7080163867035822,
+        "coverage": 0.23054545454545455,
+        "risk": 0.09998247458815282,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E9-C/validation_metrics.json [pose_constrained, continuous]"
+      }
+    },
+    "recalibrated_on_boston_val": {
+      "max_softmax": {
+        "threshold": Infinity,
+        "coverage": 0.0,
+        "risk": NaN,
+        "attainable": false,
+        "risk_budget": 0.1
+      },
+      "max_cosine": {
+        "threshold": 0.87880695,
+        "coverage": 0.0006818181818181819,
+        "risk": 0.1,
+        "attainable": true,
+        "risk_budget": 0.1
+      },
+      "adaptive_fifth_logit": {
+        "threshold": 6.482685945984166,
+        "coverage": 0.0006818181818181819,
+        "risk": 0.1,
+        "attainable": true,
+        "risk_budget": 0.1
+      }
+    }
+  },
+  "CY/continuous/E10": {
+    "transfer": {
+      "max_softmax": {
+        "threshold": 0.25995041898897636,
+        "coverage": 0.0004646464646464646,
+        "risk": 0.08695652173913043,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E10/validation_metrics.json [unconstrained, continuous]"
+      },
+      "max_cosine": {
+        "threshold": 0.9686606526374817,
+        "coverage": 0.036686868686868684,
+        "risk": 0.09966960352422907,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E10/validation_metrics.json [unconstrained, continuous]"
+      },
+      "adaptive_fifth_logit": {
+        "threshold": 0.21796991409201727,
+        "coverage": 0.0016363636363636363,
+        "risk": 0.09876543209876543,
+        "attainable": true,
+        "risk_budget": 0.1,
+        "source": "models/released/E10/validation_metrics.json [unconstrained, continuous]"
+      }
+    },
+    "recalibrated_on_boston_val": {
+      "max_softmax": {
+        "threshold": Infinity,
+        "coverage": 0.0,
+        "risk": NaN,
+        "attainable": false,
+        "risk_budget": 0.1
+      },
+      "max_cosine": {
+        "threshold": 0.9737081,
+        "coverage": 0.0003181818181818182,
+        "risk": 0.07142857142857142,
+        "attainable": true,
+        "risk_budget": 0.1
+      },
+      "adaptive_fifth_logit": {
+        "threshold": 0.21619591315417752,
+        "coverage": 0.00027272727272727274,
+        "risk": 0.08333333333333333,
+        "attainable": true,
+        "risk_budget": 0.1
+      }
+    }
+  }
+}

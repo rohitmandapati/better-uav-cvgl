@@ -1,0 +1,110 @@
+{
+  "signature": {
+    "model": "E10",
+    "checkpoint_sha256": "cae993a74d17397bcc7f317f91dab5f938691c8abec0911aee672c79b6e80375",
+    "precision": "fp16",
+    "benchmark": "CY",
+    "years": [
+      2019,
+      2023
+    ],
+    "split": "val",
+    "limit": 0,
+    "batch": 4,
+    "save_every": 50,
+    "grid_sha256": "5e42e3535fc295be9b67d1511dd3badf241a908bc3db55f261c742c8201dc101",
+    "continuous_sha256": "883a6a4c9564052d74e51808da82a35e844146c74dbd7d7b5ec152cac3c433ab",
+    "mosaic_sha256": {
+      "2019": "17b225cd9716a31e9a1e9a1981bf4f7a1fead5e9410d0d154a5639e44c32e6fe",
+      "2023": "9a412d7b94fcbb01e3cffadec07477cf72addf17be36bc4ad68fae081d2574ee"
+    }
+  },
+  "model_info": {
+    "checkpoint": "models/released/E10/best_model.pth",
+    "checkpoint_sha256": "cae993a74d17397bcc7f317f91dab5f938691c8abec0911aee672c79b6e80375",
+    "arch": {
+      "mode": "adaptive_fifth_logit",
+      "none_logit_init": 0.0,
+      "coverage_hidden_dims": [
+        256,
+        64
+      ],
+      "adaptive_hidden_dims": [
+        256,
+        64
+      ]
+    },
+    "precision": "fp16",
+    "tensors": 111,
+    "parameters": 17676681
+  },
+  "stats": {
+    "seconds": 546.0,
+    "pairs_run": 56000,
+    "pairs_per_s": 102.6,
+    "resumed_from_observation": 0,
+    "device": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+    "peak_gpu_allocated_gib": 2.033,
+    "peak_gpu_reserved_gib": 3.104
+  },
+  "args": {
+    "root": "data/Boston_CVGL",
+    "npy": "data/Boston_CVGL_npy",
+    "released": "models/released",
+    "weights": "external/bearinguav/Bearing_UAV/cross_view/best_model.pth",
+    "models": [
+      "original",
+      "E1",
+      "E2",
+      "E3",
+      "E4",
+      "E5",
+      "E6",
+      "E7",
+      "E8",
+      "E9",
+      "E9-C",
+      "E10"
+    ],
+    "benchmarks": [
+      "SY",
+      "CY"
+    ],
+    "splits": [
+      "val",
+      "test"
+    ],
+    "batch": 4,
+    "workers": 4,
+    "limit": 0,
+    "save_every": 50,
+    "overwrite": false,
+    "verify_only": false,
+    "require_full": true,
+    "out": "outputs/boston_cvgl"
+  },
+  "git": "1598e1973ad27d43742c389bb0883a3e802114bb",
+  "manifests": {
+    "grid": {
+      "path": "outputs/boston_cvgl/manifests/val_grid.csv",
+      "sha256": "5e42e3535fc295be9b67d1511dd3badf241a908bc3db55f261c742c8201dc101",
+      "pairs": 16000,
+      "observations": 4000,
+      "dropped": 0
+    },
+    "continuous": {
+      "path": "outputs/boston_cvgl/manifests/val_continuous.csv",
+      "sha256": "883a6a4c9564052d74e51808da82a35e844146c74dbd7d7b5ec152cac3c433ab",
+      "pairs": 44000,
+      "observations": 4000,
+      "dropped": 0
+    }
+  },
+  "command": [
+    "ood/eval_boston.py",
+    "--out",
+    "outputs/boston_cvgl",
+    "--require-full"
+  ],
+  "finished": "2026-12-27 16:56:20"
+}
