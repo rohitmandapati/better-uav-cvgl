@@ -1,0 +1,33 @@
+== shared-eval ref 2021 test: ['E9-CY@SY', 'E9-C-CY@SY', 'E9-MAP@SY', 'E9-C-MAP@SY', 'E9-MAPA@SY', 'E9-C-MAPA@SY', 'E9-SY@SY', 'E9-C-SY@SY', 'E9-CYrot@SY', 'E9-MAProt@SY', 'E9@SY', 'E9-C@SY']
+  400/12000 obs  249 img/s  eta 40.9 min
+  800/12000 obs  270 img/s  eta 36.3 min
+  1200/12000 obs  277 img/s  eta 34.1 min
+  1600/12000 obs  282 img/s  eta 32.3 min
+  2000/12000 obs  283 img/s  eta 30.9 min
+  2400/12000 obs  285 img/s  eta 29.5 min
+  2800/12000 obs  286 img/s  eta 28.1 min
+  3200/12000 obs  286 img/s  eta 27.0 min
+  3600/12000 obs  287 img/s  eta 25.7 min
+  4000/12000 obs  287 img/s  eta 24.4 min
+  4400/12000 obs  288 img/s  eta 23.1 min
+  4800/12000 obs  289 img/s  eta 21.9 min
+  5200/12000 obs  289 img/s  eta 20.6 min
+  5600/12000 obs  289 img/s  eta 19.4 min
+  6000/12000 obs  289 img/s  eta 18.2 min
+  6400/12000 obs  289 img/s  eta 17.0 min
+  6800/12000 obs  290 img/s  eta 15.7 min
+  7200/12000 obs  290 img/s  eta 14.5 min
+  7600/12000 obs  290 img/s  eta 13.3 min
+  8000/12000 obs  290 img/s  eta 12.1 min
+  8400/12000 obs  291 img/s  eta 10.8 min
+  8800/12000 obs  291 img/s  eta 9.6 min
+  9200/12000 obs  291 img/s  eta 8.4 min
+  9600/12000 obs  291 img/s  eta 7.2 min
+  10000/12000 obs  291 img/s  eta 6.0 min
+  10400/12000 obs  292 img/s  eta 4.8 min
+  10800/12000 obs  292 img/s  eta 3.6 min
+  11200/12000 obs  292 img/s  eta 2.4 min
+  11600/12000 obs  292 img/s  eta 1.2 min
+  12000/12000 obs  292 img/s  eta 0.0 min
+{'observations': 12000, 'blocks': 14, 'resumed_from': 0, 'seconds': 2160.2, 'images': 630511, 'images_per_s': 291.9, 'peak_gpu_allocated_gib': 2.81, 'peak_gpu_reserved_gib': 3.262}
+stage shared-eval: 36.3 min, 13.79 GB in outputs/boston_adapt

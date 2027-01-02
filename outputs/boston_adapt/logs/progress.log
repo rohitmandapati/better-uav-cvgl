@@ -1,0 +1,38 @@
+2027-01-02 00:53:39 START manifests (try 1)
+2027-01-02 00:53:44 DONE manifests
+2027-01-02 00:53:44 START planar90k (try 1)
+2027-01-02 01:14:08 DONE planar90k
+2027-01-02 01:14:08 START features (try 1)
+2027-01-02 01:44:47 DONE features
+2027-01-02 01:44:47 START heads (try 1)
+2027-01-02 02:30:43 DONE heads
+2027-01-02 02:30:43 START test-features (try 1)
+2027-01-02 03:05:43 DONE test-features
+2027-01-02 03:05:43 START shared --ref 2019 (try 1)
+2027-01-02 05:43:36 DONE shared --ref 2019
+2027-01-02 05:43:36 START shared --ref 2021 (try 1)
+2027-01-02 06:58:23 START manifests (try 1)
+2027-01-02 06:58:27 DONE manifests
+2027-01-02 06:58:27 START planar90k (try 1)
+2027-01-02 06:58:31 DONE planar90k
+2027-01-02 06:58:31 START features (try 1)
+2027-01-02 06:58:38 DONE features
+2027-01-02 06:58:38 START heads (try 1)
+2027-01-02 06:58:44 DONE heads
+2027-01-02 06:58:44 START test-features (try 1)
+2027-01-02 06:58:51 DONE test-features
+2027-01-02 06:58:51 START shared --ref 2019 (try 1)
+2027-01-02 06:58:56 DONE shared --ref 2019
+2027-01-02 06:58:56 START shared --ref 2021 (try 1)
+2027-01-02 06:59:01 DONE shared --ref 2021
+2027-01-02 06:59:01 START shared --ref 2019 --rot --epochs 6 (try 1)
+2027-01-02 07:51:43 DONE shared --ref 2019 --rot --epochs 6
+2027-01-02 07:51:43 START shared-eval --ref 2019 --split val (try 1)
+2027-01-02 08:04:43 DONE shared-eval --ref 2019 --split val
+2027-01-02 08:04:43 START shared-eval --ref 2021 --split val (try 1)
+2027-01-02 08:17:23 DONE shared-eval --ref 2021 --split val
+2027-01-02 08:17:23 START shared-eval --ref 2019 --split test (try 1)
+2027-01-02 08:53:34 DONE shared-eval --ref 2019 --split test
+2027-01-02 08:53:34 START shared-eval --ref 2021 --split test (try 1)
+2027-01-02 09:29:55 DONE shared-eval --ref 2021 --split test
+2027-01-02 09:29:55 QUEUE FINISHED

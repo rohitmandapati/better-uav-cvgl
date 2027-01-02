@@ -1,0 +1,54 @@
+== features ref 2019 train: 48000 pairs, queries ('CY', 'MAP', 'MAPA')
+  4800/48000 obs  474 img/s  eta 10.6 min
+  9600/48000 obs  498 img/s  eta 9.0 min
+  14400/48000 obs  506 img/s  eta 7.7 min
+  19200/48000 obs  511 img/s  eta 6.6 min
+  24000/48000 obs  514 img/s  eta 5.4 min
+  28800/48000 obs  516 img/s  eta 4.3 min
+  33600/48000 obs  518 img/s  eta 3.2 min
+  38400/48000 obs  519 img/s  eta 2.2 min
+  43200/48000 obs  520 img/s  eta 1.1 min
+  48000/48000 obs  521 img/s  eta 0.0 min
+{'observations': 48000, 'blocks': 1, 'resumed_from': 0, 'seconds': 644.9, 'images': 336000, 'images_per_s': 521.0, 'peak_gpu_allocated_gib': 2.112, 'peak_gpu_reserved_gib': 2.168}
+== features ref 2021 train: 48000 pairs, queries ('SY',)
+  4800/48000 obs  549 img/s  eta 6.6 min
+  9600/48000 obs  562 img/s  eta 5.7 min
+  14400/48000 obs  565 img/s  eta 5.0 min
+  19200/48000 obs  565 img/s  eta 4.2 min
+  24000/48000 obs  567 img/s  eta 3.5 min
+  28800/48000 obs  567 img/s  eta 2.8 min
+  33600/48000 obs  566 img/s  eta 2.1 min
+  38400/48000 obs  566 img/s  eta 1.4 min
+  43200/48000 obs  567 img/s  eta 0.7 min
+  48000/48000 obs  567 img/s  eta 0.0 min
+{'observations': 48000, 'blocks': 1, 'resumed_from': 0, 'seconds': 423.2, 'images': 240000, 'images_per_s': 567.1, 'peak_gpu_allocated_gib': 1.796, 'peak_gpu_reserved_gib': 2.285}
+== features ref 2019 val: 56000 pairs, queries ('CY', 'MAP', 'MAPA')
+  400/4000 obs  426 img/s  eta 7.7 min
+  800/4000 obs  481 img/s  eta 6.1 min
+  1200/4000 obs  500 img/s  eta 5.1 min
+  1600/4000 obs  515 img/s  eta 4.2 min
+  2000/4000 obs  523 img/s  eta 3.5 min
+  2400/4000 obs  529 img/s  eta 2.8 min
+  2800/4000 obs  535 img/s  eta 2.0 min
+  3200/4000 obs  539 img/s  eta 1.4 min
+  3600/4000 obs  542 img/s  eta 0.7 min
+  4000/4000 obs  544 img/s  eta 0.0 min
+{'observations': 4000, 'blocks': 14, 'resumed_from': 0, 'seconds': 401.2, 'images': 218413, 'images_per_s': 544.4, 'peak_gpu_allocated_gib': 1.592, 'peak_gpu_reserved_gib': 2.65}
+== features ref 2021 val: 56000 pairs, queries ('SY',)
+  400/4000 obs  560 img/s  eta 5.6 min
+  800/4000 obs  577 img/s  eta 4.9 min
+  1200/4000 obs  583 img/s  eta 4.2 min
+  1600/4000 obs  584 img/s  eta 3.6 min
+  2000/4000 obs  581 img/s  eta 3.0 min
+  2400/4000 obs  582 img/s  eta 2.4 min
+  2800/4000 obs  583 img/s  eta 1.8 min
+  3200/4000 obs  584 img/s  eta 1.2 min
+  3600/4000 obs  585 img/s  eta 0.6 min
+  4000/4000 obs  585 img/s  eta 0.0 min
+{'observations': 4000, 'blocks': 14, 'resumed_from': 0, 'seconds': 360.0, 'images': 210413, 'images_per_s': 584.6, 'peak_gpu_allocated_gib': 1.584, 'peak_gpu_reserved_gib': 2.98}
+stage features: 30.6 min, 6.21 GB in outputs/boston_adapt
+outputs/boston_adapt/features/ref2019_train: done
+outputs/boston_adapt/features/ref2021_train: done
+outputs/boston_adapt/features/ref2019_val: done
+outputs/boston_adapt/features/ref2021_val: done
+stage features: 0.0 min, 12.65 GB in outputs/boston_adapt

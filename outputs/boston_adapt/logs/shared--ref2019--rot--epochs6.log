@@ -1,0 +1,62 @@
+epoch 0 validated in 133 s
+  epoch 1 3200/16000 pairs  41 pairs/s  eta 5.2 min  gpu 3.4 GiB
+  epoch 1 6400/16000 pairs  42 pairs/s  eta 3.8 min  gpu 3.4 GiB
+  epoch 1 9600/16000 pairs  42 pairs/s  eta 2.5 min  gpu 3.4 GiB
+  epoch 1 12800/16000 pairs  42 pairs/s  eta 1.3 min  gpu 3.4 GiB
+  epoch 1 16000/16000 pairs  42 pairs/s  eta 0.0 min  gpu 3.4 GiB
+  E9-CYrot-lr1e-05       sel 0.7437 (e0 0.7306, cos 0.7751)  pos 19.07 m  head 91.4 deg
+  E9-CYrot-lr0.0001      sel 0.7425 (e0 0.7306, cos 0.7784)  pos 19.45 m  head 91.1 deg
+  E9-MAProt-lr1e-05      sel 0.8360 (e0 0.8062, cos 0.8830)  pos 15.04 m  head 71.9 deg
+  E9-MAProt-lr0.0001     sel 0.8287 (e0 0.8062, cos 0.8750)  pos 15.63 m  head 97.2 deg
+epoch 1: train 380 s, validation 126 s
+  epoch 2 3200/16000 pairs  41 pairs/s  eta 5.1 min  gpu 3.4 GiB
+  epoch 2 6400/16000 pairs  42 pairs/s  eta 3.8 min  gpu 3.4 GiB
+  epoch 2 9600/16000 pairs  42 pairs/s  eta 2.6 min  gpu 3.4 GiB
+  epoch 2 12800/16000 pairs  42 pairs/s  eta 1.3 min  gpu 3.4 GiB
+  epoch 2 16000/16000 pairs  42 pairs/s  eta 0.0 min  gpu 3.4 GiB
+  E9-CYrot-lr1e-05       sel 0.7258 (e0 0.7306, cos 0.7701)  pos 18.71 m  head 89.6 deg
+  E9-CYrot-lr0.0001      sel 0.7294 (e0 0.7306, cos 0.7610)  pos 19.60 m  head 90.0 deg
+  E9-MAProt-lr1e-05      sel 0.8388 (e0 0.8062, cos 0.8825)  pos 14.82 m  head 72.3 deg
+  E9-MAProt-lr0.0001     sel 0.8397 (e0 0.8062, cos 0.8730)  pos 15.29 m  head 87.8 deg
+epoch 2: train 381 s, validation 127 s
+  epoch 3 3200/16000 pairs  42 pairs/s  eta 5.1 min  gpu 3.4 GiB
+  epoch 3 6400/16000 pairs  42 pairs/s  eta 3.8 min  gpu 3.4 GiB
+  epoch 3 9600/16000 pairs  42 pairs/s  eta 2.5 min  gpu 3.4 GiB
+  epoch 3 12800/16000 pairs  42 pairs/s  eta 1.3 min  gpu 3.4 GiB
+  epoch 3 16000/16000 pairs  42 pairs/s  eta 0.0 min  gpu 3.4 GiB
+  E9-CYrot-lr1e-05       sel 0.7700 (e0 0.7306, cos 0.7848)  pos 18.39 m  head 85.1 deg
+  E9-CYrot-lr0.0001      sel 0.7881 (e0 0.7306, cos 0.7969)  pos 19.03 m  head 91.5 deg
+  E9-MAProt-lr1e-05      sel 0.8553 (e0 0.8062, cos 0.8881)  pos 14.60 m  head 71.1 deg
+  E9-MAProt-lr0.0001     sel 0.8491 (e0 0.8062, cos 0.8913)  pos 15.16 m  head 90.4 deg
+epoch 3: train 381 s, validation 119 s
+  epoch 4 3200/16000 pairs  42 pairs/s  eta 5.1 min  gpu 3.4 GiB
+  epoch 4 6400/16000 pairs  42 pairs/s  eta 3.8 min  gpu 3.4 GiB
+  epoch 4 9600/16000 pairs  42 pairs/s  eta 2.5 min  gpu 3.4 GiB
+  epoch 4 12800/16000 pairs  42 pairs/s  eta 1.3 min  gpu 3.4 GiB
+  epoch 4 16000/16000 pairs  42 pairs/s  eta 0.0 min  gpu 3.4 GiB
+  E9-CYrot-lr1e-05       sel 0.7754 (e0 0.7306, cos 0.7781)  pos 18.34 m  head 84.0 deg
+  E9-CYrot-lr0.0001      sel 0.7770 (e0 0.7306, cos 0.7861)  pos 19.07 m  head 90.1 deg
+  E9-MAProt-lr1e-05      sel 0.8603 (e0 0.8062, cos 0.8844)  pos 14.65 m  head 68.6 deg
+  E9-MAProt-lr0.0001     sel 0.8576 (e0 0.8062, cos 0.8942)  pos 15.40 m  head 88.2 deg
+epoch 4: train 379 s, validation 118 s
+  epoch 5 3200/16000 pairs  42 pairs/s  eta 5.1 min  gpu 3.4 GiB
+  epoch 5 6400/16000 pairs  42 pairs/s  eta 3.8 min  gpu 3.4 GiB
+  epoch 5 9600/16000 pairs  42 pairs/s  eta 2.5 min  gpu 3.4 GiB
+  epoch 5 12800/16000 pairs  42 pairs/s  eta 1.3 min  gpu 3.4 GiB
+  epoch 5 16000/16000 pairs  42 pairs/s  eta 0.0 min  gpu 3.4 GiB
+  E9-CYrot-lr1e-05       sel 0.7585 (e0 0.7306, cos 0.7842)  pos 18.22 m  head 85.9 deg
+  E9-CYrot-lr0.0001      sel 0.7761 (e0 0.7306, cos 0.7833)  pos 18.68 m  head 92.5 deg
+  E9-MAProt-lr1e-05      sel 0.8434 (e0 0.8062, cos 0.8876)  pos 14.47 m  head 72.3 deg
+  E9-MAProt-lr0.0001     sel 0.8452 (e0 0.8062, cos 0.8807)  pos 15.56 m  head 90.1 deg
+epoch 5: train 379 s, validation 117 s
+  epoch 6 3200/16000 pairs  41 pairs/s  eta 5.2 min  gpu 3.4 GiB
+  epoch 6 6400/16000 pairs  42 pairs/s  eta 3.8 min  gpu 3.4 GiB
+  epoch 6 9600/16000 pairs  42 pairs/s  eta 2.5 min  gpu 3.4 GiB
+  epoch 6 12800/16000 pairs  42 pairs/s  eta 1.3 min  gpu 3.4 GiB
+  epoch 6 16000/16000 pairs  42 pairs/s  eta 0.0 min  gpu 3.4 GiB
+  E9-CYrot-lr1e-05       sel 0.7718 (e0 0.7306, cos 0.7816)  pos 18.13 m  head 84.5 deg
+  E9-CYrot-lr0.0001      sel 0.7864 (e0 0.7306, cos 0.7831)  pos 18.88 m  head 90.2 deg
+  E9-MAProt-lr1e-05      sel 0.8538 (e0 0.8062, cos 0.8890)  pos 14.40 m  head 69.8 deg
+  E9-MAProt-lr0.0001     sel 0.8629 (e0 0.8062, cos 0.8875)  pos 14.75 m  head 95.0 deg
+epoch 6: train 379 s, validation 117 s
+stage shared: 52.6 min, 13.51 GB in outputs/boston_adapt

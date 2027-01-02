@@ -1,0 +1,68 @@
+== features ref 2019 test: 168000 pairs, queries ('CY',)
+  400/12000 obs  445 img/s  eta 22.8 min
+  800/12000 obs  507 img/s  eta 19.3 min
+  1200/12000 obs  533 img/s  eta 17.7 min
+  1600/12000 obs  548 img/s  eta 16.6 min
+  2000/12000 obs  557 img/s  eta 15.7 min
+  2400/12000 obs  565 img/s  eta 14.9 min
+  2800/12000 obs  570 img/s  eta 14.1 min
+  3200/12000 obs  568 img/s  eta 13.6 min
+  3600/12000 obs  571 img/s  eta 12.9 min
+  4000/12000 obs  575 img/s  eta 12.2 min
+  4400/12000 obs  578 img/s  eta 11.5 min
+  4800/12000 obs  580 img/s  eta 10.9 min
+  5200/12000 obs  581 img/s  eta 10.2 min
+  5600/12000 obs  583 img/s  eta 9.6 min
+  6000/12000 obs  585 img/s  eta 9.0 min
+  6400/12000 obs  585 img/s  eta 8.4 min
+  6800/12000 obs  586 img/s  eta 7.8 min
+  7200/12000 obs  588 img/s  eta 7.2 min
+  7600/12000 obs  588 img/s  eta 6.6 min
+  8000/12000 obs  589 img/s  eta 6.0 min
+  8400/12000 obs  590 img/s  eta 5.3 min
+  8800/12000 obs  590 img/s  eta 4.7 min
+  9200/12000 obs  591 img/s  eta 4.2 min
+  9600/12000 obs  591 img/s  eta 3.6 min
+  10000/12000 obs  592 img/s  eta 3.0 min
+  10400/12000 obs  592 img/s  eta 2.4 min
+  10800/12000 obs  593 img/s  eta 1.8 min
+  11200/12000 obs  593 img/s  eta 1.2 min
+  11600/12000 obs  594 img/s  eta 0.6 min
+  12000/12000 obs  594 img/s  eta 0.0 min
+{'observations': 12000, 'blocks': 14, 'resumed_from': 0, 'seconds': 1061.2, 'images': 630511, 'images_per_s': 594.2, 'peak_gpu_allocated_gib': 2.388, 'peak_gpu_reserved_gib': 2.84}
+== features ref 2021 test: 168000 pairs, queries ('SY',)
+  400/12000 obs  613 img/s  eta 16.6 min
+  800/12000 obs  613 img/s  eta 16.0 min
+  1200/12000 obs  613 img/s  eta 15.4 min
+  1600/12000 obs  613 img/s  eta 14.9 min
+  2000/12000 obs  613 img/s  eta 14.3 min
+  2400/12000 obs  612 img/s  eta 13.7 min
+  2800/12000 obs  613 img/s  eta 13.1 min
+  3200/12000 obs  613 img/s  eta 12.6 min
+  3600/12000 obs  614 img/s  eta 12.0 min
+  4000/12000 obs  613 img/s  eta 11.4 min
+  4400/12000 obs  613 img/s  eta 10.9 min
+  4800/12000 obs  613 img/s  eta 10.3 min
+  5200/12000 obs  613 img/s  eta 9.7 min
+  5600/12000 obs  614 img/s  eta 9.1 min
+  6000/12000 obs  613 img/s  eta 8.6 min
+  6400/12000 obs  613 img/s  eta 8.0 min
+  6800/12000 obs  613 img/s  eta 7.4 min
+  7200/12000 obs  613 img/s  eta 6.9 min
+  7600/12000 obs  614 img/s  eta 6.3 min
+  8000/12000 obs  614 img/s  eta 5.7 min
+  8400/12000 obs  613 img/s  eta 5.1 min
+  8800/12000 obs  614 img/s  eta 4.6 min
+  9200/12000 obs  613 img/s  eta 4.0 min
+  9600/12000 obs  613 img/s  eta 3.4 min
+  10000/12000 obs  613 img/s  eta 2.9 min
+  10400/12000 obs  613 img/s  eta 2.3 min
+  10800/12000 obs  613 img/s  eta 1.7 min
+  11200/12000 obs  613 img/s  eta 1.1 min
+  11600/12000 obs  613 img/s  eta 0.6 min
+  12000/12000 obs  613 img/s  eta 0.0 min
+{'observations': 12000, 'blocks': 14, 'resumed_from': 0, 'seconds': 1028.1, 'images': 630511, 'images_per_s': 613.3, 'peak_gpu_allocated_gib': 1.585, 'peak_gpu_reserved_gib': 1.871}
+stage test-features: 34.9 min, 7.01 GB in outputs/boston_adapt
+outputs/boston_adapt/features/ref2019_test: done
+outputs/boston_adapt/features/ref2021_test: done
+stage test-features: 0.0 min, 12.65 GB in outputs/boston_adapt

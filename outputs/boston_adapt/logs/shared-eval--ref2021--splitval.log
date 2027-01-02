@@ -1,0 +1,13 @@
+== shared-eval ref 2021 val: ['E9-CY@SY', 'E9-C-CY@SY', 'E9-MAP@SY', 'E9-C-MAP@SY', 'E9-MAPA@SY', 'E9-C-MAPA@SY', 'E9-SY@SY', 'E9-C-SY@SY', 'E9-CYrot@SY', 'E9-MAProt@SY', 'E9@SY', 'E9-C@SY']
+  400/4000 obs  250 img/s  eta 12.6 min
+  800/4000 obs  268 img/s  eta 10.4 min
+  1200/4000 obs  273 img/s  eta 9.0 min
+  1600/4000 obs  278 img/s  eta 7.6 min
+  2000/4000 obs  280 img/s  eta 6.3 min
+  2400/4000 obs  282 img/s  eta 5.0 min
+  2800/4000 obs  283 img/s  eta 3.7 min
+  3200/4000 obs  283 img/s  eta 2.5 min
+  3600/4000 obs  284 img/s  eta 1.2 min
+  4000/4000 obs  285 img/s  eta 0.0 min
+{'observations': 4000, 'blocks': 14, 'resumed_from': 0, 'seconds': 737.1, 'images': 210413, 'images_per_s': 285.4, 'peak_gpu_allocated_gib': 2.525, 'peak_gpu_reserved_gib': 3.219}
+stage shared-eval: 12.6 min, 13.59 GB in outputs/boston_adapt

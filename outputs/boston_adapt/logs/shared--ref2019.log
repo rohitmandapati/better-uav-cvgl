@@ -1,0 +1,184 @@
+epoch 0 validated in 240 s
+  epoch 1 3200/16000 pairs  21 pairs/s  eta 10.1 min  gpu 4.7 GiB
+  epoch 1 6400/16000 pairs  21 pairs/s  eta 7.5 min  gpu 4.7 GiB
+  epoch 1 9600/16000 pairs  21 pairs/s  eta 5.0 min  gpu 4.7 GiB
+  epoch 1 12800/16000 pairs  21 pairs/s  eta 2.5 min  gpu 4.7 GiB
+  epoch 1 16000/16000 pairs  22 pairs/s  eta 0.0 min  gpu 4.7 GiB
+  E9-CY-lr1e-05          sel 0.7468 (e0 0.7306, cos 0.7753)  pos 19.01 m  head 61.7 deg
+  E9-CY-lr0.0001         sel 0.7305 (e0 0.7306, cos 0.7725)  pos 19.43 m  head 64.7 deg
+  E9-C-CY-lr1e-05        sel 0.7581 (e0 0.7248, cos 0.7794)  pos 18.71 m  head 60.1 deg
+  E9-C-CY-lr0.0001       sel 0.7566 (e0 0.7248, cos 0.7637)  pos 19.08 m  head 67.0 deg
+  E9-MAP-lr1e-05         sel 0.8421 (e0 0.8062, cos 0.8850)  pos 15.01 m  head 67.9 deg
+  E9-MAP-lr0.0001        sel 0.8416 (e0 0.8062, cos 0.8820)  pos 15.48 m  head 79.2 deg
+  E9-C-MAP-lr1e-05       sel 0.8500 (e0 0.7915, cos 0.8862)  pos 14.88 m  head 67.7 deg
+  E9-C-MAP-lr0.0001      sel 0.8455 (e0 0.7915, cos 0.8781)  pos 15.49 m  head 81.0 deg
+  E9-MAPA-lr1e-05        sel 0.7927 (e0 0.7284, cos 0.7777)  pos 17.75 m  head 76.5 deg
+  E9-MAPA-lr0.0001       sel 0.7790 (e0 0.7284, cos 0.8103)  pos 18.49 m  head 82.4 deg
+  E9-C-MAPA-lr1e-05      sel 0.7974 (e0 0.7289, cos 0.7791)  pos 17.44 m  head 76.3 deg
+  E9-C-MAPA-lr0.0001     sel 0.7837 (e0 0.7289, cos 0.8136)  pos 17.74 m  head 81.1 deg
+epoch 1: train 742 s, validation 186 s
+  epoch 2 3200/16000 pairs  22 pairs/s  eta 9.9 min  gpu 4.7 GiB
+  epoch 2 6400/16000 pairs  22 pairs/s  eta 7.4 min  gpu 4.7 GiB
+  epoch 2 9600/16000 pairs  22 pairs/s  eta 4.9 min  gpu 4.7 GiB
+  epoch 2 12800/16000 pairs  22 pairs/s  eta 2.5 min  gpu 4.7 GiB
+  epoch 2 16000/16000 pairs  22 pairs/s  eta 0.0 min  gpu 4.7 GiB
+  E9-CY-lr1e-05          sel 0.7318 (e0 0.7306, cos 0.7716)  pos 18.61 m  head 60.6 deg
+  E9-CY-lr0.0001         sel 0.7330 (e0 0.7306, cos 0.7585)  pos 18.57 m  head 66.5 deg
+  E9-C-CY-lr1e-05        sel 0.7415 (e0 0.7248, cos 0.7677)  pos 18.45 m  head 60.3 deg
+  E9-C-CY-lr0.0001       sel 0.7499 (e0 0.7248, cos 0.7753)  pos 18.75 m  head 66.9 deg
+  E9-MAP-lr1e-05         sel 0.8335 (e0 0.8062, cos 0.8860)  pos 14.70 m  head 68.4 deg
+  E9-MAP-lr0.0001        sel 0.8392 (e0 0.8062, cos 0.8683)  pos 15.39 m  head 72.0 deg
+  E9-C-MAP-lr1e-05       sel 0.8453 (e0 0.7915, cos 0.8778)  pos 14.73 m  head 68.5 deg
+  E9-C-MAP-lr0.0001      sel 0.8333 (e0 0.7915, cos 0.8655)  pos 15.30 m  head 72.8 deg
+  E9-MAPA-lr1e-05        sel 0.7832 (e0 0.7284, cos 0.7812)  pos 17.19 m  head 77.5 deg
+  E9-MAPA-lr0.0001       sel 0.7517 (e0 0.7284, cos 0.7877)  pos 18.44 m  head 80.6 deg
+  E9-C-MAPA-lr1e-05      sel 0.7820 (e0 0.7289, cos 0.7810)  pos 17.11 m  head 77.7 deg
+  E9-C-MAPA-lr0.0001     sel 0.7681 (e0 0.7289, cos 0.8059)  pos 18.22 m  head 82.1 deg
+epoch 2: train 736 s, validation 182 s
+  epoch 3 3200/16000 pairs  22 pairs/s  eta 9.9 min  gpu 4.7 GiB
+  epoch 3 6400/16000 pairs  22 pairs/s  eta 7.4 min  gpu 4.7 GiB
+  epoch 3 9600/16000 pairs  22 pairs/s  eta 4.9 min  gpu 4.7 GiB
+  epoch 3 12800/16000 pairs  22 pairs/s  eta 2.4 min  gpu 4.7 GiB
+  epoch 3 16000/16000 pairs  22 pairs/s  eta 0.0 min  gpu 4.7 GiB
+  E9-CY-lr1e-05          sel 0.7724 (e0 0.7306, cos 0.7843)  pos 18.45 m  head 59.5 deg
+  E9-CY-lr0.0001         sel 0.7802 (e0 0.7306, cos 0.7781)  pos 18.69 m  head 65.5 deg
+  E9-C-CY-lr1e-05        sel 0.7787 (e0 0.7248, cos 0.7816)  pos 18.28 m  head 58.2 deg
+  E9-C-CY-lr0.0001       sel 0.7774 (e0 0.7248, cos 0.7837)  pos 18.68 m  head 61.7 deg
+  E9-MAP-lr1e-05         sel 0.8513 (e0 0.8062, cos 0.8882)  pos 14.80 m  head 69.0 deg
+  E9-MAP-lr0.0001        sel 0.8514 (e0 0.8062, cos 0.8886)  pos 15.22 m  head 82.1 deg
+  E9-C-MAP-lr1e-05       sel 0.8624 (e0 0.7915, cos 0.8851)  pos 14.74 m  head 69.6 deg
+  E9-C-MAP-lr0.0001      sel 0.8583 (e0 0.7915, cos 0.8844)  pos 15.74 m  head 77.2 deg
+  E9-MAPA-lr1e-05        sel 0.8080 (e0 0.7284, cos 0.7914)  pos 17.28 m  head 77.7 deg
+  E9-MAPA-lr0.0001       sel 0.8237 (e0 0.7284, cos 0.8309)  pos 17.41 m  head 80.7 deg
+  E9-C-MAPA-lr1e-05      sel 0.8119 (e0 0.7289, cos 0.7911)  pos 17.14 m  head 77.1 deg
+  E9-C-MAPA-lr0.0001     sel 0.8230 (e0 0.7289, cos 0.8392)  pos 17.19 m  head 80.0 deg
+epoch 3: train 733 s, validation 182 s
+  epoch 4 3200/16000 pairs  22 pairs/s  eta 9.8 min  gpu 4.7 GiB
+  epoch 4 6400/16000 pairs  22 pairs/s  eta 7.4 min  gpu 4.7 GiB
+  epoch 4 9600/16000 pairs  22 pairs/s  eta 4.9 min  gpu 4.7 GiB
+  epoch 4 12800/16000 pairs  22 pairs/s  eta 2.5 min  gpu 4.7 GiB
+  epoch 4 16000/16000 pairs  22 pairs/s  eta 0.0 min  gpu 4.7 GiB
+  E9-CY-lr1e-05          sel 0.7612 (e0 0.7306, cos 0.7776)  pos 18.29 m  head 58.5 deg
+  E9-CY-lr0.0001         sel 0.7717 (e0 0.7306, cos 0.7693)  pos 19.00 m  head 64.6 deg
+  E9-C-CY-lr1e-05        sel 0.7732 (e0 0.7248, cos 0.7706)  pos 18.20 m  head 58.3 deg
+  E9-C-CY-lr0.0001       sel 0.7662 (e0 0.7248, cos 0.7676)  pos 19.04 m  head 64.6 deg
+  E9-MAP-lr1e-05         sel 0.8514 (e0 0.8062, cos 0.8903)  pos 14.55 m  head 71.2 deg
+  E9-MAP-lr0.0001        sel 0.8629 (e0 0.8062, cos 0.8858)  pos 15.37 m  head 75.4 deg
+  E9-C-MAP-lr1e-05       sel 0.8632 (e0 0.7915, cos 0.8835)  pos 14.61 m  head 70.1 deg
+  E9-C-MAP-lr0.0001      sel 0.8543 (e0 0.7915, cos 0.8865)  pos 15.26 m  head 72.9 deg
+  E9-MAPA-lr1e-05        sel 0.8038 (e0 0.7284, cos 0.7823)  pos 17.02 m  head 75.4 deg
+  E9-MAPA-lr0.0001       sel 0.8128 (e0 0.7284, cos 0.8183)  pos 16.86 m  head 81.9 deg
+  E9-C-MAPA-lr1e-05      sel 0.8080 (e0 0.7289, cos 0.7832)  pos 16.89 m  head 74.4 deg
+  E9-C-MAPA-lr0.0001     sel 0.8133 (e0 0.7289, cos 0.8242)  pos 16.94 m  head 80.6 deg
+epoch 4: train 736 s, validation 187 s
+  epoch 5 3200/16000 pairs  22 pairs/s  eta 9.9 min  gpu 4.7 GiB
+  epoch 5 6400/16000 pairs  22 pairs/s  eta 7.3 min  gpu 4.7 GiB
+  epoch 5 9600/16000 pairs  22 pairs/s  eta 4.9 min  gpu 4.7 GiB
+  epoch 5 12800/16000 pairs  22 pairs/s  eta 2.4 min  gpu 4.7 GiB
+  epoch 5 16000/16000 pairs  22 pairs/s  eta 0.0 min  gpu 4.7 GiB
+  E9-CY-lr1e-05          sel 0.7516 (e0 0.7306, cos 0.7805)  pos 18.29 m  head 57.3 deg
+  E9-CY-lr0.0001         sel 0.7463 (e0 0.7306, cos 0.7710)  pos 18.92 m  head 59.8 deg
+  E9-C-CY-lr1e-05        sel 0.7647 (e0 0.7248, cos 0.7754)  pos 18.20 m  head 57.6 deg
+  E9-C-CY-lr0.0001       sel 0.7720 (e0 0.7248, cos 0.7855)  pos 18.78 m  head 58.9 deg
+  E9-MAP-lr1e-05         sel 0.8393 (e0 0.8062, cos 0.8839)  pos 14.57 m  head 70.9 deg
+  E9-MAP-lr0.0001        sel 0.8554 (e0 0.8062, cos 0.8913)  pos 15.02 m  head 69.0 deg
+  E9-C-MAP-lr1e-05       sel 0.8501 (e0 0.7915, cos 0.8842)  pos 14.44 m  head 69.4 deg
+  E9-C-MAP-lr0.0001      sel 0.8547 (e0 0.7915, cos 0.8918)  pos 14.89 m  head 73.5 deg
+  E9-MAPA-lr1e-05        sel 0.8004 (e0 0.7284, cos 0.7860)  pos 16.94 m  head 73.9 deg
+  E9-MAPA-lr0.0001       sel 0.8011 (e0 0.7284, cos 0.8304)  pos 16.68 m  head 72.2 deg
+  E9-C-MAPA-lr1e-05      sel 0.8013 (e0 0.7289, cos 0.7867)  pos 16.93 m  head 72.3 deg
+  E9-C-MAPA-lr0.0001     sel 0.8086 (e0 0.7289, cos 0.8305)  pos 16.67 m  head 75.6 deg
+epoch 5: train 733 s, validation 182 s
+  epoch 6 3200/16000 pairs  22 pairs/s  eta 9.7 min  gpu 4.7 GiB
+  epoch 6 6400/16000 pairs  22 pairs/s  eta 7.3 min  gpu 4.7 GiB
+  epoch 6 9600/16000 pairs  22 pairs/s  eta 4.9 min  gpu 4.7 GiB
+  epoch 6 12800/16000 pairs  22 pairs/s  eta 2.5 min  gpu 4.7 GiB
+  epoch 6 16000/16000 pairs  22 pairs/s  eta 0.0 min  gpu 4.7 GiB
+  E9-CY-lr1e-05          sel 0.7634 (e0 0.7306, cos 0.7783)  pos 18.19 m  head 59.0 deg
+  E9-CY-lr0.0001         sel 0.7766 (e0 0.7306, cos 0.7739)  pos 19.15 m  head 61.1 deg
+  E9-C-CY-lr1e-05        sel 0.7693 (e0 0.7248, cos 0.7749)  pos 18.11 m  head 58.7 deg
+  E9-C-CY-lr0.0001       sel 0.7800 (e0 0.7248, cos 0.7846)  pos 19.29 m  head 61.3 deg
+  E9-MAP-lr1e-05         sel 0.8553 (e0 0.8062, cos 0.8883)  pos 14.45 m  head 70.1 deg
+  E9-MAP-lr0.0001        sel 0.8625 (e0 0.8062, cos 0.8810)  pos 15.27 m  head 71.0 deg
+  E9-C-MAP-lr1e-05       sel 0.8619 (e0 0.7915, cos 0.8845)  pos 14.46 m  head 69.6 deg
+  E9-C-MAP-lr0.0001      sel 0.8610 (e0 0.7915, cos 0.8869)  pos 15.27 m  head 72.8 deg
+  E9-MAPA-lr1e-05        sel 0.8071 (e0 0.7284, cos 0.7961)  pos 16.96 m  head 74.9 deg
+  E9-MAPA-lr0.0001       sel 0.8181 (e0 0.7284, cos 0.8410)  pos 16.63 m  head 75.4 deg
+  E9-C-MAPA-lr1e-05      sel 0.8091 (e0 0.7289, cos 0.7983)  pos 16.86 m  head 73.6 deg
+  E9-C-MAPA-lr0.0001     sel 0.8107 (e0 0.7289, cos 0.8329)  pos 16.93 m  head 74.2 deg
+epoch 6: train 736 s, validation 182 s
+  epoch 7 3200/16000 pairs  22 pairs/s  eta 9.8 min  gpu 4.7 GiB
+  epoch 7 6400/16000 pairs  22 pairs/s  eta 7.3 min  gpu 4.7 GiB
+  epoch 7 9600/16000 pairs  22 pairs/s  eta 4.8 min  gpu 4.7 GiB
+  epoch 7 12800/16000 pairs  22 pairs/s  eta 2.4 min  gpu 4.7 GiB
+  epoch 7 16000/16000 pairs  22 pairs/s  eta 0.0 min  gpu 4.7 GiB
+  E9-CY-lr1e-05          sel 0.7659 (e0 0.7306, cos 0.7762)  pos 18.36 m  head 58.0 deg
+  E9-CY-lr0.0001         sel 0.7642 (e0 0.7306, cos 0.7651)  pos 19.45 m  head 58.7 deg
+  E9-C-CY-lr1e-05        sel 0.7702 (e0 0.7248, cos 0.7770)  pos 18.23 m  head 57.6 deg
+  E9-C-CY-lr0.0001       sel 0.7678 (e0 0.7248, cos 0.7807)  pos 19.22 m  head 59.9 deg
+  E9-MAP-lr1e-05         sel 0.8536 (e0 0.8062, cos 0.8830)  pos 14.54 m  head 68.9 deg
+  E9-MAP-lr0.0001        sel 0.8551 (e0 0.8062, cos 0.8812)  pos 15.26 m  head 70.1 deg
+  E9-C-MAP-lr1e-05       sel 0.8661 (e0 0.7915, cos 0.8841)  pos 14.47 m  head 68.0 deg
+  E9-C-MAP-lr0.0001      sel 0.8540 (e0 0.7915, cos 0.8913)  pos 15.25 m  head 67.5 deg
+  E9-MAPA-lr1e-05        sel 0.8077 (e0 0.7284, cos 0.7978)  pos 16.99 m  head 72.3 deg
+  E9-MAPA-lr0.0001       sel 0.8100 (e0 0.7284, cos 0.8285)  pos 17.10 m  head 66.3 deg
+  E9-C-MAPA-lr1e-05      sel 0.8137 (e0 0.7289, cos 0.8005)  pos 16.97 m  head 72.0 deg
+  E9-C-MAPA-lr0.0001     sel 0.8037 (e0 0.7289, cos 0.8318)  pos 17.01 m  head 60.4 deg
+epoch 7: train 728 s, validation 183 s
+  epoch 8 3200/16000 pairs  22 pairs/s  eta 9.8 min  gpu 4.7 GiB
+  epoch 8 6400/16000 pairs  22 pairs/s  eta 7.3 min  gpu 4.7 GiB
+  epoch 8 9600/16000 pairs  22 pairs/s  eta 4.8 min  gpu 4.7 GiB
+  epoch 8 12800/16000 pairs  22 pairs/s  eta 2.4 min  gpu 4.7 GiB
+  epoch 8 16000/16000 pairs  22 pairs/s  eta 0.0 min  gpu 4.7 GiB
+  E9-CY-lr1e-05          sel 0.7712 (e0 0.7306, cos 0.7766)  pos 18.13 m  head 59.1 deg
+  E9-CY-lr0.0001         sel 0.7764 (e0 0.7306, cos 0.7731)  pos 19.54 m  head 61.7 deg
+  E9-C-CY-lr1e-05        sel 0.7779 (e0 0.7248, cos 0.7743)  pos 18.05 m  head 58.5 deg
+  E9-C-CY-lr0.0001       sel 0.7773 (e0 0.7248, cos 0.7719)  pos 19.04 m  head 65.0 deg
+  E9-MAP-lr1e-05         sel 0.8677 (e0 0.8062, cos 0.8873)  pos 14.45 m  head 72.5 deg
+  E9-MAP-lr0.0001        sel 0.8657 (e0 0.8062, cos 0.8818)  pos 15.75 m  head 75.8 deg
+  E9-C-MAP-lr1e-05       sel 0.8753 (e0 0.7915, cos 0.8870)  pos 14.39 m  head 70.8 deg
+  E9-C-MAP-lr0.0001      sel 0.8732 (e0 0.7915, cos 0.8903)  pos 15.35 m  head 71.4 deg
+  E9-MAPA-lr1e-05        sel 0.8180 (e0 0.7284, cos 0.7984)  pos 16.77 m  head 74.8 deg
+  E9-MAPA-lr0.0001       sel 0.8275 (e0 0.7284, cos 0.8441)  pos 16.73 m  head 63.8 deg
+  E9-C-MAPA-lr1e-05      sel 0.8187 (e0 0.7289, cos 0.8016)  pos 16.71 m  head 71.9 deg
+  E9-C-MAPA-lr0.0001     sel 0.8287 (e0 0.7289, cos 0.8404)  pos 16.56 m  head 64.8 deg
+epoch 8: train 727 s, validation 182 s
+  epoch 9 3200/16000 pairs  22 pairs/s  eta 9.8 min  gpu 4.7 GiB
+  epoch 9 6400/16000 pairs  22 pairs/s  eta 7.3 min  gpu 4.7 GiB
+  epoch 9 9600/16000 pairs  22 pairs/s  eta 4.9 min  gpu 4.7 GiB
+  epoch 9 12800/16000 pairs  22 pairs/s  eta 2.4 min  gpu 4.7 GiB
+  epoch 9 16000/16000 pairs  22 pairs/s  eta 0.0 min  gpu 4.7 GiB
+  E9-CY-lr1e-05          sel 0.7695 (e0 0.7306, cos 0.7782)  pos 18.11 m  head 57.9 deg
+  E9-CY-lr0.0001         sel 0.7683 (e0 0.7306, cos 0.7685)  pos 19.31 m  head 58.4 deg
+  E9-C-CY-lr1e-05        sel 0.7705 (e0 0.7248, cos 0.7755)  pos 18.03 m  head 57.6 deg
+  E9-C-CY-lr0.0001       sel 0.7675 (e0 0.7248, cos 0.7707)  pos 19.55 m  head 60.2 deg
+  E9-MAP-lr1e-05         sel 0.8567 (e0 0.8062, cos 0.8869)  pos 14.42 m  head 70.5 deg
+  E9-MAP-lr0.0001        sel 0.8484 (e0 0.8062, cos 0.8886)  pos 15.20 m  head 66.4 deg
+  E9-C-MAP-lr1e-05       sel 0.8705 (e0 0.7915, cos 0.8851)  pos 14.40 m  head 70.0 deg
+  E9-C-MAP-lr0.0001      sel 0.8418 (e0 0.7915, cos 0.8847)  pos 15.20 m  head 71.9 deg
+  E9-MAPA-lr1e-05        sel 0.8145 (e0 0.7284, cos 0.8012)  pos 16.65 m  head 72.1 deg
+  E9-MAPA-lr0.0001       sel 0.8087 (e0 0.7284, cos 0.8437)  pos 16.56 m  head 67.6 deg
+  E9-C-MAPA-lr1e-05      sel 0.8122 (e0 0.7289, cos 0.8005)  pos 16.63 m  head 72.2 deg
+  E9-C-MAPA-lr0.0001     sel 0.8126 (e0 0.7289, cos 0.8417)  pos 16.63 m  head 73.6 deg
+epoch 9: train 732 s, validation 182 s
+  epoch 10 3200/16000 pairs  22 pairs/s  eta 9.9 min  gpu 4.7 GiB
+  epoch 10 6400/16000 pairs  22 pairs/s  eta 7.4 min  gpu 4.7 GiB
+  epoch 10 9600/16000 pairs  22 pairs/s  eta 4.9 min  gpu 4.7 GiB
+  epoch 10 12800/16000 pairs  22 pairs/s  eta 2.4 min  gpu 4.7 GiB
+  epoch 10 16000/16000 pairs  22 pairs/s  eta 0.0 min  gpu 4.7 GiB
+  E9-CY-lr1e-05          sel 0.7711 (e0 0.7306, cos 0.7759)  pos 18.17 m  head 57.2 deg
+  E9-CY-lr0.0001         sel 0.7728 (e0 0.7306, cos 0.7668)  pos 19.46 m  head 62.2 deg
+  E9-C-CY-lr1e-05        sel 0.7787 (e0 0.7248, cos 0.7739)  pos 18.06 m  head 57.8 deg
+  E9-C-CY-lr0.0001       sel 0.7836 (e0 0.7248, cos 0.7752)  pos 18.89 m  head 65.1 deg
+  E9-MAP-lr1e-05         sel 0.8645 (e0 0.8062, cos 0.8871)  pos 14.45 m  head 71.5 deg
+  E9-MAP-lr0.0001        sel 0.8666 (e0 0.8062, cos 0.8797)  pos 15.00 m  head 76.1 deg
+  E9-C-MAP-lr1e-05       sel 0.8713 (e0 0.7915, cos 0.8860)  pos 14.42 m  head 68.7 deg
+  E9-C-MAP-lr0.0001      sel 0.8698 (e0 0.7915, cos 0.8869)  pos 15.06 m  head 74.1 deg
+  E9-MAPA-lr1e-05        sel 0.8196 (e0 0.7284, cos 0.8054)  pos 16.80 m  head 75.2 deg
+  E9-MAPA-lr0.0001       sel 0.8318 (e0 0.7284, cos 0.8391)  pos 16.86 m  head 69.8 deg
+  E9-C-MAPA-lr1e-05      sel 0.8170 (e0 0.7289, cos 0.8056)  pos 16.69 m  head 73.6 deg
+  E9-C-MAPA-lr0.0001     sel 0.8328 (e0 0.7289, cos 0.8440)  pos 16.66 m  head 66.5 deg
+epoch 10: train 728 s, validation 182 s
+stage shared: 157.8 min, 10.33 GB in outputs/boston_adapt
+outputs/boston_adapt/shared/ref2019: done
+stage shared: 0.0 min, 12.65 GB in outputs/boston_adapt
